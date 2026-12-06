@@ -1,0 +1,43 @@
+# Search/indexer exclusions for AI agents (ripgrep, fd, context indexers)
+
+# Dependencies & lockfiles
+vendor/
+node_modules/
+composer.lock
+package-lock.json
+
+# Build, cache, storage & local DB
+public/build/
+public/hot
+public/storage
+bootstrap/cache/
+bootstrap/ssr/
+storage/
+database/*.sqlite
+
+# Auto-generated Wayfinder bindings
+resources/js/actions/
+resources/js/routes/
+resources/js/wayfinder/
+
+# Duplicate skill mirrors (canonical copy lives in .agents/skills/)
+.claude/skills/
+.grok/skills/
+.junie/skills/
+.zed/
+
+# AgentsRoom runtime caches & transcripts (keep .agentsroom/memory/ searchable)
+.agentsroom/*-cache.json
+.agentsroom/*-personal.json
+.agentsroom/agents-local.json
+.agentsroom/project.json
+.agentsroom/sessions/
+.agentsroom/agent-mail/
+.agentsroom/team-runs/
+.agentsroom/backlog-attachments/
+.agentsroom/handoff-*
+.agentsroom/fork-context-*
+.agentsroom/transfer-context-*
+
+# Binary assets
+docs/ui-principt-reference.png
