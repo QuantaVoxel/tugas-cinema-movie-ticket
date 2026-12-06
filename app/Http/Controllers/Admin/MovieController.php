@@ -28,6 +28,7 @@ class MovieController extends Controller
         $sourceFilter = MovieSource::tryFrom((string) $request->query('source', ''));
 
         $movies = Movie::query()
+            ->with('movieCasts')
             ->withCount(['movieCasts', 'showtimes'])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $inner) use ($search): void {
@@ -45,7 +46,7 @@ class MovieController extends Controller
             ->latest('id')
             ->paginate(12)
             ->withQueryString()
-            ->through(fn (Movie $movie): array => $this->serializeMovie($movie));
+            ->through(fn (Movie $movie): array => $this->serializeMovie($movie, includeCasts: true));
 
         /** @var array<string, int|string> $rawCounts */
         $rawCounts = Movie::query()
