@@ -37,6 +37,7 @@ export default defineConfig({
     },
     lint: {
         ignorePatterns: [
+            '.agentsroom/**',
             'vendor/**',
             'node_modules/**',
             'public/**',
@@ -60,7 +61,10 @@ export default defineConfig({
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
+            '.agentsroom/**',
             '.github/**',
+            'DESIGN.md',
+            'docs/**',
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
