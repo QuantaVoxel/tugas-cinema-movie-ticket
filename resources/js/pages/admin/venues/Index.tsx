@@ -1,163 +1,47 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { useMemo, useState, type FormEvent } from 'react';
-import {
-    destroy as destroyCinema,
-    store as storeCinema,
-    update as updateCinema,
-} from '@/actions/App/Http/Controllers/Admin/CinemaController';
-import {
-    destroy as destroyStudio,
-    store as storeStudio,
-    update as updateStudio,
-} from '@/actions/App/Http/Controllers/Admin/StudioController';
+import { Head, router, usePage } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import { destroy as destroyCinema } from '@/actions/App/Http/Controllers/Admin/CinemaController';
+import { destroy as destroyStudio } from '@/actions/App/Http/Controllers/Admin/StudioController';
 import { AdminShell } from '@/components/admin/AdminShell';
-import { SeatMap } from '@/components/cinema';
 import {
-    Badge,
-    Button,
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-    Input,
-    Modal,
-    Select,
-    Textarea,
-} from '@/components/ui';
-import type { SeatItem, SeatRow } from '@/types';
-
-interface StudioItem {
-    id: number;
-    cinema_id: number;
-    name: string;
-    regular_rows: number;
-    r1_seats_per_side: number;
-    regular_seats_per_side: number;
-    vip_seats_per_side: number;
-    total_seats: number;
-    is_active: boolean;
-    showtimes_count: number;
-    seats_count: number;
-    has_locked_layout: boolean;
-    seat_rows: SeatRow[];
-}
-
-interface CinemaItem {
-    id: number;
-    name: string;
-    slug: string;
-    city: string;
-    address: string | null;
-    timezone: string;
-    is_active: boolean;
-    studios: StudioItem[];
-}
-
-interface VenuesPageProps {
-    cinemas: CinemaItem[];
-    timezones: string[];
-    pendingVerificationsCount?: number;
-}
-
-function buildTemplateSeatRows(r1SeatsPerSide: 8 | 9): SeatRow[] {
-    const rows: SeatRow[] = [];
-
-    for (let rowOrder = 1; rowOrder <= 7; rowOrder++) {
-        const rowCode = `R${rowOrder}`;
-        const perSide = rowOrder === 1 ? r1SeatsPerSide : 9;
-        const isInset = rowOrder === 1 && r1SeatsPerSide < 9;
-        const left: SeatItem[] = [];
-        const right: SeatItem[] = [];
-
-        for (let seatNumber = 1; seatNumber <= perSide * 2; seatNumber++) {
-            const seat: SeatItem = {
-                seat_id: rowOrder * 100 + seatNumber,
-                id: `${rowCode}-S${seatNumber}`,
-                row: rowCode,
-                number: seatNumber,
-                state: 'available',
-                vip: false,
-                price: 0,
-            };
-
-            if (seatNumber <= perSide) {
-                left.push(seat);
-            } else {
-                right.push(seat);
-            }
-        }
-
-        rows.push({
-            label: rowCode,
-            row_code: rowCode,
-            is_vip: false,
-            is_inset: isInset,
-            has_walkway_after: rowOrder === 2,
-            left,
-            right,
-        });
-    }
-
-    const vipLeft: SeatItem[] = [];
-    const vipRight: SeatItem[] = [];
-
-    for (let seatNumber = 1; seatNumber <= 8; seatNumber++) {
-        const seat: SeatItem = {
-            seat_id: 800 + seatNumber,
-            id: `R8-S${seatNumber}`,
-            row: 'VIP',
-            number: seatNumber,
-            state: 'available',
-            vip: true,
-            price: 0,
-        };
-
-        if (seatNumber <= 4) {
-            vipLeft.push(seat);
-        } else {
-            vipRight.push(seat);
-        }
-    }
-
-    rows.push({
-        label: 'VIP',
-        row_code: 'R8',
-        is_vip: true,
-        is_inset: false,
-        has_walkway_after: false,
-        left: vipLeft,
-        right: vipRight,
-    });
-
-    return rows;
-}
+    CinemaFormModal,
+    SeatPreviewModal,
+    StudioFormDrawer,
+    type CinemaItem,
+    type StudioItem,
+    type VenuesPageProps,
+} from '@/components/admin/venues';
+import { Badge, Button, Modal, SplitPane } from '@/components/ui';
+import { cn } from '@/lib/utils';
+import type { SharedProps } from '@/types';
 
 export default function VenuesIndex({
     cinemas,
     timezones,
     pendingVerificationsCount = 0,
 }: VenuesPageProps) {
-    const firstStudio = useMemo(() => {
-        for (const cinema of cinemas) {
-            if (cinema.studios.length > 0) {
-                return cinema.studios[0];
-            }
-        }
+    const { props } = usePage<SharedProps>();
+    const pageErrors = props.errors as Record<string, string | undefined>;
+    const actionError = pageErrors.cinema ?? pageErrors.studio;
 
-        return null;
-    }, [cinemas]);
-
-    const [previewStudioId, setPreviewStudioId] = useState<number | null>(
-        firstStudio?.id ?? null,
+    const [selectedCinemaId, setSelectedCinemaId] = useState<number | null>(
+        cinemas[0]?.id ?? null,
     );
-    const [templatePreviewSide, setTemplatePreviewSide] = useState<8 | 9>(8);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const [cinemaModalOpen, setCinemaModalOpen] = useState(false);
     const [editingCinema, setEditingCinema] = useState<CinemaItem | null>(null);
 
-    const [studioModalOpen, setStudioModalOpen] = useState(false);
+    const [studioDrawerOpen, setStudioDrawerOpen] = useState(false);
     const [editingStudio, setEditingStudio] = useState<StudioItem | null>(null);
+    const [studioDefaultCinemaId, setStudioDefaultCinemaId] = useState<number>(
+        cinemas[0]?.id ?? 0,
+    );
+
+    const [previewTarget, setPreviewTarget] = useState<{
+        studio: StudioItem | null;
+        cinema: CinemaItem | null;
+    } | null>(null);
 
     const [deleteTarget, setDeleteTarget] = useState<
         | { kind: 'cinema'; item: CinemaItem }
@@ -166,37 +50,29 @@ export default function VenuesIndex({
     >(null);
     const [deleting, setDeleting] = useState(false);
 
-    const cinemaForm = useForm({
-        name: '',
-        city: '',
-        address: '',
-        timezone: timezones[0] ?? 'Asia/Jakarta',
-        is_active: true,
-    });
+    const filteredCinemas = useMemo(() => {
+        const keyword = searchQuery.trim().toLowerCase();
+        if (!keyword) {
+            return cinemas;
+        }
 
-    const studioForm = useForm({
-        cinema_id: cinemas[0]?.id ?? 0,
-        name: '',
-        r1_seats_per_side: 8,
-        is_active: true,
-    });
+        return cinemas.filter(
+            (cinema) =>
+                cinema.name.toLowerCase().includes(keyword) ||
+                cinema.city.toLowerCase().includes(keyword),
+        );
+    }, [cinemas, searchQuery]);
 
-    const selectedStudio = useMemo(() => {
-        if (previewStudioId === null) {
+    const activeCinema = useMemo(() => {
+        if (cinemas.length === 0) {
             return null;
         }
 
-        for (const cinema of cinemas) {
-            const match = cinema.studios.find(
-                (studio) => studio.id === previewStudioId,
-            );
-            if (match) {
-                return { studio: match, cinema };
-            }
-        }
-
-        return null;
-    }, [cinemas, previewStudioId]);
+        return (
+            cinemas.find((cinema) => cinema.id === selectedCinemaId) ??
+            cinemas[0]
+        );
+    }, [cinemas, selectedCinemaId]);
 
     const totalStudios = useMemo(
         () =>
@@ -224,112 +100,28 @@ export default function VenuesIndex({
         [cinemas],
     );
 
-    const previewRows = useMemo(() => {
-        if (selectedStudio && selectedStudio.studio.seat_rows.length > 0) {
-            return selectedStudio.studio.seat_rows;
-        }
-
-        return buildTemplateSeatRows(templatePreviewSide);
-    }, [selectedStudio, templatePreviewSide]);
-
-    const previewTotalSeats = selectedStudio
-        ? selectedStudio.studio.total_seats
-        : templatePreviewSide === 8
-          ? 132
-          : 134;
-
-    const previewR1PerSide = selectedStudio
-        ? selectedStudio.studio.r1_seats_per_side
-        : templatePreviewSide;
-
     const openCreateCinema = () => {
         setEditingCinema(null);
-        cinemaForm.clearErrors();
-        cinemaForm.setData({
-            name: '',
-            city: '',
-            address: '',
-            timezone: timezones[0] ?? 'Asia/Jakarta',
-            is_active: true,
-        });
         setCinemaModalOpen(true);
     };
 
     const openEditCinema = (cinema: CinemaItem) => {
         setEditingCinema(cinema);
-        cinemaForm.clearErrors();
-        cinemaForm.setData({
-            name: cinema.name,
-            city: cinema.city,
-            address: cinema.address ?? '',
-            timezone: cinema.timezone,
-            is_active: cinema.is_active,
-        });
         setCinemaModalOpen(true);
     };
 
-    const submitCinema = (event: FormEvent) => {
-        event.preventDefault();
-
-        if (editingCinema) {
-            cinemaForm.put(updateCinema.url(editingCinema.id), {
-                preserveScroll: true,
-                onSuccess: () => setCinemaModalOpen(false),
-            });
-
-            return;
-        }
-
-        cinemaForm.post(storeCinema.url(), {
-            preserveScroll: true,
-            onSuccess: () => setCinemaModalOpen(false),
-        });
-    };
-
     const openCreateStudio = (cinemaId?: number) => {
-        const defaultCinemaId = cinemaId ?? cinemas[0]?.id ?? 0;
         setEditingStudio(null);
-        studioForm.clearErrors();
-        studioForm.setData({
-            cinema_id: defaultCinemaId,
-            name: '',
-            r1_seats_per_side: 8,
-            is_active: true,
-        });
-        setStudioModalOpen(true);
+        setStudioDefaultCinemaId(
+            cinemaId ?? activeCinema?.id ?? cinemas[0]?.id ?? 0,
+        );
+        setStudioDrawerOpen(true);
     };
 
     const openEditStudio = (studio: StudioItem) => {
         setEditingStudio(studio);
-        studioForm.clearErrors();
-        studioForm.setData({
-            cinema_id: studio.cinema_id,
-            name: studio.name,
-            r1_seats_per_side: studio.r1_seats_per_side,
-            is_active: studio.is_active,
-        });
-        setStudioModalOpen(true);
-    };
-
-    const submitStudio = (event: FormEvent) => {
-        event.preventDefault();
-
-        if (editingStudio) {
-            studioForm.put(updateStudio.url(editingStudio.id), {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setStudioModalOpen(false);
-                    setPreviewStudioId(editingStudio.id);
-                },
-            });
-
-            return;
-        }
-
-        studioForm.post(storeStudio.url(), {
-            preserveScroll: true,
-            onSuccess: () => setStudioModalOpen(false),
-        });
+        setStudioDefaultCinemaId(studio.cinema_id);
+        setStudioDrawerOpen(true);
     };
 
     const confirmDelete = () => {
@@ -348,10 +140,13 @@ export default function VenuesIndex({
             preserveScroll: true,
             onSuccess: () => {
                 if (
-                    deleteTarget.kind === 'studio' &&
-                    previewStudioId === deleteTarget.item.id
+                    deleteTarget.kind === 'cinema' &&
+                    selectedCinemaId === deleteTarget.item.id
                 ) {
-                    setPreviewStudioId(null);
+                    const remaining = cinemas.find(
+                        (item) => item.id !== deleteTarget.item.id,
+                    );
+                    setSelectedCinemaId(remaining?.id ?? null);
                 }
                 setDeleteTarget(null);
             },
@@ -359,27 +154,30 @@ export default function VenuesIndex({
         });
     };
 
-    const modalStudioPreviewRows = useMemo(
-        () =>
-            buildTemplateSeatRows(
-                studioForm.data.r1_seats_per_side === 9 ? 9 : 8,
-            ),
-        [studioForm.data.r1_seats_per_side],
-    );
-
     return (
         <AdminShell
             title="Lokasi & Studio"
-            subtitle="Kelola cabang bioskop, studio R1–R7 + VIP (132/134 kursi), serta pratinjau layout kursi."
+            subtitle="Kelola cabang bioskop dan konfigurasi studio R1–R7 + VIP dalam tampilan master-detail."
             activeNav="venues"
+            fullHeight
+            maxWidth="wide"
             pendingVerificationsCount={pendingVerificationsCount}
             actions={
-                <div className="flex flex-wrap items-center gap-2.5">
+                <>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                            setPreviewTarget({ studio: null, cinema: null })
+                        }
+                    >
+                        Template Kursi
+                    </Button>
                     {cinemas.length > 0 && (
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => openCreateStudio()}
+                            onClick={() => openCreateStudio(activeCinema?.id)}
                         >
                             + Tambah Studio
                         </Button>
@@ -391,605 +189,412 @@ export default function VenuesIndex({
                     >
                         + Tambah Lokasi
                     </Button>
+                </>
+            }
+            toolbar={
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="blue">
+                            {activeCinemasCount}/{cinemas.length} Lokasi Aktif
+                        </Badge>
+                        <Badge variant="neutral">
+                            {totalStudios} Studio (R1–R7 + VIP)
+                        </Badge>
+                        <Badge variant="muted">
+                            {totalSeats.toLocaleString('id-ID')} Total Kursi
+                        </Badge>
+                    </div>
+
+                    <div className="relative w-full sm:w-64">
+                        <input
+                            type="search"
+                            value={searchQuery}
+                            onChange={(event) =>
+                                setSearchQuery(event.target.value)
+                            }
+                            placeholder="Cari lokasi atau kota..."
+                            aria-label="Cari lokasi atau kota"
+                            className="h-9 w-full rounded-[10px] border border-[#E6E8EB] bg-[#F8F8F9] pr-3 pl-8 text-xs text-[#23262D] transition-colors placeholder:text-[#8A8F98] focus:border-[#6DBFE6] focus:bg-white focus:outline-none"
+                        />
+                        <svg
+                            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8A8F98]"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                    </div>
                 </div>
             }
         >
             <Head title="Admin — Lokasi & Studio" />
 
-            {/* Summary Strip */}
-            <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <Card>
-                    <CardContent className="flex items-center justify-between pt-5 pb-5">
-                        <div>
-                            <p className="text-xs font-medium text-[#8A8F98]">
-                                Cabang Bioskop
-                            </p>
-                            <p className="mt-1 text-2xl font-bold text-[#23262D]">
-                                {cinemas.length}
-                            </p>
-                        </div>
-                        <Badge variant="blue">{activeCinemasCount} Aktif</Badge>
-                    </CardContent>
-                </Card>
+            {actionError && (
+                <div
+                    role="alert"
+                    className="shrink-0 rounded-[12px] border border-[#E8402F]/25 bg-[#FFF5F4] px-4 py-2.5 text-xs font-medium text-[#B83225]"
+                >
+                    {actionError}
+                </div>
+            )}
 
-                <Card>
-                    <CardContent className="flex items-center justify-between pt-5 pb-5">
-                        <div>
-                            <p className="text-xs font-medium text-[#8A8F98]">
-                                Total Studio
-                            </p>
-                            <p className="mt-1 text-2xl font-bold text-[#23262D]">
-                                {totalStudios}
-                            </p>
+            {cinemas.length === 0 ? (
+                <div className="flex flex-1 flex-col items-center justify-center rounded-[20px] border border-dashed border-[#E6E8EB] bg-white p-10 text-center">
+                    <p className="text-sm font-bold text-[#23262D]">
+                        Belum ada lokasi bioskop
+                    </p>
+                    <p className="mt-1 max-w-sm text-xs text-[#8A8F98]">
+                        Tambahkan cabang bioskop pertama untuk mulai membuat
+                        studio dan men-generate layout kursi R1–R7 &amp; VIP.
+                    </p>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        className="mt-4"
+                        onClick={openCreateCinema}
+                    >
+                        + Tambah Lokasi Pertama
+                    </Button>
+                </div>
+            ) : (
+                <SplitPane
+                    ratio="1/3"
+                    height="fill"
+                    surface="card"
+                    gap="sm"
+                    leftAriaLabel="Daftar Lokasi Bioskop"
+                    rightAriaLabel="Detail Studio Lokasi Terpilih"
+                    leftHeader={
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <h2 className="text-sm font-bold text-[#23262D]">
+                                    Daftar Lokasi
+                                </h2>
+                                <Badge variant="neutral">
+                                    {filteredCinemas.length}
+                                </Badge>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={openCreateCinema}
+                                className="cursor-pointer rounded-[8px] bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-semibold text-[#23262D] transition-colors hover:bg-[#E8E9EC]"
+                            >
+                                + Lokasi
+                            </button>
                         </div>
-                        <Badge variant="neutral">R1–R7 + VIP</Badge>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardContent className="flex items-center justify-between pt-5 pb-5">
-                        <div>
-                            <p className="text-xs font-medium text-[#8A8F98]">
-                                Total Kapasitas Kursi
-                            </p>
-                            <p className="mt-1 text-2xl font-bold text-[#23262D]">
-                                {totalSeats.toLocaleString('id-ID')}
-                            </p>
-                        </div>
-                        <Badge variant="muted">132 / 134 per studio</Badge>
-                    </CardContent>
-                </Card>
-            </section>
-
-            {/* Main 2-column content: Cinemas & Studios list + SeatMap preview */}
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-                <div className="space-y-4 xl:col-span-6">
-                    {cinemas.length === 0 ? (
-                        <Card>
-                            <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                                <p className="text-sm font-semibold text-[#23262D]">
-                                    Belum ada lokasi bioskop
+                    }
+                    leftBodyClassName="p-2.5"
+                    left={
+                        filteredCinemas.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center py-10 text-center">
+                                <p className="text-xs font-semibold text-[#23262D]">
+                                    Lokasi tidak ditemukan
                                 </p>
-                                <p className="mt-1 max-w-sm text-xs text-[#8A8F98]">
-                                    Tambahkan cabang bioskop pertama untuk mulai
-                                    membuat studio dan men-generate layout kursi
-                                    R1–R7 &amp; VIP.
+                                <p className="mt-1 text-[11px] text-[#8A8F98]">
+                                    Ubah kata kunci pencarian Anda.
                                 </p>
-                                <Button
-                                    variant="primary"
-                                    size="sm"
-                                    className="mt-4"
-                                    onClick={openCreateCinema}
-                                >
-                                    + Tambah Lokasi Pertama
-                                </Button>
-                            </CardContent>
-                        </Card>
-                    ) : (
-                        cinemas.map((cinema) => (
-                            <Card key={cinema.id}>
-                                <CardHeader className="flex-wrap gap-3 border-b border-[#EEF0F2] pb-4">
-                                    <div className="min-w-0 flex-1 space-y-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <CardTitle className="truncate">
-                                                {cinema.name}
-                                            </CardTitle>
-                                            <Badge
-                                                variant={
-                                                    cinema.is_active
-                                                        ? 'blue'
-                                                        : 'muted'
-                                                }
-                                            >
-                                                {cinema.is_active
-                                                    ? 'Aktif'
-                                                    : 'Nonaktif'}
-                                            </Badge>
-                                            <Badge variant="neutral">
+                            </div>
+                        ) : (
+                            <div className="space-y-1.5">
+                                {filteredCinemas.map((cinema) => {
+                                    const isSelected =
+                                        activeCinema?.id === cinema.id;
+                                    const cinemaSeats = cinema.studios.reduce(
+                                        (sum, studio) =>
+                                            sum + studio.total_seats,
+                                        0,
+                                    );
+
+                                    return (
+                                        <button
+                                            key={cinema.id}
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedCinemaId(cinema.id)
+                                            }
+                                            aria-current={
+                                                isSelected ? 'true' : undefined
+                                            }
+                                            className={cn(
+                                                'group relative flex w-full cursor-pointer flex-col gap-1.5 rounded-[14px] border p-3 text-left transition-all duration-150',
+                                                isSelected
+                                                    ? 'border-[#6DBFE6] bg-[#6DBFE6]/10 shadow-[0_2px_10px_rgba(109,191,230,0.14)]'
+                                                    : 'border-transparent bg-[#F8F8F9] hover:border-[#E6E8EB] hover:bg-white',
+                                            )}
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <p className="truncate text-xs font-bold text-[#23262D]">
+                                                    {cinema.name}
+                                                </p>
+                                                <Badge
+                                                    variant={
+                                                        cinema.is_active
+                                                            ? 'success'
+                                                            : 'muted'
+                                                    }
+                                                    className="shrink-0"
+                                                >
+                                                    {cinema.is_active
+                                                        ? 'Aktif'
+                                                        : 'Nonaktif'}
+                                                </Badge>
+                                            </div>
+                                            <p className="truncate text-[11px] text-[#6B7078]">
+                                                {cinema.city} ·{' '}
                                                 {cinema.timezone}
-                                            </Badge>
-                                        </div>
-                                        <CardDescription>
-                                            {cinema.city}
-                                            {cinema.address
-                                                ? ` · ${cinema.address}`
-                                                : ''}
-                                        </CardDescription>
-                                    </div>
-
+                                            </p>
+                                            <div className="flex items-center justify-between pt-0.5 text-[11px] text-[#8A8F98]">
+                                                <span>
+                                                    <strong className="text-[#23262D]">
+                                                        {cinema.studios.length}
+                                                    </strong>{' '}
+                                                    studio
+                                                </span>
+                                                <span>
+                                                    {cinemaSeats.toLocaleString(
+                                                        'id-ID',
+                                                    )}{' '}
+                                                    kursi
+                                                </span>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )
+                    }
+                    rightHeader={
+                        activeCinema && (
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="min-w-0 flex-1 space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <Button
-                                            variant="secondary"
-                                            size="sm"
-                                            onClick={() =>
-                                                openCreateStudio(cinema.id)
+                                        <h2 className="truncate text-base font-bold text-[#23262D]">
+                                            {activeCinema.name}
+                                        </h2>
+                                        <Badge
+                                            variant={
+                                                activeCinema.is_active
+                                                    ? 'blue'
+                                                    : 'muted'
                                             }
                                         >
-                                            + Studio
-                                        </Button>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() =>
-                                                openEditCinema(cinema)
-                                            }
-                                        >
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() =>
-                                                setDeleteTarget({
-                                                    kind: 'cinema',
-                                                    item: cinema,
-                                                })
-                                            }
-                                            className="text-[#C42D1E] hover:bg-[#FFF5F4] hover:text-[#B83225]"
-                                        >
-                                            Hapus
-                                        </Button>
+                                            {activeCinema.is_active
+                                                ? 'Aktif'
+                                                : 'Nonaktif'}
+                                        </Badge>
+                                        <Badge variant="neutral">
+                                            {activeCinema.timezone}
+                                        </Badge>
                                     </div>
-                                </CardHeader>
+                                    <p className="truncate text-xs text-[#8A8F98]">
+                                        {activeCinema.city}
+                                        {activeCinema.address
+                                            ? ` · ${activeCinema.address}`
+                                            : ''}
+                                    </p>
+                                </div>
 
-                                <CardContent className="pt-4">
-                                    {cinema.studios.length === 0 ? (
-                                        <div className="flex items-center justify-between rounded-[14px] border border-dashed border-[#E6E8EB] bg-[#F8F8F9] px-4 py-3 text-xs text-[#8A8F98]">
-                                            <span>
-                                                Belum ada studio di lokasi ini.
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    openCreateStudio(cinema.id)
-                                                }
-                                                className="cursor-pointer font-semibold text-[#3FA9D8] hover:underline"
-                                            >
-                                                Tambah Studio
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-2.5">
-                                            {cinema.studios.map((studio) => {
-                                                const isPreviewing =
-                                                    selectedStudio?.studio
-                                                        .id === studio.id;
-
-                                                return (
-                                                    <div
-                                                        key={studio.id}
-                                                        className={`flex flex-wrap items-center justify-between gap-3 rounded-[14px] border p-3.5 transition-colors ${
-                                                            isPreviewing
-                                                                ? 'border-[#6DBFE6] bg-[#6DBFE6]/8'
-                                                                : 'border-[#EEF0F2] bg-[#F8F8F9]'
-                                                        }`}
-                                                    >
-                                                        <div className="min-w-0 flex-1 space-y-1">
-                                                            <div className="flex flex-wrap items-center gap-2">
-                                                                <span className="text-sm font-bold text-[#23262D]">
-                                                                    {
-                                                                        studio.name
-                                                                    }
-                                                                </span>
-                                                                <Badge
-                                                                    variant={
-                                                                        studio.is_active
-                                                                            ? 'success'
-                                                                            : 'muted'
-                                                                    }
-                                                                >
-                                                                    {studio.is_active
-                                                                        ? 'Aktif'
-                                                                        : 'Nonaktif'}
-                                                                </Badge>
-                                                                <Badge variant="neutral">
-                                                                    {
-                                                                        studio.total_seats
-                                                                    }{' '}
-                                                                    kursi
-                                                                </Badge>
-                                                            </div>
-                                                            <p className="text-[11px] text-[#8A8F98]">
-                                                                R1:{' '}
-                                                                {
-                                                                    studio.r1_seats_per_side
-                                                                }
-                                                                +
-                                                                {
-                                                                    studio.r1_seats_per_side
-                                                                }{' '}
-                                                                · R2–R7: 9+9 ·
-                                                                VIP: 4+4 ·{' '}
-                                                                {
-                                                                    studio.showtimes_count
-                                                                }{' '}
-                                                                jadwal
-                                                            </p>
-                                                        </div>
-
-                                                        <div className="flex flex-wrap items-center gap-1.5">
-                                                            <Button
-                                                                variant={
-                                                                    isPreviewing
-                                                                        ? 'accent'
-                                                                        : 'outline'
-                                                                }
-                                                                size="sm"
-                                                                onClick={() =>
-                                                                    setPreviewStudioId(
-                                                                        studio.id,
-                                                                    )
-                                                                }
-                                                            >
-                                                                Pratinjau
-                                                            </Button>
-                                                            <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                                onClick={() =>
-                                                                    openEditStudio(
-                                                                        studio,
-                                                                    )
-                                                                }
-                                                            >
-                                                                Edit
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() =>
-                                                                    setDeleteTarget(
-                                                                        {
-                                                                            kind: 'studio',
-                                                                            item: studio,
-                                                                            cinemaName:
-                                                                                cinema.name,
-                                                                        },
-                                                                    )
-                                                                }
-                                                                className="text-[#C42D1E] hover:bg-[#FFF5F4] hover:text-[#B83225]"
-                                                            >
-                                                                Hapus
-                                                            </Button>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                </CardContent>
-                            </Card>
-                        ))
-                    )}
-                </div>
-
-                {/* Seat Layout Preview Panel */}
-                <div className="xl:col-span-6">
-                    <Card elevated className="overflow-hidden">
-                        <CardHeader className="flex-wrap items-center justify-between gap-3 border-b border-[#EEF0F2] pb-4">
-                            <div>
-                                <CardTitle>
-                                    {selectedStudio
-                                        ? `Pratinjau Kursi: ${selectedStudio.cinema.name} · ${selectedStudio.studio.name}`
-                                        : 'Pratinjau Template Layout Kursi'}
-                                </CardTitle>
-                                <CardDescription>
-                                    R1 ({previewR1PerSide}+{previewR1PerSide}) ·
-                                    R2–R7 (9+9 + walkway R2/R3) · VIP (R8, 4+4)
-                                    = {previewTotalSeats} kursi
-                                </CardDescription>
-                            </div>
-
-                            <div className="flex items-center gap-1.5">
-                                {selectedStudio ? (
+                                <div className="flex flex-wrap items-center gap-1.5">
                                     <Button
-                                        variant="secondary"
+                                        variant="outline"
                                         size="sm"
-                                        onClick={() => setPreviewStudioId(null)}
+                                        onClick={() =>
+                                            openEditCinema(activeCinema)
+                                        }
                                     >
-                                        Bandingkan Template
+                                        Edit Lokasi
                                     </Button>
-                                ) : (
-                                    <>
-                                        <Button
-                                            variant={
-                                                templatePreviewSide === 8
-                                                    ? 'accent'
-                                                    : 'outline'
-                                            }
-                                            size="sm"
-                                            onClick={() =>
-                                                setTemplatePreviewSide(8)
-                                            }
-                                        >
-                                            132 Kursi (R1 8+8)
-                                        </Button>
-                                        <Button
-                                            variant={
-                                                templatePreviewSide === 9
-                                                    ? 'accent'
-                                                    : 'outline'
-                                            }
-                                            size="sm"
-                                            onClick={() =>
-                                                setTemplatePreviewSide(9)
-                                            }
-                                        >
-                                            134 Kursi (R1 9+9)
-                                        </Button>
-                                    </>
-                                )}
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() =>
+                                            setDeleteTarget({
+                                                kind: 'cinema',
+                                                item: activeCinema,
+                                            })
+                                        }
+                                        className="text-[#C42D1E] hover:bg-[#FFF5F4] hover:text-[#B83225]"
+                                    >
+                                        Hapus
+                                    </Button>
+                                    <Button
+                                        variant="primary"
+                                        size="sm"
+                                        onClick={() =>
+                                            openCreateStudio(activeCinema.id)
+                                        }
+                                    >
+                                        + Studio
+                                    </Button>
+                                </div>
                             </div>
-                        </CardHeader>
+                        )
+                    }
+                    rightBodyClassName="p-4 sm:p-5"
+                    right={
+                        activeCinema ? (
+                            activeCinema.studios.length === 0 ? (
+                                <div className="flex h-full min-h-[240px] flex-col items-center justify-center rounded-[16px] border border-dashed border-[#E6E8EB] bg-[#F8F8F9] px-6 py-10 text-center">
+                                    <p className="text-sm font-bold text-[#23262D]">
+                                        Belum ada studio di {activeCinema.name}
+                                    </p>
+                                    <p className="mt-1 max-w-sm text-xs text-[#8A8F98]">
+                                        Tambahkan studio dengan template layout
+                                        kursi R1–R7 + VIP (132 atau 134 kursi).
+                                    </p>
+                                    <Button
+                                        variant="primary"
+                                        size="sm"
+                                        className="mt-4"
+                                        onClick={() =>
+                                            openCreateStudio(activeCinema.id)
+                                        }
+                                    >
+                                        + Tambah Studio Pertama
+                                    </Button>
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                                    {activeCinema.studios.map((studio) => (
+                                        <div
+                                            key={studio.id}
+                                            className="flex flex-col justify-between gap-3 rounded-[16px] border border-[#EEF0F2] bg-[#F8F8F9] p-4 transition-colors hover:border-[#D5D8DD] hover:bg-white"
+                                        >
+                                            <div className="space-y-2">
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <h3 className="text-sm font-bold text-[#23262D]">
+                                                            {studio.name}
+                                                        </h3>
+                                                        <Badge
+                                                            variant={
+                                                                studio.is_active
+                                                                    ? 'success'
+                                                                    : 'muted'
+                                                            }
+                                                        >
+                                                            {studio.is_active
+                                                                ? 'Aktif'
+                                                                : 'Nonaktif'}
+                                                        </Badge>
+                                                    </div>
+                                                    <Badge variant="blue">
+                                                        {studio.total_seats}{' '}
+                                                        kursi
+                                                    </Badge>
+                                                </div>
 
-                        <div className="overflow-x-auto">
-                            <SeatMap
-                                rows={previewRows}
-                                selectedSeatIds={[]}
-                                readOnly
-                            />
-                        </div>
-                    </Card>
-                </div>
-            </div>
+                                                <div className="rounded-[12px] border border-[#EEF0F2] bg-white px-3 py-2 text-[11px] text-[#6B7078]">
+                                                    <p className="font-semibold text-[#23262D]">
+                                                        Konfigurasi R1–R7 + VIP
+                                                    </p>
+                                                    <p className="mt-0.5 text-[#8A8F98]">
+                                                        R1:{' '}
+                                                        {
+                                                            studio.r1_seats_per_side
+                                                        }
+                                                        +
+                                                        {
+                                                            studio.r1_seats_per_side
+                                                        }{' '}
+                                                        · R2–R7: 9+9 · VIP: 4+4
+                                                    </p>
+                                                </div>
 
-            {/* Cinema Create / Edit Modal */}
-            <Modal
+                                                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8A8F98]">
+                                                    <span>
+                                                        {studio.showtimes_count}{' '}
+                                                        jadwal tayang
+                                                    </span>
+                                                    {studio.has_locked_layout && (
+                                                        <Badge variant="warning">
+                                                            Layout terkunci
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF0F2] pt-3">
+                                                <Button
+                                                    variant="secondary"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        setPreviewTarget({
+                                                            studio,
+                                                            cinema: activeCinema,
+                                                        })
+                                                    }
+                                                >
+                                                    Denah Kursi
+                                                </Button>
+
+                                                <div className="flex items-center gap-1.5">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            openEditStudio(
+                                                                studio,
+                                                            )
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            setDeleteTarget({
+                                                                kind: 'studio',
+                                                                item: studio,
+                                                                cinemaName:
+                                                                    activeCinema.name,
+                                                            })
+                                                        }
+                                                        className="text-[#C42D1E] hover:bg-[#FFF5F4] hover:text-[#B83225]"
+                                                    >
+                                                        Hapus
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )
+                        ) : null
+                    }
+                />
+            )}
+
+            <CinemaFormModal
                 open={cinemaModalOpen}
                 onClose={() => setCinemaModalOpen(false)}
-                title={
-                    editingCinema
-                        ? `Edit Lokasi: ${editingCinema.name}`
-                        : 'Tambah Lokasi Bioskop'
-                }
-                description="Atur informasi cabang bioskop beserta zona waktu lokal untuk penjadwalan."
-                size="md"
-            >
-                <form onSubmit={submitCinema} className="space-y-4">
-                    <Input
-                        label="Nama Lokasi"
-                        placeholder="Contoh: Prospect Mall"
-                        value={cinemaForm.data.name}
-                        onChange={(event) =>
-                            cinemaForm.setData('name', event.target.value)
-                        }
-                        error={cinemaForm.errors.name}
-                        required
-                    />
+                editingCinema={editingCinema}
+                timezones={timezones}
+            />
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <Input
-                            label="Kota"
-                            placeholder="Contoh: Jakarta Selatan"
-                            value={cinemaForm.data.city}
-                            onChange={(event) =>
-                                cinemaForm.setData('city', event.target.value)
-                            }
-                            error={cinemaForm.errors.city}
-                            required
-                        />
+            <StudioFormDrawer
+                open={studioDrawerOpen}
+                onClose={() => setStudioDrawerOpen(false)}
+                cinemas={cinemas}
+                defaultCinemaId={studioDefaultCinemaId}
+                editingStudio={editingStudio}
+                onSaved={(cinemaId) => setSelectedCinemaId(cinemaId)}
+            />
 
-                        <Select
-                            label="Timezone Cabang"
-                            value={cinemaForm.data.timezone}
-                            onChange={(event) =>
-                                cinemaForm.setData(
-                                    'timezone',
-                                    event.target.value,
-                                )
-                            }
-                            error={cinemaForm.errors.timezone}
-                        >
-                            {timezones.map((timezone) => (
-                                <option key={timezone} value={timezone}>
-                                    {timezone}
-                                </option>
-                            ))}
-                        </Select>
-                    </div>
+            <SeatPreviewModal
+                open={previewTarget !== null}
+                onClose={() => setPreviewTarget(null)}
+                studio={previewTarget?.studio ?? null}
+                cinema={previewTarget?.cinema ?? null}
+            />
 
-                    <Textarea
-                        label="Alamat Lengkap (Opsional)"
-                        placeholder="Jl. Metro Pondok Indah Kav. 4..."
-                        value={cinemaForm.data.address}
-                        onChange={(event) =>
-                            cinemaForm.setData('address', event.target.value)
-                        }
-                        error={cinemaForm.errors.address}
-                    />
-
-                    <label className="flex cursor-pointer items-center gap-2.5 rounded-[12px] border border-[#EEF0F2] bg-[#F8F8F9] px-3.5 py-2.5 text-xs font-medium text-[#23262D]">
-                        <input
-                            type="checkbox"
-                            checked={cinemaForm.data.is_active}
-                            onChange={(event) =>
-                                cinemaForm.setData(
-                                    'is_active',
-                                    event.target.checked,
-                                )
-                            }
-                            className="h-4 w-4 rounded accent-[#E8402F]"
-                        />
-                        <span>Aktifkan lokasi di halaman pemilih pembeli</span>
-                    </label>
-
-                    <div className="flex items-center justify-end gap-2.5 pt-2">
-                        <Button
-                            variant="outline"
-                            onClick={() => setCinemaModalOpen(false)}
-                        >
-                            Batal
-                        </Button>
-                        <Button
-                            type="submit"
-                            variant="primary"
-                            isLoading={cinemaForm.processing}
-                        >
-                            {editingCinema
-                                ? 'Simpan Perubahan'
-                                : 'Simpan Lokasi'}
-                        </Button>
-                    </div>
-                </form>
-            </Modal>
-
-            {/* Studio Create / Edit Modal */}
-            <Modal
-                open={studioModalOpen}
-                onClose={() => setStudioModalOpen(false)}
-                title={
-                    editingStudio
-                        ? `Edit Studio: ${editingStudio.name}`
-                        : 'Tambah Studio Baru'
-                }
-                description="Kursi R1–R7 & VIP di-generate otomatis dari konfigurasi baris R1."
-                size="lg"
-            >
-                <form onSubmit={submitStudio} className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <Select
-                            label="Lokasi Bioskop"
-                            value={String(studioForm.data.cinema_id)}
-                            disabled={Boolean(editingStudio?.has_locked_layout)}
-                            onChange={(event) =>
-                                studioForm.setData(
-                                    'cinema_id',
-                                    Number(event.target.value),
-                                )
-                            }
-                            error={studioForm.errors.cinema_id}
-                        >
-                            {cinemas.map((cinema) => (
-                                <option key={cinema.id} value={cinema.id}>
-                                    {cinema.name} ({cinema.city})
-                                </option>
-                            ))}
-                        </Select>
-
-                        <Input
-                            label="Nama Studio"
-                            placeholder="Contoh: Studio 1"
-                            value={studioForm.data.name}
-                            onChange={(event) =>
-                                studioForm.setData('name', event.target.value)
-                            }
-                            error={studioForm.errors.name}
-                            required
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-[#23262D]">
-                                Template Layout Kursi (R1–R7 + VIP)
-                            </span>
-                            {editingStudio?.has_locked_layout && (
-                                <Badge variant="warning">
-                                    Terkunci (sudah ada jadwal tayang)
-                                </Badge>
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            {[
-                                {
-                                    perSide: 8 as const,
-                                    total: 132,
-                                    title: 'R1 Inset 8+8 (132 Kursi)',
-                                    desc: 'R1: 16 kursi (inset) · R2–R7: 108 kursi · VIP: 8 kursi',
-                                },
-                                {
-                                    perSide: 9 as const,
-                                    total: 134,
-                                    title: 'R1 Penuh 9+9 (134 Kursi)',
-                                    desc: 'R1: 18 kursi · R2–R7: 108 kursi · VIP: 8 kursi',
-                                },
-                            ].map((option) => {
-                                const selected =
-                                    studioForm.data.r1_seats_per_side ===
-                                    option.perSide;
-                                const locked = Boolean(
-                                    editingStudio?.has_locked_layout,
-                                );
-
-                                return (
-                                    <button
-                                        key={option.perSide}
-                                        type="button"
-                                        disabled={locked}
-                                        onClick={() =>
-                                            studioForm.setData(
-                                                'r1_seats_per_side',
-                                                option.perSide,
-                                            )
-                                        }
-                                        className={`rounded-[14px] border p-3.5 text-left transition-all ${
-                                            selected
-                                                ? 'border-[#6DBFE6] bg-[#6DBFE6]/10'
-                                                : 'border-[#E6E8EB] bg-white hover:border-[#D5D8DD]'
-                                        } ${locked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
-                                    >
-                                        <p className="text-xs font-bold text-[#23262D]">
-                                            {option.title}
-                                        </p>
-                                        <p className="mt-1 text-[11px] text-[#8A8F98]">
-                                            {option.desc}
-                                        </p>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                        {studioForm.errors.r1_seats_per_side && (
-                            <p className="text-xs font-medium text-[#B83225]">
-                                {studioForm.errors.r1_seats_per_side}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="max-h-[260px] overflow-auto rounded-[16px] border border-[#EEF0F2]">
-                        <SeatMap
-                            rows={modalStudioPreviewRows}
-                            selectedSeatIds={[]}
-                            readOnly
-                        />
-                    </div>
-
-                    <label className="flex cursor-pointer items-center gap-2.5 rounded-[12px] border border-[#EEF0F2] bg-[#F8F8F9] px-3.5 py-2.5 text-xs font-medium text-[#23262D]">
-                        <input
-                            type="checkbox"
-                            checked={studioForm.data.is_active}
-                            onChange={(event) =>
-                                studioForm.setData(
-                                    'is_active',
-                                    event.target.checked,
-                                )
-                            }
-                            className="h-4 w-4 rounded accent-[#E8402F]"
-                        />
-                        <span>Studio aktif dan siap dijadwalkan</span>
-                    </label>
-
-                    <div className="flex items-center justify-end gap-2.5 pt-2">
-                        <Button
-                            variant="outline"
-                            onClick={() => setStudioModalOpen(false)}
-                        >
-                            Batal
-                        </Button>
-                        <Button
-                            type="submit"
-                            variant="primary"
-                            isLoading={studioForm.processing}
-                        >
-                            {editingStudio
-                                ? 'Simpan Perubahan'
-                                : 'Buat Studio & Generate Kursi'}
-                        </Button>
-                    </div>
-                </form>
-            </Modal>
-
-            {/* Delete Confirmation Modal */}
             <Modal
                 open={deleteTarget !== null}
                 onClose={() => !deleting && setDeleteTarget(null)}
@@ -1006,23 +611,32 @@ export default function VenuesIndex({
                           : undefined
                 }
                 size="sm"
+                footer={
+                    <>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={deleting}
+                            onClick={() => setDeleteTarget(null)}
+                        >
+                            Batal
+                        </Button>
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            isLoading={deleting}
+                            onClick={confirmDelete}
+                        >
+                            Ya, Hapus
+                        </Button>
+                    </>
+                }
             >
-                <div className="flex items-center justify-end gap-2.5">
-                    <Button
-                        variant="outline"
-                        disabled={deleting}
-                        onClick={() => setDeleteTarget(null)}
-                    >
-                        Batal
-                    </Button>
-                    <Button
-                        variant="primary"
-                        isLoading={deleting}
-                        onClick={confirmDelete}
-                    >
-                        Ya, Hapus
-                    </Button>
-                </div>
+                <p className="text-xs leading-5 text-[#6B7078]">
+                    Tindakan ini tidak dapat dibatalkan. Lokasi atau studio yang
+                    sudah memiliki jadwal tayang aktif akan otomatis dilindungi
+                    oleh sistem.
+                </p>
             </Modal>
         </AdminShell>
     );

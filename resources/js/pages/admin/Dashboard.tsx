@@ -1,15 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { index as paymentMethodsIndex } from '@/actions/App/Http/Controllers/Admin/PaymentMethodController';
+import { index as showtimesIndex } from '@/actions/App/Http/Controllers/Admin/ShowtimeController';
+import { index as venuesIndex } from '@/actions/App/Http/Controllers/Admin/CinemaController';
 import { AdminShell } from '@/components/admin/AdminShell';
-import {
-    Badge,
-    Button,
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui';
+import { Badge, Button } from '@/components/ui';
 import { formatCurrency } from '@/lib/format';
 import type { SharedProps } from '@/types';
 
@@ -65,8 +59,10 @@ export default function Dashboard({
     return (
         <AdminShell
             title="Ringkasan Operasional"
-            subtitle="Pantau antrean verifikasi pembayaran, penjualan kursi BUYOUT hari ini, pendapatan, dan film yang sedang tayang."
+            subtitle="Pantau antrean verifikasi FIFO, penjualan kursi BUYOUT hari ini, pendapatan, dan film yang sedang tayang."
             activeNav="dashboard"
+            fullHeight
+            maxWidth="wide"
             pendingVerificationsCount={metrics.waiting_verification_count}
             actions={
                 <>
@@ -93,153 +89,153 @@ export default function Dashboard({
         >
             <Head title="Dashboard Admin" />
 
-            {/* Ringkasan KPI */}
+            {/* Ringkasan KPI Kompak (1 baris di desktop) */}
             <section
                 aria-label="Statistik Operasional"
-                className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+                className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
             >
-                <Card elevated className="relative overflow-hidden">
-                    <CardHeader className="pb-2">
+                <div className="flex flex-col justify-between rounded-[18px] border border-[#EEF0F2] bg-white p-4 shadow-[0_6px_18px_rgba(30,40,60,0.05)]">
+                    <div className="flex items-start justify-between gap-2">
                         <div>
-                            <CardDescription>
+                            <p className="text-[11px] font-medium text-[#8A8F98]">
                                 Menunggu Verifikasi
-                            </CardDescription>
-                            <CardTitle className="mt-1 text-2xl font-bold text-[#23262D]">
+                            </p>
+                            <p className="mt-1 text-2xl leading-none font-bold text-[#23262D]">
                                 {metrics.waiting_verification_count}
-                            </CardTitle>
+                            </p>
                         </div>
                         {hasPendingVerifications ? (
                             <span
                                 data-testid="waiting-verification-badge"
-                                className="inline-flex items-center rounded-full bg-[#E8402F] px-2.5 py-1 text-[11px] font-bold text-white shadow-[0_6px_14px_rgba(232,64,47,0.32)]"
+                                className="inline-flex items-center rounded-full bg-[#E8402F] px-2.5 py-1 text-[10px] font-bold text-white shadow-[0_6px_14px_rgba(232,64,47,0.3)]"
                             >
                                 {metrics.waiting_verification_count} perlu cek
                             </span>
                         ) : (
-                            <Badge variant="muted">Antrean bersih</Badge>
+                            <Badge variant="muted">Bersih</Badge>
                         )}
-                    </CardHeader>
-                    <CardContent className="flex items-center justify-between pt-2">
-                        <p className="text-xs text-[#8A8F98]">
-                            Pesanan berstatus waiting_verification
-                        </p>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+                        <span className="truncate text-[#8A8F98]">
+                            Antrean FIFO aktif
+                        </span>
                         <Link
                             href="/admin/verifications"
-                            className="text-xs font-semibold text-[#E8402F] hover:underline"
+                            className="shrink-0 font-semibold text-[#E8402F] hover:underline"
                         >
                             Buka &rarr;
                         </Link>
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
 
-                <Card>
-                    <CardHeader className="pb-2">
+                <div className="flex flex-col justify-between rounded-[18px] border border-[#EEF0F2] bg-white p-4 shadow-[0_4px_14px_rgba(30,40,60,0.04)]">
+                    <div className="flex items-start justify-between gap-2">
                         <div>
-                            <CardDescription>
+                            <p className="text-[11px] font-medium text-[#8A8F98]">
                                 Tiket BUYOUT Hari Ini
-                            </CardDescription>
-                            <CardTitle className="mt-1 text-2xl font-bold text-[#23262D]">
+                            </p>
+                            <p className="mt-1 text-2xl leading-none font-bold text-[#23262D]">
                                 {metrics.today_buyout_seats_count}
-                            </CardTitle>
+                            </p>
                         </div>
                         <Badge variant="blue">BUYOUT</Badge>
-                    </CardHeader>
-                    <CardContent className="pt-2">
-                        <p className="text-xs text-[#8A8F98]">
-                            Total kursi lunas terkonfirmasi hari ini
-                        </p>
-                    </CardContent>
-                </Card>
+                    </div>
+                    <p className="mt-2.5 truncate text-[11px] text-[#8A8F98]">
+                        Kursi lunas terkonfirmasi hari ini
+                    </p>
+                </div>
 
-                <Card>
-                    <CardHeader className="pb-2">
-                        <div>
-                            <CardDescription>
+                <div className="flex flex-col justify-between rounded-[18px] border border-[#EEF0F2] bg-white p-4 shadow-[0_4px_14px_rgba(30,40,60,0.04)]">
+                    <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-[#8A8F98]">
                                 Pendapatan Terkonfirmasi
-                            </CardDescription>
-                            <CardTitle className="mt-1 text-2xl font-bold text-[#23262D]">
+                            </p>
+                            <p className="mt-1 truncate text-xl leading-none font-bold text-[#23262D]">
                                 {formatCurrency(
                                     metrics.confirmed_revenue,
                                     currency,
                                 )}
-                            </CardTitle>
+                            </p>
                         </div>
-                        <Badge variant="success">
+                        <Badge variant="success" className="shrink-0">
                             {metrics.confirmed_bookings_count} pesanan
                         </Badge>
-                    </CardHeader>
-                    <CardContent className="pt-2">
-                        <p className="text-xs text-[#8A8F98]">
-                            Hari ini:{' '}
-                            <span className="font-semibold text-[#23262D]">
-                                {formatCurrency(
-                                    metrics.today_confirmed_revenue,
-                                    currency,
-                                )}
-                            </span>
-                        </p>
-                    </CardContent>
-                </Card>
+                    </div>
+                    <p className="mt-2.5 truncate text-[11px] text-[#8A8F98]">
+                        Hari ini:{' '}
+                        <strong className="text-[#23262D]">
+                            {formatCurrency(
+                                metrics.today_confirmed_revenue,
+                                currency,
+                            )}
+                        </strong>
+                    </p>
+                </div>
 
-                <Card>
-                    <CardHeader className="pb-2">
+                <div className="flex flex-col justify-between rounded-[18px] border border-[#EEF0F2] bg-white p-4 shadow-[0_4px_14px_rgba(30,40,60,0.04)]">
+                    <div className="flex items-start justify-between gap-2">
                         <div>
-                            <CardDescription>
+                            <p className="text-[11px] font-medium text-[#8A8F98]">
                                 Film &amp; Kanal Bayar
-                            </CardDescription>
-                            <CardTitle className="mt-1 text-2xl font-bold text-[#23262D]">
+                            </p>
+                            <p className="mt-1 text-2xl leading-none font-bold text-[#23262D]">
                                 {metrics.active_movies_count} film
-                            </CardTitle>
+                            </p>
                         </div>
                         <Badge variant="neutral">
                             {metrics.active_payment_methods_count}/
-                            {metrics.total_payment_methods_count} metode aktif
+                            {metrics.total_payment_methods_count} kanal
                         </Badge>
-                    </CardHeader>
-                    <CardContent className="flex items-center justify-between pt-2">
-                        <p className="text-xs text-[#8A8F98]">
-                            Now Playing &amp; metode bayar aktif
-                        </p>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+                        <span className="truncate text-[#8A8F98]">
+                            Now Playing &amp; metode aktif
+                        </span>
                         <Link
                             href={paymentMethodsIndex.url()}
-                            className="text-xs font-semibold text-[#1D7FA8] hover:underline"
+                            className="shrink-0 font-semibold text-[#1D7FA8] hover:underline"
                         >
                             Atur &rarr;
                         </Link>
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
             </section>
 
-            {/* Pintasan Cepat + Antrean Verifikasi Terbaru */}
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-                <Card className="xl:col-span-2">
-                    <CardHeader>
-                        <div>
-                            <CardTitle>
+            {/* Area Utama 2 Kolom Pas Viewport */}
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-12">
+                {/* Kiri: Film Aktif Now Playing */}
+                <section
+                    aria-label="Film Aktif Now Playing"
+                    className="flex min-h-0 flex-col overflow-hidden rounded-[20px] border border-[#EEF0F2] bg-white shadow-[0_4px_16px_rgba(30,40,60,0.04)] xl:col-span-7"
+                >
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#EEF0F2] px-5 py-3.5">
+                        <div className="min-w-0">
+                            <h2 className="text-sm font-bold text-[#23262D]">
                                 Film Aktif{' '}
                                 <span className="font-normal text-[#6B7078]">
                                     Now Playing
                                 </span>
-                            </CardTitle>
-                            <CardDescription>
+                            </h2>
+                            <p className="text-[11px] text-[#8A8F98]">
                                 Daftar film lokal yang siap dijadwalkan dan
                                 dipesan pembeli.
-                            </CardDescription>
+                            </p>
                         </div>
-                        <Link href="/admin/movies">
+                        <Link href="/admin/movies" className="shrink-0">
                             <Button variant="secondary" size="sm">
                                 Kelola Film
                             </Button>
                         </Link>
-                    </CardHeader>
+                    </div>
 
-                    <CardContent>
+                    <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-5 py-3">
                         {activeMovies.length === 0 ? (
-                            <div className="rounded-[16px] border border-dashed border-[#E6E8EB] bg-[#F8F8F9] px-5 py-8 text-center">
-                                <p className="text-sm font-semibold text-[#23262D]">
+                            <div className="flex h-full min-h-[180px] flex-col items-center justify-center rounded-[14px] border border-dashed border-[#E6E8EB] bg-[#F8F8F9] px-5 py-6 text-center">
+                                <p className="text-xs font-bold text-[#23262D]">
                                     Belum ada film berstatus Now Playing
                                 </p>
-                                <p className="mt-1 text-xs text-[#8A8F98]">
+                                <p className="mt-1 max-w-xs text-[11px] text-[#8A8F98]">
                                     Tambahkan film lewat KinoCheck API atau
                                     input manual agar tampil di katalog pembeli.
                                 </p>
@@ -249,10 +245,10 @@ export default function Dashboard({
                                 {activeMovies.map((movie) => (
                                     <div
                                         key={movie.id}
-                                        className="flex flex-wrap items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                                        className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                                     >
-                                        <div className="flex min-w-0 items-center gap-3.5">
-                                            <div className="flex h-14 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#F3F4F6] text-[10px] font-bold text-[#8A8F98]">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div className="flex h-11 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-[#F3F4F6] text-[10px] font-bold text-[#8A8F98]">
                                                 {movie.poster_url ? (
                                                     <img
                                                         src={movie.poster_url}
@@ -266,14 +262,14 @@ export default function Dashboard({
                                                 )}
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="truncate text-sm font-bold text-[#23262D]">
+                                                <p className="truncate text-xs font-bold text-[#23262D]">
                                                     {movie.title}
                                                 </p>
-                                                <p className="mt-0.5 truncate text-xs text-[#8A8F98]">
+                                                <p className="mt-0.5 truncate text-[11px] text-[#8A8F98]">
                                                     {[
                                                         movie.release_year,
                                                         movie.duration_minutes
-                                                            ? `${movie.duration_minutes} min`
+                                                            ? `${movie.duration_minutes} mnt`
                                                             : null,
                                                         movie.genres
                                                             .slice(0, 3)
@@ -285,119 +281,148 @@ export default function Dashboard({
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center gap-2">
-                                            <Badge variant="blue">
-                                                {movie.active_showtimes_count}{' '}
-                                                jadwal aktif
-                                            </Badge>
-                                        </div>
+                                        <Badge
+                                            variant="blue"
+                                            className="shrink-0"
+                                        >
+                                            {movie.active_showtimes_count}{' '}
+                                            jadwal
+                                        </Badge>
                                     </div>
                                 ))}
                             </div>
                         )}
-                    </CardContent>
-                </Card>
+                    </div>
+                </section>
 
-                <div className="space-y-5">
-                    <Card>
-                        <CardHeader>
-                            <div>
-                                <CardTitle>
-                                    Pintasan{' '}
-                                    <span className="font-normal text-[#6B7078]">
-                                        Cepat
-                                    </span>
-                                </CardTitle>
-                                <CardDescription>
-                                    Akses langsung modul operasional utama.
-                                </CardDescription>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="space-y-2.5">
+                {/* Kanan: Pintasan Cepat 2x2 + Antrean FIFO Terbaru */}
+                <div className="flex min-h-0 flex-col gap-3.5 xl:col-span-5">
+                    <section
+                        aria-label="Pintasan Aksi Cepat"
+                        className="shrink-0 rounded-[20px] border border-[#EEF0F2] bg-white p-4 shadow-[0_4px_16px_rgba(30,40,60,0.04)]"
+                    >
+                        <div className="mb-3 flex items-center justify-between">
+                            <h2 className="text-sm font-bold text-[#23262D]">
+                                Pintasan{' '}
+                                <span className="font-normal text-[#6B7078]">
+                                    Cepat
+                                </span>
+                            </h2>
+                            <span className="text-[11px] text-[#8A8F98]">
+                                Modul operasional
+                            </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5">
                             <Link
                                 href="/admin/verifications"
-                                className="flex items-center justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] px-4 py-3 transition-colors hover:border-[#D5D8DD] hover:bg-white"
+                                className="flex flex-col justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] p-3 transition-colors hover:border-[#D5D8DD] hover:bg-white"
                             >
-                                <div>
-                                    <p className="text-xs font-bold text-[#23262D]">
-                                        Antrean Verifikasi Pembayaran
-                                    </p>
-                                    <p className="mt-0.5 text-[11px] text-[#8A8F98]">
-                                        Cek bukti transfer FIFO &amp; terbitkan
-                                        E-Ticket
-                                    </p>
-                                </div>
-                                {hasPendingVerifications ? (
-                                    <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-[#E8402F] px-2 py-0.5 text-[11px] font-bold text-white">
-                                        {metrics.waiting_verification_count}
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-bold text-[#23262D]">
+                                        Verifikasi FIFO
                                     </span>
-                                ) : (
-                                    <span className="text-xs font-semibold text-[#8A8F98]">
+                                    {hasPendingVerifications ? (
+                                        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#E8402F] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                            {metrics.waiting_verification_count}
+                                        </span>
+                                    ) : (
+                                        <span className="text-xs text-[#8A8F98]">
+                                            &rarr;
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="mt-1 truncate text-[11px] text-[#8A8F98]">
+                                    Cek bukti bayar
+                                </p>
+                            </Link>
+
+                            <Link
+                                href={showtimesIndex.url()}
+                                className="flex flex-col justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] p-3 transition-colors hover:border-[#D5D8DD] hover:bg-white"
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-bold text-[#23262D]">
+                                        Jadwal Tayang
+                                    </span>
+                                    <span className="text-xs text-[#8A8F98]">
                                         &rarr;
                                     </span>
-                                )}
+                                </div>
+                                <p className="mt-1 truncate text-[11px] text-[#8A8F98]">
+                                    Jam &amp; tarif kursi
+                                </p>
+                            </Link>
+
+                            <Link
+                                href={venuesIndex.url()}
+                                className="flex flex-col justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] p-3 transition-colors hover:border-[#D5D8DD] hover:bg-white"
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-bold text-[#23262D]">
+                                        Lokasi &amp; Studio
+                                    </span>
+                                    <span className="text-xs text-[#8A8F98]">
+                                        &rarr;
+                                    </span>
+                                </div>
+                                <p className="mt-1 truncate text-[11px] text-[#8A8F98]">
+                                    Cabang &amp; R1–R7 VIP
+                                </p>
                             </Link>
 
                             <Link
                                 href={paymentMethodsIndex.url()}
-                                className="flex items-center justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] px-4 py-3 transition-colors hover:border-[#D5D8DD] hover:bg-white"
+                                className="flex flex-col justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] p-3 transition-colors hover:border-[#D5D8DD] hover:bg-white"
                             >
-                                <div>
-                                    <p className="text-xs font-bold text-[#23262D]">
-                                        Metode Pembayaran Manual
-                                    </p>
-                                    <p className="mt-0.5 text-[11px] text-[#8A8F98]">
-                                        Rekening bank, e-wallet, dan QR Code
-                                        QRIS
-                                    </p>
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-bold text-[#23262D]">
+                                        Metode Bayar
+                                    </span>
+                                    <span className="text-[11px] font-semibold text-[#1D7FA8]">
+                                        {metrics.active_payment_methods_count}{' '}
+                                        aktif
+                                    </span>
                                 </div>
-                                <span className="text-xs font-semibold text-[#1D7FA8]">
-                                    {metrics.active_payment_methods_count} aktif
-                                </span>
+                                <p className="mt-1 truncate text-[11px] text-[#8A8F98]">
+                                    Bank, E-Wallet, QRIS
+                                </p>
                             </Link>
+                        </div>
+                    </section>
 
-                            <Link
-                                href="/admin/showtimes"
-                                className="flex items-center justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] px-4 py-3 transition-colors hover:border-[#D5D8DD] hover:bg-white"
-                            >
-                                <div>
-                                    <p className="text-xs font-bold text-[#23262D]">
-                                        Jadwal Tayang &amp; Harga
-                                    </p>
-                                    <p className="mt-0.5 text-[11px] text-[#8A8F98]">
-                                        Atur jam tayang studio dan tarif
-                                        Reguler/VIP
-                                    </p>
-                                </div>
-                                <span className="text-xs font-semibold text-[#8A8F98]">
-                                    &rarr;
-                                </span>
-                            </Link>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
+                    <section
+                        aria-label="Antrean FIFO Terbaru"
+                        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[20px] border border-[#EEF0F2] bg-white shadow-[0_4px_16px_rgba(30,40,60,0.04)]"
+                    >
+                        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#EEF0F2] px-4 py-3">
                             <div>
-                                <CardTitle>
+                                <h2 className="text-sm font-bold text-[#23262D]">
                                     Antrean{' '}
                                     <span className="font-normal text-[#6B7078]">
                                         FIFO Terbaru
                                     </span>
-                                </CardTitle>
-                                <CardDescription>
+                                </h2>
+                                <p className="text-[11px] text-[#8A8F98]">
                                     Pesanan menunggu verifikasi terlama.
-                                </CardDescription>
+                                </p>
                             </div>
-                        </CardHeader>
-                        <CardContent>
+                            <Link
+                                href="/admin/verifications"
+                                className="text-[11px] font-semibold text-[#E8402F] hover:underline"
+                            >
+                                Semua &rarr;
+                            </Link>
+                        </div>
+
+                        <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-3.5">
                             {recentWaitingBookings.length === 0 ? (
-                                <p className="rounded-[12px] bg-[#F8F8F9] px-4 py-5 text-center text-xs text-[#8A8F98]">
+                                <div className="flex h-full min-h-[100px] items-center justify-center rounded-[12px] bg-[#F8F8F9] px-4 py-4 text-center text-xs text-[#8A8F98]">
                                     Tidak ada pesanan menunggu verifikasi saat
                                     ini.
-                                </p>
+                                </div>
                             ) : (
-                                <div className="space-y-2.5">
+                                <div className="space-y-2">
                                     {recentWaitingBookings.map((booking) => (
                                         <Link
                                             key={booking.id}
@@ -427,8 +452,8 @@ export default function Dashboard({
                                     ))}
                                 </div>
                             )}
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </section>
                 </div>
             </div>
         </AdminShell>
