@@ -458,18 +458,18 @@ it('handles KinoCheck HTTP 200 error JSON fallback to manual input and renders c
         'https://api.kinocheck.com/movies*' => Http::response([
             'error' => 'Error',
             'message' => 'movie not found',
-            'path' => '/movies?tmdb_id=404404',
+            'path' => '/movies?id=missing404',
         ], 200),
     ]);
 
     // KinoCheck HTTP 200 error payload triggers graceful 404 + manual fallback signal
     $this->actingAs($admin)
-        ->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '404404']))
+        ->getJson(route('admin.kinocheck.lookup', ['query' => 'missing404']))
         ->assertNotFound()
         ->assertJsonPath('fallback_manual', true)
         ->assertJsonPath('not_found', true);
 
-    expect(Cache::has('kinocheck:movie:tmdb_id:404404:en'))->toBeFalse();
+    expect(Cache::has('kinocheck:v2:movie:id:missing404:en'))->toBeFalse();
 
     // Admin falls back to manual movie entry + active showtime
     $this->actingAs($admin)

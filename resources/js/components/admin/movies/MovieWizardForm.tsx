@@ -31,7 +31,6 @@ import {
     type CastFormRow,
     type KinoCheckFeed,
     type LookupApiResponse,
-    type LookupBy,
     type MovieFormData,
     type SelectOption,
     type TrailerPreviewTarget,
@@ -65,7 +64,6 @@ export function MovieWizardForm({
     const [currentStep, setCurrentStep] = useState<WizardStepIndex>(
         isEditing ? 1 : 0,
     );
-    const [lookupBy, setLookupBy] = useState<LookupBy>('tmdb_id');
     const [lookupQuery, setLookupQuery] = useState('');
     const [activeFeed, setActiveFeed] = useState<KinoCheckFeed>('trending');
     const [genreFilter, setGenreFilter] = useState('');
@@ -188,9 +186,7 @@ export function MovieWizardForm({
     const handleLookupSubmit = () => {
         const trimmed = lookupQuery.trim();
         if (trimmed === '') {
-            setKinocheckError(
-                'Masukkan TMDB ID, IMDb ID, atau KinoCheck ID terlebih dahulu.',
-            );
+            setKinocheckError('Masukkan KinoCheck ID terlebih dahulu.');
             return;
         }
 
@@ -201,7 +197,6 @@ export function MovieWizardForm({
             .get(
                 lookup.url({
                     query: {
-                        by: lookupBy,
                         query: trimmed,
                         language: 'en',
                     },
@@ -245,11 +240,6 @@ export function MovieWizardForm({
             ...prev,
             source: 'kinocheck',
             kinocheck_id: preview.kinocheck_id || prev.kinocheck_id,
-            tmdb_id:
-                preview.tmdb_id !== null
-                    ? String(preview.tmdb_id)
-                    : prev.tmdb_id,
-            imdb_id: preview.imdb_id ?? prev.imdb_id,
             title: preview.title || prev.title,
             release_year:
                 preview.release_year !== null
@@ -293,7 +283,6 @@ export function MovieWizardForm({
             .get(
                 lookup.url({
                     query: {
-                        by: 'id',
                         query: item.kinocheck_id,
                         language: 'en',
                     },
@@ -558,8 +547,6 @@ export function MovieWizardForm({
 
             {currentStep === 0 && (
                 <KinoCheckStep
-                    lookupBy={lookupBy}
-                    onLookupByChange={setLookupBy}
                     lookupQuery={lookupQuery}
                     onLookupQueryChange={setLookupQuery}
                     onLookupSubmit={handleLookupSubmit}

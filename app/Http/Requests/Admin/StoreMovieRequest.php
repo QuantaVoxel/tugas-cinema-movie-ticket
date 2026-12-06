@@ -64,8 +64,6 @@ class StoreMovieRequest extends FormRequest
                 'max:32',
                 Rule::unique('movies', 'kinocheck_id')->ignore($movie?->id),
             ],
-            'tmdb_id' => ['nullable', 'integer', 'min:1'],
-            'imdb_id' => ['nullable', 'string', 'max:20'],
             'title' => ['required', 'string', 'max:255'],
             'release_year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'release_date' => ['nullable', 'date'],

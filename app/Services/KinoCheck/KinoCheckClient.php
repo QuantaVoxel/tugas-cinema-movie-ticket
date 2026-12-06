@@ -25,9 +25,9 @@ class KinoCheckClient
         $language = $this->normalizeLanguage($language);
         $page = max(1, $page);
         $limit = max(1, min(30, $limit));
-        $cacheKey = "kinocheck:trending:{$language}:p{$page}:l{$limit}";
+        $cacheKey = "kinocheck:v2:trending:{$language}:p{$page}:l{$limit}";
 
-        return Cache::remember($cacheKey, $this->listCacheTtl(), function () use ($language, $page, $limit): array {
+        return $this->rememberTrailerList($cacheKey, function () use ($language, $page, $limit): array {
             $data = $this->get('/trailers/trending', [
                 'language' => $language,
                 'page' => $page,
@@ -46,9 +46,9 @@ class KinoCheckClient
         $language = $this->normalizeLanguage($language);
         $page = max(1, $page);
         $limit = max(1, min(30, $limit));
-        $cacheKey = "kinocheck:latest:{$language}:p{$page}:l{$limit}";
+        $cacheKey = "kinocheck:v2:latest:{$language}:p{$page}:l{$limit}";
 
-        return Cache::remember($cacheKey, $this->listCacheTtl(), function () use ($language, $page, $limit): array {
+        return $this->rememberTrailerList($cacheKey, function () use ($language, $page, $limit): array {
             $data = $this->get('/trailers/latest', [
                 'language' => $language,
                 'page' => $page,
@@ -69,9 +69,9 @@ class KinoCheckClient
         $page = max(1, $page);
         $limit = max(1, min(30, $limit));
         $genreSlug = Str::slug($genre) ?: 'all';
-        $cacheKey = "kinocheck:trailers:{$language}:g{$genreSlug}:p{$page}:l{$limit}";
+        $cacheKey = "kinocheck:v2:trailers:{$language}:g{$genreSlug}:p{$page}:l{$limit}";
 
-        return Cache::remember($cacheKey, $this->listCacheTtl(), function () use ($genre, $language, $page, $limit): array {
+        return $this->rememberTrailerList($cacheKey, function () use ($genre, $language, $page, $limit): array {
             $data = $this->get('/trailers', [
                 'language' => $language,
                 'genres' => $genre,
@@ -83,46 +83,56 @@ class KinoCheckClient
         });
     }
 
-    public function findMovie(string $by, string|int $value, string $language = 'en'): MovieMetadataDTO
+    public function findMovie(string $id, string $language = 'en'): MovieMetadataDTO
     {
-        $normalizedBy = match ($by) {
-            'id', 'tmdb_id', 'imdb_id' => $by,
-            default => throw KinoCheckException::notFound("parameter {$by} tidak didukung"),
-        };
+        $normalizedId = trim($id);
 
-        $normalizedValue = trim((string) $value);
-
-        if ($normalizedValue === '') {
-            throw KinoCheckException::notFound('ID film kosong');
+        if ($normalizedId === '') {
+            throw KinoCheckException::notFound('ID KinoCheck kosong');
         }
 
         $language = $this->normalizeLanguage($language);
-        $cacheKey = "kinocheck:movie:{$normalizedBy}:{$normalizedValue}:{$language}";
+        $cacheKey = "kinocheck:v2:movie:id:{$normalizedId}:{$language}";
 
-        return Cache::remember($cacheKey, $this->movieCacheTtl(), function () use ($normalizedBy, $normalizedValue, $language): MovieMetadataDTO {
+        // Store plain array in cache so Laravel 13's serializable_classes=false never yields __PHP_Incomplete_Class.
+        /** @var array<string, mixed> $cached */
+        $cached = Cache::remember($cacheKey, $this->movieCacheTtl(), function () use ($normalizedId, $language): array {
             $data = $this->get('/movies', [
-                $normalizedBy => $normalizedValue,
+                'id' => $normalizedId,
                 'language' => $language,
                 'categories' => 'Trailer',
             ]);
 
-            return MovieMetadataDTO::fromMovieResponse($data);
+            return MovieMetadataDTO::fromMovieResponse($data)->toArray();
         });
+
+        return MovieMetadataDTO::fromArray($cached);
     }
 
     public function findById(string $id, string $language = 'en'): MovieMetadataDTO
     {
-        return $this->findMovie('id', $id, $language);
+        return $this->findMovie($id, $language);
     }
 
-    public function findByTmdbId(int|string $tmdbId, string $language = 'en'): MovieMetadataDTO
+    /**
+     * @param  callable(): array<int, MovieMetadataDTO>  $resolver
+     * @return array<int, MovieMetadataDTO>
+     */
+    private function rememberTrailerList(string $cacheKey, callable $resolver): array
     {
-        return $this->findMovie('tmdb_id', $tmdbId, $language);
-    }
+        // Store plain arrays instead of DTO objects to avoid __PHP_Incomplete_Class on serialized stores.
+        /** @var array<int, array<string, mixed>> $cached */
+        $cached = Cache::remember($cacheKey, $this->listCacheTtl(), static function () use ($resolver): array {
+            return array_map(
+                static fn (MovieMetadataDTO $dto): array => $dto->toArray(),
+                $resolver(),
+            );
+        });
 
-    public function findByImdbId(string $imdbId, string $language = 'en'): MovieMetadataDTO
-    {
-        return $this->findMovie('imdb_id', $imdbId, $language);
+        return array_values(array_map(
+            static fn (array $item): MovieMetadataDTO => MovieMetadataDTO::fromArray($item),
+            array_filter($cached, is_array(...)),
+        ));
     }
 
     /**

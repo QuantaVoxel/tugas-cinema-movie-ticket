@@ -12,8 +12,6 @@ final readonly class MovieMetadataDTO
      */
     public function __construct(
         public string $kinocheckId,
-        public ?int $tmdbId,
-        public ?string $imdbId,
         public string $title,
         public ?int $releaseYear,
         public ?string $releaseDate,
@@ -31,8 +29,6 @@ final readonly class MovieMetadataDTO
         $trailer = self::extractPrimaryTrailer($payload);
 
         $kinocheckId = self::stringOrNull($payload['id'] ?? null) ?? '';
-        $tmdbId = self::intOrNull($payload['tmdb_id'] ?? null);
-        $imdbId = self::stringOrNull($payload['imdb_id'] ?? null);
         $title = self::stringOrNull($payload['title'] ?? null)
             ?? self::stringOrNull($trailer['title'] ?? null)
             ?? 'Untitled Movie';
@@ -49,18 +45,13 @@ final readonly class MovieMetadataDTO
         $youtubeId = self::stringOrNull($trailer['youtube_video_id'] ?? $payload['youtube_video_id'] ?? null);
         $trailerUrl = self::stringOrNull($trailer['url'] ?? $payload['url'] ?? null)
             ?? ($youtubeId !== null ? "https://www.youtube.com/watch?v={$youtubeId}" : null);
-        $thumbnailUrl = self::stringOrNull(
-            $trailer['youtube_thumbnail']
-            ?? $trailer['thumbnail']
-            ?? $payload['youtube_thumbnail']
-            ?? $payload['thumbnail']
-            ?? null
-        );
+        $thumbnailUrl = self::stringOrNull($trailer['thumbnail'] ?? null)
+            ?? self::stringOrNull($payload['thumbnail'] ?? null)
+            ?? self::stringOrNull($trailer['youtube_thumbnail'] ?? null)
+            ?? self::stringOrNull($payload['youtube_thumbnail'] ?? null);
 
         return new self(
             kinocheckId: $kinocheckId,
-            tmdbId: $tmdbId,
-            imdbId: $imdbId,
             title: $title,
             releaseYear: $releaseYear,
             releaseDate: $releaseDate,
@@ -80,8 +71,6 @@ final readonly class MovieMetadataDTO
         $resource = is_array($item['resource'] ?? null) ? $item['resource'] : [];
 
         $kinocheckId = self::stringOrNull($resource['id'] ?? $item['id'] ?? null) ?? '';
-        $tmdbId = self::intOrNull($resource['tmdb_id'] ?? $item['tmdb_id'] ?? null);
-        $imdbId = self::stringOrNull($resource['imdb_id'] ?? $item['imdb_id'] ?? null);
         $title = self::stringOrNull($resource['title'] ?? null)
             ?? self::stringOrNull($item['title'] ?? null)
             ?? 'Untitled Movie';
@@ -98,12 +87,13 @@ final readonly class MovieMetadataDTO
         $youtubeId = self::stringOrNull($item['youtube_video_id'] ?? null);
         $trailerUrl = self::stringOrNull($item['url'] ?? null)
             ?? ($youtubeId !== null ? "https://www.youtube.com/watch?v={$youtubeId}" : null);
-        $thumbnailUrl = self::stringOrNull($item['youtube_thumbnail'] ?? $item['thumbnail'] ?? null);
+        $thumbnailUrl = self::stringOrNull($item['thumbnail'] ?? null)
+            ?? self::stringOrNull($resource['thumbnail'] ?? null)
+            ?? self::stringOrNull($item['youtube_thumbnail'] ?? null)
+            ?? self::stringOrNull($resource['youtube_thumbnail'] ?? null);
 
         return new self(
             kinocheckId: $kinocheckId,
-            tmdbId: $tmdbId,
-            imdbId: $imdbId,
             title: $title,
             releaseYear: $releaseYear,
             releaseDate: $releaseDate,
@@ -115,10 +105,33 @@ final readonly class MovieMetadataDTO
     }
 
     /**
+     * Rehydrate a DTO instance from a cached plain array without PHP object deserialization.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function fromArray(array $data): self
+    {
+        $releaseDate = self::normalizeDate($data['release_date'] ?? null);
+        $releaseYear = self::intOrNull($data['release_year'] ?? null)
+            ?? ($releaseDate !== null ? (int) substr($releaseDate, 0, 4) : null);
+        $youtubeId = self::stringOrNull($data['trailer_youtube_id'] ?? null);
+
+        return new self(
+            kinocheckId: self::stringOrNull($data['kinocheck_id'] ?? null) ?? '',
+            title: self::stringOrNull($data['title'] ?? null) ?? 'Untitled Movie',
+            releaseYear: $releaseYear,
+            releaseDate: $releaseDate,
+            genres: self::normalizeGenres($data['genres'] ?? [], null),
+            trailerYoutubeId: $youtubeId,
+            trailerUrl: self::stringOrNull($data['trailer_url'] ?? null)
+                ?? ($youtubeId !== null ? "https://www.youtube.com/watch?v={$youtubeId}" : null),
+            trailerThumbnailUrl: self::stringOrNull($data['trailer_thumbnail_url'] ?? null),
+        );
+    }
+
+    /**
      * @return array{
      *     kinocheck_id: string,
-     *     tmdb_id: int|null,
-     *     imdb_id: string|null,
      *     title: string,
      *     release_year: int|null,
      *     release_date: string|null,
@@ -132,8 +145,6 @@ final readonly class MovieMetadataDTO
     {
         return [
             'kinocheck_id' => $this->kinocheckId,
-            'tmdb_id' => $this->tmdbId,
-            'imdb_id' => $this->imdbId,
             'title' => $this->title,
             'release_year' => $this->releaseYear,
             'release_date' => $this->releaseDate,

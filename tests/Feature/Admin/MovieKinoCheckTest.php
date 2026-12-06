@@ -14,6 +14,7 @@ use App\Services\Storage\MediaStorageService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -27,7 +28,7 @@ it('restricts admin movie and kinocheck routes to admin users', function (): voi
     $this->actingAs($customer)->get(route('admin.movies.create'))->assertForbidden();
     $this->actingAs($customer)->post(route('admin.movies.store'), [])->assertForbidden();
     $this->actingAs($customer)->getJson(route('admin.kinocheck.trailers'))->assertForbidden();
-    $this->actingAs($customer)->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '359724']))->assertForbidden();
+    $this->actingAs($customer)->getJson(route('admin.kinocheck.lookup', ['query' => 'afx']))->assertForbidden();
 });
 
 it('fetches trending trailers and filters only movie resources from latest trailers', function (): void {
@@ -125,7 +126,7 @@ it('fetches trending trailers and filters only movie resources from latest trail
         ->assertJsonPath('items.0.title', 'Latest Movie');
 });
 
-it('looks up movies by tmdb_id and imdb_id and sends api key header when configured', function (): void {
+it('looks up movies strictly by kinocheck id, rejects tmdb/imdb lookup, and prioritizes KinoCheck CDN thumbnail', function (): void {
     Http::preventStrayRequests();
     Cache::flush();
     config()->set('services.kinocheck.api_key', 'secret-kc-key');
@@ -133,60 +134,118 @@ it('looks up movies by tmdb_id and imdb_id and sends api key header when configu
     $admin = User::factory()->admin()->create();
 
     Http::fake([
-        'https://api.kinocheck.com/movies*tmdb_id=359724*' => Http::response([
-            'id' => 'afx',
+        'https://api.kinocheck.com/movies*id=ly4*' => Http::response([
+            'id' => 'ly4',
             'type' => 'movie',
-            'tmdb_id' => 359724,
-            'imdb_id' => 'tt1950186',
-            'title' => 'Ford v Ferrari',
-            'release_year' => 2019,
-            'release_date' => '2019-11-15',
-            'url' => 'https://kinocheck.com/movie/afx/ford-v-ferrari',
+            'tmdb_id' => 299534,
+            'imdb_id' => 'tt4154796',
+            'title' => 'Avengers: Endgame',
+            'release_year' => '2019',
+            'release_date' => '2019-04-24',
+            'url' => 'https://kinocheck.com/movie/ly4/avengers-endgame',
             'trailer' => [
-                'youtube_video_id' => 'zyYgDtY2AMY',
-                'youtube_thumbnail' => 'https://i.ytimg.com/vi/zyYgDtY2AMY/maxresdefault.jpg',
-                'url' => 'https://www.youtube.com/watch?v=zyYgDtY2AMY',
-                'genres' => ['Action', 'Drama', 'Biography'],
+                'youtube_video_id' => 'QDd3GilVvAU',
+                'thumbnail' => 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg',
+                'youtube_thumbnail' => 'https://img.youtube.com/vi/QDd3GilVvAU/maxresdefault.jpg',
+                'url' => 'https://www.youtube.com/watch?v=QDd3GilVvAU',
+                'genres' => ['Action', 'Adventure', 'Sci-Fi'],
             ],
         ]),
-        'https://api.kinocheck.com/movies*imdb_id=tt1950186*' => Http::response([
-            'id' => 'afx',
+        'https://api.kinocheck.com/movies*id=yt-fallback*' => Http::response([
+            'id' => 'yt-fallback',
             'type' => 'movie',
-            'tmdb_id' => 359724,
-            'imdb_id' => 'tt1950186',
-            'title' => 'Ford v Ferrari',
-            'release_year' => 2019,
-            'release_date' => '2019-11-15',
+            'title' => 'Fallback Thumbnail Movie',
+            'release_year' => 2024,
             'trailer' => [
                 'youtube_video_id' => 'zyYgDtY2AMY',
-                'youtube_thumbnail' => 'https://i.ytimg.com/vi/zyYgDtY2AMY/maxresdefault.jpg',
-                'genres' => ['Action', 'Drama'],
+                'thumbnail' => '',
+                'youtube_thumbnail' => 'https://img.youtube.com/vi/zyYgDtY2AMY/maxresdefault.jpg',
+                'genres' => ['Drama'],
             ],
         ]),
     ]);
 
     $this->actingAs($admin)
-        ->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '359724']))
+        ->getJson(route('admin.kinocheck.lookup', ['query' => 'ly4']))
         ->assertOk()
-        ->assertJsonPath('movie.kinocheck_id', 'afx')
-        ->assertJsonPath('movie.tmdb_id', 359724)
-        ->assertJsonPath('movie.imdb_id', 'tt1950186')
-        ->assertJsonPath('movie.title', 'Ford v Ferrari')
+        ->assertJsonPath('movie.kinocheck_id', 'ly4')
+        ->assertJsonPath('movie.title', 'Avengers: Endgame')
         ->assertJsonPath('movie.release_year', 2019)
-        ->assertJsonPath('movie.release_date', '2019-11-15')
-        ->assertJsonPath('movie.trailer_youtube_id', 'zyYgDtY2AMY')
-        ->assertJsonPath('movie.genres', ['Action', 'Drama', 'Biography']);
+        ->assertJsonPath('movie.release_date', '2019-04-24')
+        ->assertJsonPath('movie.trailer_youtube_id', 'QDd3GilVvAU')
+        ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg')
+        ->assertJsonPath('movie.genres', ['Action', 'Adventure', 'Sci-Fi'])
+        ->assertJsonMissingPath('movie.tmdb_id')
+        ->assertJsonMissingPath('movie.imdb_id');
+
+    // Also accepts direct id parameter and falls back to youtube_thumbnail when CDN thumbnail is empty
+    $this->actingAs($admin)
+        ->getJson(route('admin.kinocheck.lookup', ['id' => 'yt-fallback']))
+        ->assertOk()
+        ->assertJsonPath('movie.kinocheck_id', 'yt-fallback')
+        ->assertJsonPath('movie.trailer_thumbnail_url', 'https://img.youtube.com/vi/zyYgDtY2AMY/maxresdefault.jpg');
+
+    // Legacy TMDB / IMDb lookup modes are rejected
+    $this->actingAs($admin)
+        ->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '299534']))
+        ->assertUnprocessable()
+        ->assertInvalid(['by']);
 
     $this->actingAs($admin)
-        ->getJson(route('admin.kinocheck.lookup', ['by' => 'imdb_id', 'query' => 'tt1950186']))
-        ->assertOk()
-        ->assertJsonPath('movie.kinocheck_id', 'afx');
+        ->getJson(route('admin.kinocheck.lookup', ['by' => 'imdb_id', 'query' => 'tt4154796']))
+        ->assertUnprocessable()
+        ->assertInvalid(['by']);
 
     Http::assertSent(function (Request $request): bool {
         return $request->hasHeader('X-Api-Key', 'secret-kc-key')
             && str_contains($request->url(), 'language=en')
             && str_contains($request->url(), 'categories=Trailer');
     });
+});
+
+it('prioritizes KinoCheck CDN thumbnail over youtube_thumbnail on trailer feeds', function (): void {
+    Http::preventStrayRequests();
+    Cache::flush();
+
+    $admin = User::factory()->admin()->create();
+
+    Http::fake([
+        'https://api.kinocheck.com/trailers/trending*' => Http::response([
+            '0' => [
+                'id' => 'tr-cdn',
+                'youtube_video_id' => 'QDd3GilVvAU',
+                'thumbnail' => 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg',
+                'youtube_thumbnail' => 'https://img.youtube.com/vi/QDd3GilVvAU/maxresdefault.jpg',
+                'genres' => ['Action'],
+                'resource' => [
+                    'type' => 'movie',
+                    'id' => 'ly4',
+                    'title' => 'Avengers: Endgame',
+                    'release_year' => 2019,
+                ],
+            ],
+            '1' => [
+                'id' => 'tr-yt',
+                'youtube_video_id' => 'zyYgDtY2AMY',
+                'youtube_thumbnail' => 'https://img.youtube.com/vi/zyYgDtY2AMY/maxresdefault.jpg',
+                'genres' => ['Drama'],
+                'resource' => [
+                    'type' => 'movie',
+                    'id' => 'afx',
+                    'title' => 'Ford v Ferrari',
+                    'release_year' => 2019,
+                ],
+            ],
+        ]),
+    ]);
+
+    $this->actingAs($admin)
+        ->getJson(route('admin.kinocheck.trailers', ['feed' => 'trending']))
+        ->assertOk()
+        ->assertJsonPath('items.0.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg')
+        ->assertJsonPath('items.1.trailer_thumbnail_url', 'https://img.youtube.com/vi/zyYgDtY2AMY/maxresdefault.jpg')
+        ->assertJsonMissingPath('items.0.tmdb_id')
+        ->assertJsonMissingPath('items.0.imdb_id');
 });
 
 it('handles kinocheck HTTP 200 error payload quirk as not found fallback without caching error', function (): void {
@@ -199,17 +258,17 @@ it('handles kinocheck HTTP 200 error payload quirk as not found fallback without
         'https://api.kinocheck.com/movies*' => Http::response([
             'error' => 'Error',
             'message' => 'movie not found',
-            'path' => '/movies?tmdb_id=99999999',
+            'path' => '/movies?id=missing999',
         ], 200),
     ]);
 
     $this->actingAs($admin)
-        ->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '99999999']))
+        ->getJson(route('admin.kinocheck.lookup', ['query' => 'missing999']))
         ->assertNotFound()
         ->assertJsonPath('fallback_manual', true)
         ->assertJsonPath('not_found', true);
 
-    expect(Cache::has('kinocheck:movie:tmdb_id:99999999:en'))->toBeFalse();
+    expect(Cache::has('kinocheck:v2:movie:id:missing999:en'))->toBeFalse();
 });
 
 it('activates HTTP 429 circuit breaker for 15 minutes and skips subsequent outbound requests', function (): void {
@@ -223,7 +282,7 @@ it('activates HTTP 429 circuit breaker for 15 minutes and skips subsequent outbo
     ]);
 
     $this->actingAs($admin)
-        ->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '359724']))
+        ->getJson(route('admin.kinocheck.lookup', ['query' => 'ly4']))
         ->assertStatus(429)
         ->assertJsonPath('fallback_manual', true)
         ->assertJsonPath('rate_limited', true);
@@ -252,7 +311,6 @@ it('retries once on connection failure or 5xx and returns graceful manual fallba
             ->push(['message' => 'Upstream Error'], 500)
             ->push([
                 'id' => 'retry-ok',
-                'tmdb_id' => 550,
                 'title' => 'Fight Club',
                 'release_year' => 1999,
                 'trailer' => ['youtube_video_id' => 'qtRKdVHc-cE', 'genres' => ['Drama']],
@@ -269,41 +327,104 @@ it('retries once on connection failure or 5xx and returns graceful manual fallba
 
     // 500 followed by 200 succeeds on retry
     $this->actingAs($admin)
-        ->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '550']))
+        ->getJson(route('admin.kinocheck.lookup', ['query' => 'retry-ok']))
         ->assertOk()
         ->assertJsonPath('movie.title', 'Fight Club');
 });
 
-it('caches kinocheck list and movie responses across repeated requests', function (): void {
+it('caches kinocheck list and movie responses across repeated requests using serialized database store without __PHP_Incomplete_Class', function (): void {
     Http::preventStrayRequests();
-    Cache::flush();
 
-    $admin = User::factory()->admin()->create();
+    $previousStore = config('cache.default');
+    config()->set('cache.default', 'database');
+    Cache::forgetDriver('database');
+    Cache::store('database')->flush();
 
-    Http::fake([
-        'https://api.kinocheck.com/trailers/trending*' => Http::response([
-            '0' => [
-                'youtube_video_id' => 'zyYgDtY2AMY',
-                'genres' => ['Action'],
-                'resource' => ['type' => 'movie', 'id' => 'afx', 'title' => 'Ford v Ferrari'],
+    try {
+        $admin = User::factory()->admin()->create();
+        $prefix = (string) config('cache.prefix', '');
+
+        // Seed corrupted v1 cache entries simulating legacy MovieMetadataDTO objects in DB cache
+        DB::table('cache')->insert([
+            [
+                'key' => "{$prefix}kinocheck:trending:en:p1:l12",
+                'value' => 'a:1:{i:0;O:39:"App\\Services\\KinoCheck\\MovieMetadataDTO":0:{}}',
+                'expiration' => now()->addHour()->getTimestamp(),
             ],
-        ]),
-        'https://api.kinocheck.com/movies*' => Http::response([
-            'id' => 'afx',
-            'tmdb_id' => 359724,
-            'title' => 'Ford v Ferrari',
-            'release_year' => 2019,
-            'trailer' => ['youtube_video_id' => 'zyYgDtY2AMY', 'genres' => ['Action']],
-        ]),
-    ]);
+            [
+                'key' => "{$prefix}kinocheck:movie:id:ly4:en",
+                'value' => 'O:39:"App\\Services\\KinoCheck\\MovieMetadataDTO":0:{}',
+                'expiration' => now()->addHour()->getTimestamp(),
+            ],
+        ]);
 
-    $this->actingAs($admin)->getJson(route('admin.kinocheck.trailers', ['feed' => 'trending']))->assertOk();
-    $this->actingAs($admin)->getJson(route('admin.kinocheck.trailers', ['feed' => 'trending']))->assertOk();
+        Http::fake([
+            'https://api.kinocheck.com/trailers/trending*' => Http::response([
+                '0' => [
+                    'youtube_video_id' => 'QDd3GilVvAU',
+                    'thumbnail' => 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg',
+                    'genres' => ['Action', 'Sci-Fi'],
+                    'resource' => [
+                        'type' => 'movie',
+                        'id' => 'ly4',
+                        'title' => 'Avengers: Endgame',
+                        'release_year' => '2019',
+                        'release_date' => '2019-04-24',
+                    ],
+                ],
+            ]),
+            'https://api.kinocheck.com/movies*' => Http::response([
+                'id' => 'ly4',
+                'title' => 'Avengers: Endgame',
+                'release_year' => '2019',
+                'release_date' => '2019-04-24',
+                'trailer' => [
+                    'youtube_video_id' => 'QDd3GilVvAU',
+                    'thumbnail' => 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg',
+                    'youtube_thumbnail' => 'https://img.youtube.com/vi/QDd3GilVvAU/maxresdefault.jpg',
+                    'genres' => ['Action', 'Sci-Fi'],
+                ],
+            ]),
+        ]);
 
-    $this->actingAs($admin)->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '359724']))->assertOk();
-    $this->actingAs($admin)->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '359724']))->assertOk();
+        // Cold cache -> populates database cache store with plain arrays
+        $this->actingAs($admin)
+            ->getJson(route('admin.kinocheck.trailers', ['feed' => 'trending']))
+            ->assertOk()
+            ->assertJsonPath('items.0.kinocheck_id', 'ly4')
+            ->assertJsonPath('items.0.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
 
-    Http::assertSentCount(2);
+        // Cache hit under serializable_classes=false must rehydrate MovieMetadataDTO cleanly
+        $this->actingAs($admin)
+            ->getJson(route('admin.kinocheck.trailers', ['feed' => 'trending']))
+            ->assertOk()
+            ->assertJsonPath('items.0.kinocheck_id', 'ly4')
+            ->assertJsonPath('items.0.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
+
+        // Cold cache lookup
+        $this->actingAs($admin)
+            ->getJson(route('admin.kinocheck.lookup', ['query' => 'ly4']))
+            ->assertOk()
+            ->assertJsonPath('movie.kinocheck_id', 'ly4')
+            ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
+
+        // Cache hit lookup under serializable_classes=false
+        $this->actingAs($admin)
+            ->getJson(route('admin.kinocheck.lookup', ['query' => 'ly4']))
+            ->assertOk()
+            ->assertJsonPath('movie.kinocheck_id', 'ly4')
+            ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
+
+        expect(Cache::store('database')->get('kinocheck:v2:movie:id:ly4:en'))
+            ->toBeArray()
+            ->and(Cache::store('database')->get('kinocheck:v2:movie:id:ly4:en')['kinocheck_id'] ?? null)
+            ->toBe('ly4');
+
+        Http::assertSentCount(2);
+    } finally {
+        config()->set('cache.default', $previousStore);
+        Cache::forgetDriver('database');
+    }
 });
 
 it('allows saving draft or coming_soon without local fields, but rejects now_playing when synopsis, duration, or poster is missing', function (): void {
@@ -315,7 +436,6 @@ it('allows saving draft or coming_soon without local fields, but rejects now_pla
         ->post(route('admin.movies.store'), [
             'source' => MovieSource::KinoCheck->value,
             'kinocheck_id' => 'afx',
-            'tmdb_id' => 359724,
             'title' => 'Ford v Ferrari',
             'status' => MovieStatus::Draft->value,
         ])
@@ -593,7 +713,6 @@ it('allows publishing now_playing with kinocheck trailer_thumbnail_url without p
         ->post(route('admin.movies.store'), [
             'source' => MovieSource::KinoCheck->value,
             'kinocheck_id' => 'afx-thumb',
-            'tmdb_id' => 359724,
             'title' => 'Ford v Ferrari KinoCheck',
             'duration_minutes' => 152,
             'synopsis' => 'Film biografi balap Le Mans dengan thumbnail KinoCheck.',

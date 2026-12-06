@@ -33,12 +33,7 @@ class MovieController extends Controller
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $inner) use ($search): void {
                     $inner->where('title', 'like', "%{$search}%")
-                        ->orWhere('imdb_id', 'like', "%{$search}%")
                         ->orWhere('kinocheck_id', 'like', "%{$search}%");
-
-                    if (ctype_digit($search)) {
-                        $inner->orWhere('tmdb_id', (int) $search);
-                    }
                 });
             })
             ->when($statusFilter !== null, fn (Builder $query) => $query->where('status', $statusFilter))
@@ -189,8 +184,6 @@ class MovieController extends Controller
             'id' => $movie->id,
             'source' => $movie->source->value,
             'kinocheck_id' => $movie->kinocheck_id,
-            'tmdb_id' => $movie->tmdb_id,
-            'imdb_id' => $movie->imdb_id,
             'title' => $movie->title,
             'slug' => $movie->slug,
             'release_year' => $movie->release_year,

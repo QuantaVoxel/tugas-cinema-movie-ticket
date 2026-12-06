@@ -70,10 +70,10 @@ class KinoCheckController extends Controller
 
     public function lookup(Request $request, KinoCheckClient $client): JsonResponse
     {
-        [$by, $value, $language] = $this->resolveLookupParameters($request);
+        [$kinocheckId, $language] = $this->resolveLookupParameters($request);
 
         try {
-            $dto = $client->findMovie($by, $value, $language);
+            $dto = $client->findById($kinocheckId, $language);
         } catch (KinoCheckException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
@@ -83,19 +83,8 @@ class KinoCheckController extends Controller
             ], $exception->httpStatusCode());
         }
 
-        $alreadyImported = Movie::query()
-            ->where(function ($query) use ($dto): void {
-                if ($dto->kinocheckId !== '') {
-                    $query->orWhere('kinocheck_id', $dto->kinocheckId);
-                }
-                if ($dto->tmdbId !== null) {
-                    $query->orWhere('tmdb_id', $dto->tmdbId);
-                }
-                if ($dto->imdbId !== null) {
-                    $query->orWhere('imdb_id', $dto->imdbId);
-                }
-            })
-            ->exists();
+        $alreadyImported = $dto->kinocheckId !== ''
+            && Movie::query()->where('kinocheck_id', $dto->kinocheckId)->exists();
 
         $movie = $dto->toArray();
         $movie['already_imported'] = $alreadyImported;
@@ -106,7 +95,7 @@ class KinoCheckController extends Controller
     }
 
     /**
-     * @return array{0: string, 1: string, 2: string}
+     * @return array{0: string, 1: string}
      */
     private function resolveLookupParameters(Request $request): array
     {
@@ -114,47 +103,36 @@ class KinoCheckController extends Controller
             ? trim((string) $request->query('language'))
             : 'en';
 
-        if ($request->filled('by') || $request->filled('query')) {
-            $validated = $request->validate([
-                'by' => ['required', 'string', Rule::in(['id', 'tmdb_id', 'imdb_id'])],
-                'query' => ['required', 'string', 'max:64'],
+        if ($request->filled('by')) {
+            $request->validate([
+                'by' => ['required', 'string', Rule::in(['id'])],
             ], [
-                'by.required' => 'Pilih jenis ID pencarian KinoCheck.',
-                'query.required' => 'Masukkan ID film yang ingin dicari.',
+                'by.in' => 'Pencarian hanya mendukung KinoCheck ID.',
             ]);
-
-            $by = (string) $validated['by'];
-            $value = trim((string) $validated['query']);
-
-            if ($by === 'tmdb_id' && ! ctype_digit($value)) {
-                $request->validate([
-                    'query' => ['integer', 'min:1'],
-                ], [
-                    'query.integer' => 'TMDB ID harus berupa angka.',
-                ]);
-            }
-
-            return [$by, $value, $language];
         }
 
-        foreach (['tmdb_id', 'imdb_id', 'id'] as $candidateKey) {
-            if ($request->filled($candidateKey)) {
-                $validated = $request->validate([
-                    $candidateKey => $candidateKey === 'tmdb_id'
-                        ? ['required', 'integer', 'min:1']
-                        : ['required', 'string', 'max:64'],
-                ]);
+        if ($request->filled('query')) {
+            $validated = $request->validate([
+                'query' => ['required', 'string', 'max:64'],
+            ]);
 
-                return [$candidateKey, trim((string) $validated[$candidateKey]), $language];
-            }
+            return [trim((string) $validated['query']), $language];
+        }
+
+        if ($request->filled('id')) {
+            $validated = $request->validate([
+                'id' => ['required', 'string', 'max:64'],
+            ]);
+
+            return [trim((string) $validated['id']), $language];
         }
 
         $request->validate([
-            'query' => ['required', 'string'],
+            'query' => ['required', 'string', 'max:64'],
         ], [
-            'query.required' => 'Masukkan TMDB ID, IMDb ID, atau KinoCheck ID.',
+            'query.required' => 'Masukkan KinoCheck ID.',
         ]);
 
-        return ['id', '', $language];
+        return ['', $language];
     }
 }

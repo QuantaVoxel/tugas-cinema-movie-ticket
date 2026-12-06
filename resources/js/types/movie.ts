@@ -15,8 +15,6 @@ export interface Movie {
     id: number;
     source: MovieSource;
     kinocheck_id: string | null;
-    tmdb_id: number | null;
-    imdb_id: string | null;
     title: string;
     slug: string;
     release_year: number | null;
@@ -37,8 +35,6 @@ export interface Movie {
 
 export interface KinoCheckPreview {
     kinocheck_id: string;
-    tmdb_id: number | null;
-    imdb_id: string | null;
     title: string;
     release_year: number | null;
     release_date: string | null;

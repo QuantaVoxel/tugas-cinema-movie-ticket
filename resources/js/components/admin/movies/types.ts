@@ -11,7 +11,6 @@ export interface SelectOption {
 }
 
 export type KinoCheckFeed = 'trending' | 'latest' | 'genre';
-export type LookupBy = 'tmdb_id' | 'imdb_id' | 'id';
 export type WizardStepIndex = 0 | 1 | 2;
 
 export interface CastFormRow {
@@ -29,8 +28,6 @@ export interface MovieFormData {
     _method?: 'put';
     source: MovieSource;
     kinocheck_id: string;
-    tmdb_id: string;
-    imdb_id: string;
     title: string;
     release_year: string;
     release_date: string;
@@ -99,8 +96,6 @@ export const STEP_2_ERROR_KEYS = [
     'trailer_url',
     'trailer_thumbnail_url',
     'kinocheck_id',
-    'tmdb_id',
-    'imdb_id',
     'source',
 ] as const;
 
@@ -108,8 +103,6 @@ export const EXTERNAL_METADATA_ERROR_KEYS = [
     'trailer_thumbnail_url',
     'trailer_url',
     'kinocheck_id',
-    'tmdb_id',
-    'imdb_id',
 ] as const;
 
 export function createEmptyCastRow(sortOrder: number): CastFormRow {
@@ -149,8 +142,6 @@ export function buildInitialFormData(movie: Movie | null): MovieFormData {
         ...(isEditing ? { _method: 'put' as const } : {}),
         source: movie?.source ?? 'manual',
         kinocheck_id: movie?.kinocheck_id ?? '',
-        tmdb_id: movie?.tmdb_id ? String(movie.tmdb_id) : '',
-        imdb_id: movie?.imdb_id ?? '',
         title: movie?.title ?? '',
         release_year: movie?.release_year ? String(movie.release_year) : '',
         release_date: movie?.release_date ?? '',

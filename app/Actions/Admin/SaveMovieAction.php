@@ -71,10 +71,6 @@ class SaveMovieAction
                 $attributes = [
                     'source' => $validated['source'],
                     'kinocheck_id' => $this->normalizeString($validated['kinocheck_id'] ?? null),
-                    'tmdb_id' => isset($validated['tmdb_id']) && is_numeric($validated['tmdb_id'])
-                        ? (int) $validated['tmdb_id']
-                        : null,
-                    'imdb_id' => $this->normalizeString($validated['imdb_id'] ?? null),
                     'title' => $title,
                     'release_year' => $releaseYear,
                     'release_date' => $releaseDate,

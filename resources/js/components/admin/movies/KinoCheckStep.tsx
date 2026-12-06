@@ -1,11 +1,9 @@
 import type { KeyboardEvent } from 'react';
-import { Badge, Button, Input, Select, Skeleton } from '@/components/ui';
+import { Badge, Button, Input, Skeleton } from '@/components/ui';
 import type { KinoCheckPreview } from '@/types';
-import type { KinoCheckFeed, LookupBy, TrailerPreviewTarget } from './types';
+import type { KinoCheckFeed, TrailerPreviewTarget } from './types';
 
 export interface KinoCheckStepProps {
-    lookupBy: LookupBy;
-    onLookupByChange: (value: LookupBy) => void;
     lookupQuery: string;
     onLookupQueryChange: (value: string) => void;
     onLookupSubmit: () => void;
@@ -27,8 +25,6 @@ export interface KinoCheckStepProps {
 }
 
 export function KinoCheckStep({
-    lookupBy,
-    onLookupByChange,
     lookupQuery,
     onLookupQueryChange,
     onLookupSubmit,
@@ -87,35 +83,15 @@ export function KinoCheckStep({
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end">
-                    <div className="sm:col-span-3">
-                        <Select
-                            label="Cari Berdasarkan"
-                            value={lookupBy}
-                            onChange={(e) =>
-                                onLookupByChange(e.target.value as LookupBy)
-                            }
-                            className="h-10 text-xs"
-                        >
-                            <option value="tmdb_id">TMDB ID</option>
-                            <option value="imdb_id">IMDb ID</option>
-                            <option value="id">KinoCheck ID</option>
-                        </Select>
-                    </div>
-                    <div className="sm:col-span-6">
+                    <div className="sm:col-span-9">
                         <Input
-                            label="ID Film"
+                            label="KinoCheck ID"
                             value={lookupQuery}
                             onChange={(e) =>
                                 onLookupQueryChange(e.target.value)
                             }
                             onKeyDown={handleLookupKeyDown}
-                            placeholder={
-                                lookupBy === 'tmdb_id'
-                                    ? 'Contoh: 359724'
-                                    : lookupBy === 'imdb_id'
-                                      ? 'Contoh: tt1950186'
-                                      : 'Contoh: afx'
-                            }
+                            placeholder="Contoh: ly4 atau afx"
                             className="h-10 text-xs"
                         />
                     </div>
@@ -202,10 +178,8 @@ export function KinoCheckStep({
                                         'Genre belum tersedia'}
                                 </p>
                                 <p className="text-[11px] text-[#8A8F98]">
-                                    KinoCheck:{' '}
-                                    {lookupResult.kinocheck_id || '—'} · TMDB:{' '}
-                                    {lookupResult.tmdb_id ?? '—'} · IMDb:{' '}
-                                    {lookupResult.imdb_id ?? '—'}
+                                    KinoCheck ID:{' '}
+                                    {lookupResult.kinocheck_id || '—'}
                                 </p>
                             </div>
                         </div>
@@ -320,7 +294,7 @@ export function KinoCheckStep({
                 ) : trailerItems.length === 0 ? (
                     <div className="rounded-[14px] border border-dashed border-[#D5D8DD] bg-[#F8F8F9] px-4 py-6 text-center text-xs text-[#8A8F98]">
                         Belum ada daftar film dari KinoCheck. Gunakan pencarian
-                        ID di atas atau klik{' '}
+                        KinoCheck ID di atas atau klik{' '}
                         <button
                             type="button"
                             onClick={onSkipManual}

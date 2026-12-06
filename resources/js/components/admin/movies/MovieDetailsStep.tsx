@@ -343,7 +343,7 @@ export function MovieDetailsStep({
 
                     {showExternalIds && (
                         <div className="grid grid-cols-1 gap-2.5 border-t border-[#EEF0F2] pt-2.5 sm:grid-cols-12">
-                            <div className="sm:col-span-6">
+                            <div className="sm:col-span-8">
                                 <Input
                                     label="URL Thumbnail Trailer (16:9)"
                                     value={data.trailer_thumbnail_url}
@@ -354,11 +354,11 @@ export function MovieDetailsStep({
                                         )
                                     }
                                     error={errors.trailer_thumbnail_url}
-                                    placeholder="https://i.ytimg.com/..."
+                                    placeholder="https://cdn.kinocheck.com/i/..."
                                     className="h-9 text-xs"
                                 />
                             </div>
-                            <div className="sm:col-span-2">
+                            <div className="sm:col-span-4">
                                 <Input
                                     label="KinoCheck ID"
                                     value={data.kinocheck_id}
@@ -369,32 +369,7 @@ export function MovieDetailsStep({
                                         )
                                     }
                                     error={errors.kinocheck_id}
-                                    placeholder="Opsional"
-                                    className="h-9 text-xs"
-                                />
-                            </div>
-                            <div className="sm:col-span-2">
-                                <Input
-                                    label="TMDB ID"
-                                    type="number"
-                                    value={data.tmdb_id}
-                                    onChange={(e) =>
-                                        onChangeField('tmdb_id', e.target.value)
-                                    }
-                                    error={errors.tmdb_id}
-                                    placeholder="Opsional"
-                                    className="h-9 text-xs"
-                                />
-                            </div>
-                            <div className="sm:col-span-2">
-                                <Input
-                                    label="IMDb ID"
-                                    value={data.imdb_id}
-                                    onChange={(e) =>
-                                        onChangeField('imdb_id', e.target.value)
-                                    }
-                                    error={errors.imdb_id}
-                                    placeholder="tt..."
+                                    placeholder="Contoh: ly4"
                                     className="h-9 text-xs"
                                 />
                             </div>

@@ -229,7 +229,7 @@ export default function AdminMoviesIndex({
                     aria-label="Cari film"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari judul, TMDB, IMDb, KinoCheck..."
+                    placeholder="Cari judul atau KinoCheck ID..."
                     containerClassName="min-w-[200px] flex-1 sm:w-64 sm:flex-none"
                     className="h-9 text-xs"
                 />
@@ -480,17 +480,6 @@ export default function AdminMoviesIndex({
                                                                 {movie.genres
                                                                     .slice(0, 3)
                                                                     .join(', ')}
-                                                            </span>
-                                                        </>
-                                                    )}
-                                                    {movie.tmdb_id && (
-                                                        <>
-                                                            <span aria-hidden="true">
-                                                                ·
-                                                            </span>
-                                                            <span className="text-[#8A8F98]">
-                                                                TMDB #
-                                                                {movie.tmdb_id}
                                                             </span>
                                                         </>
                                                     )}
