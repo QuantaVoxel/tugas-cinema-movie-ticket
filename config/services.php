@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'kinocheck' => [
+        'base_url' => env('KINOCHECK_BASE_URL', 'https://api.kinocheck.com'),
+        'api_key' => env('KINOCHECK_API_KEY'),
+        'timeout_seconds' => (int) env('KINOCHECK_TIMEOUT_SECONDS', 8),
+        'cache_ttl_list' => (int) env('KINOCHECK_CACHE_TTL_LIST', 1800),
+        'cache_ttl_movie' => (int) env('KINOCHECK_CACHE_TTL_MOVIE', 43200),
+    ],
+
 ];
