@@ -1,6 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { home, login, register } from '@/routes';
+import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as locationsIndex } from '@/routes/locations';
+import { index as moviesIndex, search as moviesSearch } from '@/routes/movies';
+import { edit as settingsEdit } from '@/routes/settings';
+import { index as ticketsIndex } from '@/routes/tickets';
 import type { SharedProps } from '@/types';
 
 export type SidebarNavKey =
@@ -19,6 +25,7 @@ export interface NavLinksOverride {
     settings?: string;
     locations?: string;
     login?: string;
+    register?: string;
     admin?: string;
 }
 
@@ -148,14 +155,15 @@ export function Sidebar({
     const user = props.auth?.user ?? null;
 
     const resolvedLinks = {
-        home: links?.home ?? '/',
-        tickets: links?.tickets ?? '/tickets',
-        search: links?.search ?? '/search',
-        movies: links?.movies ?? '/movies',
-        settings: links?.settings ?? '/settings',
-        locations: links?.locations ?? '/locations',
-        login: links?.login ?? '/login',
-        admin: links?.admin ?? '/admin',
+        home: links?.home ?? home.url(),
+        tickets: links?.tickets ?? ticketsIndex.url(),
+        search: links?.search ?? moviesSearch.url(),
+        movies: links?.movies ?? moviesIndex.url(),
+        settings: links?.settings ?? settingsEdit.url(),
+        locations: links?.locations ?? locationsIndex.url(),
+        login: links?.login ?? login.url(),
+        register: links?.register ?? register.url(),
+        admin: links?.admin ?? adminDashboard.url(),
     };
 
     const isNavActive = (key: SidebarNavKey, href: string) => {
@@ -441,7 +449,7 @@ export function Sidebar({
                                         Masuk
                                     </Link>
                                     <Link
-                                        href="/register"
+                                        href={resolvedLinks.register}
                                         onClick={() => setProfileOpen(false)}
                                         className="block rounded-[10px] px-3 py-1.5 text-center text-xs font-medium text-[#6B7078] hover:bg-[#F3F4F6]"
                                     >

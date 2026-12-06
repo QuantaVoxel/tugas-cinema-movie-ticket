@@ -1,6 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { home } from '@/routes';
+import { dashboard } from '@/routes/admin';
+import { index as moviesIndex } from '@/routes/admin/movies';
+import { index as paymentMethodsIndex } from '@/routes/admin/payment-methods';
+import { index as showtimesIndex } from '@/routes/admin/showtimes';
+import { index as venuesIndex } from '@/routes/admin/venues';
+import { index as verificationsIndex } from '@/routes/admin/verifications';
 import type { SharedProps } from '@/types';
 
 export type AdminNavKey =
@@ -44,7 +51,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     {
         key: 'dashboard',
         label: 'Dashboard',
-        href: '/admin',
+        href: dashboard.url(),
         icon: (
             <svg
                 width="18"
@@ -67,7 +74,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     {
         key: 'movies',
         label: 'Film',
-        href: '/admin/movies',
+        href: moviesIndex.url(),
         icon: (
             <svg
                 width="18"
@@ -91,7 +98,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     {
         key: 'venues',
         label: 'Lokasi & Studio',
-        href: '/admin/venues',
+        href: venuesIndex.url(),
         icon: (
             <svg
                 width="18"
@@ -112,7 +119,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     {
         key: 'showtimes',
         label: 'Jadwal Tayang',
-        href: '/admin/showtimes',
+        href: showtimesIndex.url(),
         icon: (
             <svg
                 width="18"
@@ -134,7 +141,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     {
         key: 'payment-methods',
         label: 'Metode Bayar',
-        href: '/admin/payment-methods',
+        href: paymentMethodsIndex.url(),
         icon: (
             <svg
                 width="18"
@@ -155,7 +162,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     {
         key: 'verifications',
         label: 'Verifikasi',
-        href: '/admin/verifications',
+        href: verificationsIndex.url(),
         icon: (
             <svg
                 width="18"
@@ -204,11 +211,14 @@ export function AdminShell({
 
     const isDense = compact || fullHeight;
 
+    const dashboardUrl = dashboard.url();
+    const homeUrl = home.url();
+
     const resolvedActive =
         activeNav ??
         ADMIN_NAV_ITEMS.find((item) =>
-            item.href === '/admin'
-                ? url === '/admin'
+            item.href === dashboardUrl
+                ? url === dashboardUrl
                 : url.startsWith(item.href),
         )?.key ??
         'dashboard';
@@ -245,7 +255,7 @@ export function AdminShell({
                     <div className={cn(isDense ? 'space-y-5' : 'space-y-6')}>
                         <div className="flex items-center justify-between">
                             <Link
-                                href="/admin"
+                                href={dashboardUrl}
                                 className="flex items-center gap-3 rounded-[12px]"
                             >
                                 <BrandShieldMark />
@@ -324,7 +334,7 @@ export function AdminShell({
                         )}
                     >
                         <Link
-                            href="/"
+                            href={homeUrl}
                             className="flex items-center justify-between rounded-[12px] bg-[#F3F4F6] px-3.5 py-2.5 text-xs font-semibold text-[#23262D] transition-colors hover:bg-[#E8E9EC]"
                         >
                             <span className="flex items-center gap-2.5">
@@ -378,7 +388,7 @@ export function AdminShell({
                 <div className="border-b border-[#EEF0F2] bg-white px-4 py-3.5 lg:hidden">
                     <div className="flex items-center justify-between gap-3">
                         <Link
-                            href="/admin"
+                            href={dashboardUrl}
                             className="flex items-center gap-2.5"
                         >
                             <BrandShieldMark />
@@ -388,7 +398,7 @@ export function AdminShell({
                         </Link>
                         <div className="flex items-center gap-2">
                             <Link
-                                href="/"
+                                href={homeUrl}
                                 className="rounded-[10px] bg-[#F3F4F6] px-3 py-1.5 text-xs font-semibold text-[#23262D]"
                             >
                                 Layar Pembeli

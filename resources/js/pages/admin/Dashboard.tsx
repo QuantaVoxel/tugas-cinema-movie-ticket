@@ -1,5 +1,10 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { index as moviesIndex } from '@/actions/App/Http/Controllers/Admin/MovieController';
 import { index as paymentMethodsIndex } from '@/actions/App/Http/Controllers/Admin/PaymentMethodController';
+import {
+    index as verificationsIndex,
+    show as verificationShow,
+} from '@/actions/App/Http/Controllers/Admin/PaymentVerificationController';
 import { index as showtimesIndex } from '@/actions/App/Http/Controllers/Admin/ShowtimeController';
 import { index as venuesIndex } from '@/actions/App/Http/Controllers/Admin/CinemaController';
 import { AdminShell } from '@/components/admin/AdminShell';
@@ -71,7 +76,7 @@ export default function Dashboard({
                             Kelola Metode Bayar
                         </Button>
                     </Link>
-                    <Link href="/admin/verifications">
+                    <Link href={verificationsIndex.url()}>
                         <Button variant="primary" size="sm">
                             <span>Antrean Verifikasi</span>
                             {hasPendingVerifications && (
@@ -120,7 +125,7 @@ export default function Dashboard({
                             Antrean FIFO aktif
                         </span>
                         <Link
-                            href="/admin/verifications"
+                            href={verificationsIndex.url()}
                             className="shrink-0 font-semibold text-[#E8402F] hover:underline"
                         >
                             Buka &rarr;
@@ -222,7 +227,7 @@ export default function Dashboard({
                                 dipesan pembeli.
                             </p>
                         </div>
-                        <Link href="/admin/movies" className="shrink-0">
+                        <Link href={moviesIndex.url()} className="shrink-0">
                             <Button variant="secondary" size="sm">
                                 Kelola Film
                             </Button>
@@ -315,7 +320,7 @@ export default function Dashboard({
 
                         <div className="grid grid-cols-2 gap-2.5">
                             <Link
-                                href="/admin/verifications"
+                                href={verificationsIndex.url()}
                                 className="flex flex-col justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] p-3 transition-colors hover:border-[#D5D8DD] hover:bg-white"
                             >
                                 <div className="flex items-center justify-between gap-2">
@@ -408,7 +413,7 @@ export default function Dashboard({
                                 </p>
                             </div>
                             <Link
-                                href="/admin/verifications"
+                                href={verificationsIndex.url()}
                                 className="text-[11px] font-semibold text-[#E8402F] hover:underline"
                             >
                                 Semua &rarr;
@@ -426,7 +431,9 @@ export default function Dashboard({
                                     {recentWaitingBookings.map((booking) => (
                                         <Link
                                             key={booking.id}
-                                            href={`/admin/verifications/${booking.id}`}
+                                            href={verificationShow.url(
+                                                booking.id,
+                                            )}
                                             className="flex items-center justify-between gap-3 rounded-[12px] bg-[#F8F8F9] px-3.5 py-2.5 transition-colors hover:bg-[#F3F4F6]"
                                         >
                                             <div className="min-w-0">

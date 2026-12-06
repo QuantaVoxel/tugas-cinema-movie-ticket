@@ -21,6 +21,7 @@ import {
     Tabs,
 } from '@/components/ui';
 import { logout } from '@/routes';
+import { dashboard as adminDashboard } from '@/routes/admin';
 import type { SharedProps, UserRole } from '@/types';
 
 interface CinemaOption {
@@ -121,7 +122,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
 
                         {isAdmin && (
                             <Link
-                                href="/admin"
+                                href={adminDashboard.url()}
                                 className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#E8402F] px-3.5 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626]"
                             >
                                 Buka Panel Admin
@@ -176,7 +177,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                 </div>
 
                                 <Link
-                                    href="/admin"
+                                    href={adminDashboard.url()}
                                     className="inline-flex h-9 shrink-0 items-center justify-center rounded-[10px] bg-[#E8402F] px-4 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(232,64,47,0.32)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626]"
                                 >
                                     Buka Panel Admin
