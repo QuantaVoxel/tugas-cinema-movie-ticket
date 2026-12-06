@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
@@ -25,6 +25,8 @@ export interface NavLinksOverride {
 export interface SidebarProps {
     activeNav?: SidebarNavKey;
     links?: NavLinksOverride;
+    compact?: boolean;
+    className?: string;
 }
 
 export interface NavButtonProps {
@@ -103,9 +105,45 @@ function ShieldLogo() {
     );
 }
 
-export function Sidebar({ activeNav = 'home', links }: SidebarProps) {
+export function Sidebar({
+    activeNav = 'home',
+    links,
+    compact = false,
+    className,
+}: SidebarProps) {
     const { url, props } = usePage<SharedProps>();
     const [profileOpen, setProfileOpen] = useState(false);
+    const profileMenuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!profileOpen) {
+            return;
+        }
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setProfileOpen(false);
+            }
+        };
+
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                profileMenuRef.current &&
+                event.target instanceof Node &&
+                !profileMenuRef.current.contains(event.target)
+            ) {
+                setProfileOpen(false);
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [profileOpen]);
 
     const user = props.auth?.user ?? null;
 
@@ -248,8 +286,14 @@ export function Sidebar({ activeNav = 'home', links }: SidebarProps) {
 
     return (
         <>
-            {/* Desktop Sidebar (88px) */}
-            <aside className="hidden w-[88px] shrink-0 flex-col items-center justify-between border-r border-[#EEF0F2] bg-white py-7 lg:flex">
+            {/* Desktop Sidebar (88px default / 76px compact) */}
+            <aside
+                className={cn(
+                    'hidden shrink-0 flex-col items-center justify-between border-r border-[#EEF0F2] bg-white lg:flex',
+                    compact ? 'w-[76px] py-5' : 'w-[88px] py-6',
+                    className,
+                )}
+            >
                 <Link
                     href={resolvedLinks.home}
                     aria-label="Beranda Cinema Ticket"
@@ -260,7 +304,10 @@ export function Sidebar({ activeNav = 'home', links }: SidebarProps) {
 
                 <nav
                     aria-label="Navigasi utama"
-                    className="flex w-full flex-col items-center gap-4"
+                    className={cn(
+                        'flex w-full flex-col items-center',
+                        compact ? 'gap-3' : 'gap-4',
+                    )}
                 >
                     {navItems.map((item) => {
                         const active = isNavActive(item.key, item.href);
@@ -279,7 +326,7 @@ export function Sidebar({ activeNav = 'home', links }: SidebarProps) {
                 </nav>
 
                 {/* Bottom User Card */}
-                <div className="relative">
+                <div ref={profileMenuRef} className="relative">
                     <div className="flex w-11 flex-col items-center gap-2 rounded-[12px] bg-[#F3F4F6] py-2.5">
                         <button
                             type="button"

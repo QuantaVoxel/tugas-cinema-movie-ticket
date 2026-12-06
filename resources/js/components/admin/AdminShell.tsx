@@ -11,14 +11,27 @@ export type AdminNavKey =
     | 'payment-methods'
     | 'verifications';
 
+export type AdminShellMaxWidth = 'default' | 'wide' | 'full';
+
 export interface AdminShellProps {
     title: string;
     subtitle?: string;
     activeNav?: AdminNavKey;
     pendingVerificationsCount?: number;
     actions?: ReactNode;
+    toolbar?: ReactNode;
+    compact?: boolean;
+    fullHeight?: boolean;
+    maxWidth?: AdminShellMaxWidth;
+    contentClassName?: string;
     children: ReactNode;
 }
+
+const MAX_WIDTH_CLASSES: Record<AdminShellMaxWidth, string> = {
+    default: 'max-w-[1240px]',
+    wide: 'max-w-[1380px]',
+    full: 'max-w-none',
+};
 
 interface AdminNavItem {
     key: AdminNavKey;
@@ -179,10 +192,17 @@ export function AdminShell({
     activeNav,
     pendingVerificationsCount,
     actions,
+    toolbar,
+    compact = false,
+    fullHeight = false,
+    maxWidth = 'default',
+    contentClassName,
     children,
 }: AdminShellProps) {
     const { url, props } = usePage<SharedProps>();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    const isDense = compact || fullHeight;
 
     const resolvedActive =
         activeNav ??
@@ -197,11 +217,32 @@ export function AdminShell({
     const flash = props.flash;
 
     return (
-        <div className="min-h-screen px-3 py-4 sm:px-6 sm:py-8">
-            <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1220px] flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_30px_80px_rgba(30,40,60,0.12)] lg:flex-row lg:rounded-[28px]">
+        <div
+            className={cn(
+                'min-h-screen',
+                isDense
+                    ? 'px-3 py-2.5 sm:px-4 sm:py-3.5'
+                    : 'px-3 py-3 sm:px-5 sm:py-5',
+                fullHeight && 'lg:h-screen lg:overflow-hidden',
+            )}
+        >
+            <div
+                className={cn(
+                    'mx-auto flex flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_30px_80px_rgba(30,40,60,0.12)] lg:flex-row lg:rounded-[28px]',
+                    MAX_WIDTH_CLASSES[maxWidth],
+                    fullHeight
+                        ? 'min-h-[calc(100vh-1.75rem)] lg:h-[calc(100vh-1.75rem)] lg:min-h-0'
+                        : 'min-h-[calc(100vh-2.5rem)]',
+                )}
+            >
                 {/* Desktop Sidebar */}
-                <aside className="hidden w-[252px] shrink-0 flex-col justify-between border-r border-[#EEF0F2] bg-white p-6 lg:flex">
-                    <div className="space-y-8">
+                <aside
+                    className={cn(
+                        'hidden scrollbar-thin shrink-0 flex-col justify-between border-r border-[#EEF0F2] bg-white lg:flex lg:overflow-y-auto',
+                        isDense ? 'w-[228px] p-4' : 'w-[236px] p-5',
+                    )}
+                >
+                    <div className={cn(isDense ? 'space-y-5' : 'space-y-6')}>
                         <div className="flex items-center justify-between">
                             <Link
                                 href="/admin"
@@ -276,7 +317,12 @@ export function AdminShell({
                         </nav>
                     </div>
 
-                    <div className="space-y-3 border-t border-[#EEF0F2] pt-5">
+                    <div
+                        className={cn(
+                            'border-t border-[#EEF0F2]',
+                            isDense ? 'space-y-2.5 pt-4' : 'space-y-3 pt-4',
+                        )}
+                    >
                         <Link
                             href="/"
                             className="flex items-center justify-between rounded-[12px] bg-[#F3F4F6] px-3.5 py-2.5 text-xs font-semibold text-[#23262D] transition-colors hover:bg-[#E8E9EC]"
@@ -406,10 +452,27 @@ export function AdminShell({
                 </div>
 
                 {/* Main Content */}
-                <main className="flex min-w-0 flex-1 flex-col bg-[#F8F8F9]">
-                    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-5 sm:px-8">
-                        <div>
-                            <h1 className="text-lg leading-6 font-bold text-[#23262D] sm:text-xl">
+                <main
+                    className={cn(
+                        'flex min-w-0 flex-1 flex-col bg-[#F8F8F9]',
+                        fullHeight && 'lg:min-h-0 lg:overflow-hidden',
+                    )}
+                >
+                    <header
+                        className={cn(
+                            'flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#EEF0F2] bg-white',
+                            isDense ? 'px-5 py-3 sm:px-6' : 'px-5 py-4 sm:px-7',
+                        )}
+                    >
+                        <div className="min-w-0">
+                            <h1
+                                className={cn(
+                                    'leading-6 font-bold text-[#23262D]',
+                                    isDense
+                                        ? 'text-base sm:text-lg'
+                                        : 'text-lg sm:text-xl',
+                                )}
+                            >
                                 {title}
                             </h1>
                             {subtitle && (
@@ -419,17 +482,40 @@ export function AdminShell({
                             )}
                         </div>
                         {actions && (
-                            <div className="flex flex-wrap items-center gap-2.5">
+                            <div className="flex flex-wrap items-center gap-2">
                                 {actions}
                             </div>
                         )}
                     </header>
 
-                    <div className="flex-1 space-y-5 p-6 sm:p-8">
+                    {toolbar && (
+                        <div
+                            className={cn(
+                                'shrink-0 border-b border-[#EEF0F2] bg-white',
+                                isDense
+                                    ? 'px-5 py-2.5 sm:px-6'
+                                    : 'px-5 py-3 sm:px-7',
+                            )}
+                        >
+                            {toolbar}
+                        </div>
+                    )}
+
+                    <div
+                        className={cn(
+                            'flex-1',
+                            fullHeight
+                                ? 'flex min-h-0 flex-col gap-3.5 p-4 sm:p-5 lg:overflow-hidden'
+                                : isDense
+                                  ? 'space-y-4 p-4 sm:p-5'
+                                  : 'space-y-4 p-5 sm:p-6',
+                            contentClassName,
+                        )}
+                    >
                         {flash?.success && (
                             <div
                                 role="status"
-                                className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"
+                                className="shrink-0 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800"
                             >
                                 {flash.success}
                             </div>
@@ -437,7 +523,7 @@ export function AdminShell({
                         {flash?.error && (
                             <div
                                 role="alert"
-                                className="rounded-[14px] border border-[#E8402F]/25 bg-[#FFF5F4] px-4 py-3 text-xs font-medium text-[#B83225]"
+                                className="shrink-0 rounded-[12px] border border-[#E8402F]/25 bg-[#FFF5F4] px-4 py-2.5 text-xs font-medium text-[#B83225]"
                             >
                                 {flash.error}
                             </div>
