@@ -123,10 +123,39 @@ class Movie extends Model
     }
 
     /**
+     * Determine whether the movie has a usable poster source for publication or scheduling.
+     */
+    public function hasPosterSource(): bool
+    {
+        return trim((string) $this->poster_path) !== ''
+            || trim((string) $this->trailer_thumbnail_url) !== '';
+    }
+
+    /**
      * @return Attribute<string|null, never>
      */
     protected function posterUrl(): Attribute
     {
-        return Attribute::get(fn (): ?string => MediaStorageService::resolvePublicUrl($this->poster_path));
+        return Attribute::get(function (): ?string {
+            $posterPath = trim((string) $this->poster_path);
+
+            if ($posterPath !== '') {
+                return MediaStorageService::resolvePublicUrl($posterPath);
+            }
+
+            $thumbnailUrl = trim((string) $this->trailer_thumbnail_url);
+
+            if ($thumbnailUrl !== '') {
+                return $thumbnailUrl;
+            }
+
+            $youtubeId = trim((string) $this->trailer_youtube_id);
+
+            if ($youtubeId !== '') {
+                return "https://i.ytimg.com/vi/{$youtubeId}/hqdefault.jpg";
+            }
+
+            return null;
+        });
     }
 }

@@ -271,7 +271,7 @@ export function MovieWizardForm({
         });
 
         setKinocheckNotice(
-            `Metadata "${preview.title}" dari KinoCheck berhasil diisikan. Lengkapi detail lokal & poster di Langkah 2.`,
+            `Metadata "${preview.title}" dari KinoCheck berhasil diisikan. Lengkapi sinopsis & durasi di Langkah 2 (Thumbnail API otomatis digunakan sebagai poster jika tidak mengunggah poster kustom).`,
         );
     };
 
@@ -638,7 +638,7 @@ export function MovieWizardForm({
                         {currentStep === 0
                             ? 'Pilih film dari KinoCheck atau lewati ke input manual.'
                             : currentStep === 1
-                              ? 'Lengkapi detail utama dan poster vertikal 2:3.'
+                              ? 'Lengkapi detail utama dan poster (atau gunakan Thumbnail API).'
                               : isEditing
                                 ? 'Periksa pemeran & status sebelum menyimpan perubahan.'
                                 : 'Simpan sebagai Draft jika data belum lengkap.'}

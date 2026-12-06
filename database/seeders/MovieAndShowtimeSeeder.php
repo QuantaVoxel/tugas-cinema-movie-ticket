@@ -37,6 +37,7 @@ class MovieAndShowtimeSeeder extends Seeder
                 'synopsis' => 'American car designer Carroll Shelby and fearless British race car driver Ken Miles battle corporate interference and the laws of physics to build a revolutionary race car for Ford and challenge Ferrari at Le Mans.',
                 'trailer_youtube_id' => 'zyYgDtY2AMY',
                 'trailer_url' => 'https://www.youtube.com/watch?v=zyYgDtY2AMY',
+                'trailer_thumbnail_url' => 'https://i.ytimg.com/vi/zyYgDtY2AMY/hqdefault.jpg',
                 'genres' => ['Action', 'Drama', 'Biography'],
                 'status' => MovieStatus::NowPlaying,
                 'casts' => [
@@ -57,6 +58,7 @@ class MovieAndShowtimeSeeder extends Seeder
                 'synopsis' => 'Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family, facing a choice between the love of his life and the fate of the known universe.',
                 'trailer_youtube_id' => 'Way9Dexny3w',
                 'trailer_url' => 'https://www.youtube.com/watch?v=Way9Dexny3w',
+                'trailer_thumbnail_url' => 'https://i.ytimg.com/vi/Way9Dexny3w/hqdefault.jpg',
                 'genres' => ['Sci-Fi', 'Adventure', 'Drama'],
                 'status' => MovieStatus::NowPlaying,
                 'casts' => [
@@ -76,6 +78,7 @@ class MovieAndShowtimeSeeder extends Seeder
                 'synopsis' => 'After a shipwreck, an intelligent robot called Roz is stranded on an uninhabited island. To survive the harsh environment, Roz bonds with the island animals and cares for an orphaned baby goose.',
                 'trailer_youtube_id' => '67vbA5ZJdKQ',
                 'trailer_url' => 'https://www.youtube.com/watch?v=67vbA5ZJdKQ',
+                'trailer_thumbnail_url' => 'https://i.ytimg.com/vi/67vbA5ZJdKQ/hqdefault.jpg',
                 'genres' => ['Animation', 'Adventure', 'Family'],
                 'status' => MovieStatus::ComingSoon,
                 'casts' => [

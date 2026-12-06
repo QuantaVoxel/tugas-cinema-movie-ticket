@@ -236,6 +236,26 @@ it('rejects non-now-playing or incomplete movies when scheduling an active showt
     }
 
     expect(Showtime::query()->count())->toBe(0);
+
+    // Movie with trailer_thumbnail_url (from KinoCheck) and no poster_path is schedulable
+    $apiThumbnailMovie = createSchedulableMovie([
+        'poster_path' => null,
+        'trailer_thumbnail_url' => 'https://i.ytimg.com/vi/zyYgDtY2AMY/maxresdefault.jpg',
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.showtimes.store'), [
+            'movie_id' => $apiThumbnailMovie->id,
+            'studio_id' => $studio->id,
+            'show_date' => '2026-12-15',
+            'start_time' => '19:45',
+            'regular_price' => 50000,
+            'vip_price' => 85000,
+            'status' => ShowtimeStatus::Active->value,
+        ])
+        ->assertRedirect();
+
+    expect(Showtime::query()->where('movie_id', $apiThumbnailMovie->id)->count())->toBe(1);
 });
 
 it('calculates timezone-aware UTC timestamps and enforces anti-overlap on the same studio', function (): void {

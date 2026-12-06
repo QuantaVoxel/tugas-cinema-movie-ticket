@@ -45,7 +45,7 @@ class PaymentVerificationController extends Controller
                 'user:id,name,email',
                 'verifier:id,name',
                 'showtime:id,movie_id,studio_id,show_date,starts_at',
-                'showtime.movie:id,title,poster_path,duration_minutes',
+                'showtime.movie:id,title,poster_path,trailer_thumbnail_url,trailer_youtube_id,duration_minutes',
                 'showtime.studio:id,cinema_id,name',
                 'showtime.studio.cinema:id,name,city,timezone',
                 'seats' => fn ($seatQuery) => $seatQuery
@@ -116,7 +116,7 @@ class PaymentVerificationController extends Controller
             'user:id,name,email,phone',
             'verifier:id,name,email',
             'showtime:id,movie_id,studio_id,show_date,starts_at,ends_at,regular_price,vip_price,status',
-            'showtime.movie:id,title,poster_path,duration_minutes,genres',
+            'showtime.movie:id,title,poster_path,trailer_thumbnail_url,trailer_youtube_id,duration_minutes,genres',
             'showtime.studio:id,cinema_id,name',
             'showtime.studio.cinema:id,name,city,timezone',
             'seats' => fn ($seatQuery) => $seatQuery

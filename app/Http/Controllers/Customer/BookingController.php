@@ -46,7 +46,7 @@ class BookingController extends Controller
             'bookingSeats' => fn ($query) => $query->orderBy('seat_code'),
             'latestPayment',
             'showtime:id,movie_id,studio_id,show_date,starts_at,ends_at,regular_price,vip_price,status',
-            'showtime.movie:id,title,poster_path,duration_minutes',
+            'showtime.movie:id,title,poster_path,trailer_thumbnail_url,trailer_youtube_id,duration_minutes',
             'showtime.studio:id,cinema_id,name',
             'showtime.studio.cinema:id,name,city,timezone',
         ]);

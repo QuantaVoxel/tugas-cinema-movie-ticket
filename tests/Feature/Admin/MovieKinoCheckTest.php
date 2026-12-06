@@ -2,11 +2,15 @@
 
 use App\Enums\MovieSource;
 use App\Enums\MovieStatus;
+use App\Enums\ShowtimeStatus;
+use App\Models\Cinema;
 use App\Models\Movie;
 use App\Models\MovieCast;
 use App\Models\Showtime;
+use App\Models\Studio;
 use App\Models\User;
 use App\Services\KinoCheck\KinoCheckClient;
+use App\Services\Storage\MediaStorageService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -536,4 +540,191 @@ it('rejects oversized poster (> 2MB) and cast avatar (> 1MB)', function (): void
             ],
         ])
         ->assertInvalid(['poster', 'casts.0.avatar']);
+});
+
+it('resolves Movie::poster_url with priority poster_path > trailer_thumbnail_url > youtube fallback > null', function (): void {
+    Storage::fake('public');
+
+    $withAll = Movie::factory()->make([
+        'poster_path' => 'movies/posters/custom.jpg',
+        'trailer_thumbnail_url' => 'https://i.ytimg.com/vi/zyYgDtY2AMY/maxresdefault.jpg',
+        'trailer_youtube_id' => 'zyYgDtY2AMY',
+    ]);
+
+    expect($withAll->poster_url)->toBe(MediaStorageService::resolvePublicUrl('movies/posters/custom.jpg'));
+
+    $withApiThumbnailOnly = Movie::factory()->make([
+        'poster_path' => null,
+        'trailer_thumbnail_url' => 'https://i.ytimg.com/vi/zyYgDtY2AMY/maxresdefault.jpg',
+        'trailer_youtube_id' => 'zyYgDtY2AMY',
+    ]);
+
+    expect($withApiThumbnailOnly->poster_url)->toBe('https://i.ytimg.com/vi/zyYgDtY2AMY/maxresdefault.jpg');
+
+    $withYoutubeOnly = Movie::factory()->make([
+        'poster_path' => null,
+        'trailer_thumbnail_url' => null,
+        'trailer_youtube_id' => 'Way9Dexny3w',
+    ]);
+
+    expect($withYoutubeOnly->poster_url)->toBe('https://i.ytimg.com/vi/Way9Dexny3w/hqdefault.jpg');
+
+    $withNone = Movie::factory()->make([
+        'poster_path' => null,
+        'trailer_thumbnail_url' => null,
+        'trailer_youtube_id' => null,
+    ]);
+
+    expect($withNone->poster_url)->toBeNull();
+});
+
+it('allows publishing now_playing with kinocheck trailer_thumbnail_url without poster upload and renders poster_url across admin and customer pages', function (): void {
+    Storage::fake('public');
+    $this->withoutVite();
+
+    $admin = User::factory()->admin()->create();
+    $cinema = Cinema::factory()->create(['is_active' => true, 'timezone' => 'Asia/Jakarta']);
+    $studio = Studio::factory()->create(['cinema_id' => $cinema->id, 'is_active' => true]);
+
+    $apiThumbnail = 'https://i.ytimg.com/vi/zyYgDtY2AMY/maxresdefault.jpg';
+
+    // Store KinoCheck movie directly as now_playing using trailer_thumbnail_url without file upload
+    $this->actingAs($admin)
+        ->post(route('admin.movies.store'), [
+            'source' => MovieSource::KinoCheck->value,
+            'kinocheck_id' => 'afx-thumb',
+            'tmdb_id' => 359724,
+            'title' => 'Ford v Ferrari KinoCheck',
+            'duration_minutes' => 152,
+            'synopsis' => 'Film biografi balap Le Mans dengan thumbnail KinoCheck.',
+            'trailer_youtube_id' => 'zyYgDtY2AMY',
+            'trailer_thumbnail_url' => $apiThumbnail,
+            'status' => MovieStatus::NowPlaying->value,
+        ])
+        ->assertRedirect(route('admin.movies.index'));
+
+    $movie = Movie::query()->where('kinocheck_id', 'afx-thumb')->firstOrFail();
+
+    expect($movie->status)->toBe(MovieStatus::NowPlaying)
+        ->and($movie->poster_path)->toBeNull()
+        ->and($movie->trailer_thumbnail_url)->toBe($apiThumbnail)
+        ->and($movie->poster_url)->toBe($apiThumbnail);
+
+    // Clearing trailer_thumbnail_url without uploading a poster file must fail now_playing validation
+    $this->actingAs($admin)
+        ->put(route('admin.movies.update', $movie), [
+            'source' => MovieSource::KinoCheck->value,
+            'kinocheck_id' => 'afx-thumb',
+            'title' => 'Ford v Ferrari KinoCheck',
+            'duration_minutes' => 152,
+            'synopsis' => 'Film biografi balap Le Mans dengan thumbnail KinoCheck.',
+            'trailer_thumbnail_url' => '',
+            'status' => MovieStatus::NowPlaying->value,
+        ])
+        ->assertInvalid(['poster']);
+
+    // Partial update omitting trailer_thumbnail_url keeps existing thumbnail and succeeds
+    $this->actingAs($admin)
+        ->put(route('admin.movies.update', $movie), [
+            'source' => MovieSource::KinoCheck->value,
+            'kinocheck_id' => 'afx-thumb',
+            'title' => 'Ford v Ferrari KinoCheck',
+            'duration_minutes' => 153,
+            'synopsis' => 'Sinopsis diperbarui.',
+            'status' => MovieStatus::NowPlaying->value,
+        ])
+        ->assertRedirect(route('admin.movies.index'));
+
+    $movie->refresh();
+    expect($movie->poster_url)->toBe($apiThumbnail)
+        ->and($movie->duration_minutes)->toBe(153);
+
+    // Active showtime so movie appears on BookingHome as activeMovie
+    Showtime::factory()->create([
+        'movie_id' => $movie->id,
+        'studio_id' => $studio->id,
+        'show_date' => now()->addDay()->toDateString(),
+        'starts_at' => now()->addDay()->setTime(12, 0),
+        'ends_at' => now()->addDay()->setTime(14, 50),
+        'status' => ShowtimeStatus::Active,
+    ]);
+
+    // Admin index shows API thumbnail as poster_url
+    $this->actingAs($admin)
+        ->get(route('admin.movies.index', ['search' => 'Ford v Ferrari KinoCheck']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/movies/Index')
+            ->where('movies.data.0.poster_url', $apiThumbnail)
+        );
+
+    // Customer BookingHome shows API thumbnail as activeMovie.poster_url and movies.0.poster_url
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('customer/BookingHome')
+            ->where('activeMovie.id', $movie->id)
+            ->where('activeMovie.poster_url', $apiThumbnail)
+            ->where('movies.0.poster_url', $apiThumbnail)
+        );
+
+    // Customer Movies catalog shows API thumbnail
+    $this->get(route('movies.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('customer/Movies')
+            ->loadDeferredProps(fn (Assert $reload): Assert => $reload
+                ->where('movies.0.id', $movie->id)
+                ->where('movies.0.poster_url', $apiThumbnail)
+            )
+        );
+
+    // Customer Search shows API thumbnail
+    $this->get(route('movies.search', ['q' => 'KinoCheck']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('customer/Search')
+            ->where('movies.0.id', $movie->id)
+            ->where('movies.0.poster_url', $apiThumbnail)
+        );
+
+    // Uploading custom poster overrides API thumbnail; removing custom poster reverts back to API thumbnail
+    $customPoster = UploadedFile::fake()->image('custom-poster.jpg', 400, 600);
+
+    $this->actingAs($admin)
+        ->put(route('admin.movies.update', $movie), [
+            'source' => MovieSource::KinoCheck->value,
+            'kinocheck_id' => 'afx-thumb',
+            'title' => 'Ford v Ferrari KinoCheck',
+            'duration_minutes' => 153,
+            'synopsis' => 'Sinopsis diperbarui.',
+            'trailer_thumbnail_url' => $apiThumbnail,
+            'poster' => $customPoster,
+            'status' => MovieStatus::NowPlaying->value,
+        ])
+        ->assertRedirect(route('admin.movies.index'));
+
+    $movie->refresh();
+    $storedPosterPath = (string) $movie->poster_path;
+    expect($storedPosterPath)->not->toBe('')
+        ->and($movie->poster_url)->toBe(MediaStorageService::resolvePublicUrl($storedPosterPath));
+    Storage::disk('public')->assertExists($storedPosterPath);
+
+    $this->actingAs($admin)
+        ->put(route('admin.movies.update', $movie), [
+            'source' => MovieSource::KinoCheck->value,
+            'kinocheck_id' => 'afx-thumb',
+            'title' => 'Ford v Ferrari KinoCheck',
+            'duration_minutes' => 153,
+            'synopsis' => 'Sinopsis diperbarui.',
+            'trailer_thumbnail_url' => $apiThumbnail,
+            'remove_poster' => true,
+            'status' => MovieStatus::NowPlaying->value,
+        ])
+        ->assertRedirect(route('admin.movies.index'));
+
+    $movie->refresh();
+    expect($movie->poster_path)->toBeNull()
+        ->and($movie->poster_url)->toBe($apiThumbnail);
+    Storage::disk('public')->assertMissing($storedPosterPath);
 });

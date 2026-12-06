@@ -24,7 +24,7 @@ class TicketController extends Controller
             ->where('user_id', $user->id)
             ->with([
                 'showtime:id,movie_id,studio_id,show_date,starts_at,ends_at',
-                'showtime.movie:id,title,poster_path,duration_minutes,genres',
+                'showtime.movie:id,title,poster_path,trailer_thumbnail_url,trailer_youtube_id,duration_minutes,genres',
                 'showtime.studio:id,cinema_id,name',
                 'showtime.studio.cinema:id,name,city,timezone',
                 'seats' => fn ($seatQuery) => $seatQuery
@@ -79,7 +79,7 @@ class TicketController extends Controller
             'bookingSeats' => fn ($seatQuery) => $seatQuery->orderBy('seat_code'),
             'latestPayment:id,booking_id,payment_method_id,payment_method_snapshot,amount,proof_mime,proof_size,sender_name,customer_note,status,admin_note,uploaded_at,reviewed_at',
             'showtime:id,movie_id,studio_id,show_date,starts_at,ends_at,regular_price,vip_price,status',
-            'showtime.movie:id,title,poster_path,duration_minutes,genres',
+            'showtime.movie:id,title,poster_path,trailer_thumbnail_url,trailer_youtube_id,duration_minutes,genres',
             'showtime.studio:id,cinema_id,name',
             'showtime.studio.cinema:id,name,city,address,timezone',
         ]);

@@ -44,7 +44,7 @@ class ShowtimeController extends Controller
 
         $showtimes = Showtime::query()
             ->with([
-                'movie:id,title,duration_minutes,status,poster_path',
+                'movie:id,title,duration_minutes,status,poster_path,trailer_thumbnail_url,trailer_youtube_id',
                 'studio:id,cinema_id,name,total_seats',
                 'studio.cinema:id,name,city,timezone',
             ])
@@ -137,7 +137,7 @@ class ShowtimeController extends Controller
             ->map(function (Movie $movie): array {
                 $hasSynopsis = trim((string) $movie->synopsis) !== '';
                 $hasDuration = (int) $movie->duration_minutes > 0;
-                $hasPoster = trim((string) $movie->poster_path) !== '';
+                $hasPoster = $movie->hasPosterSource();
                 $isSchedulable = $movie->status === MovieStatus::NowPlaying
                     && $hasSynopsis
                     && $hasDuration

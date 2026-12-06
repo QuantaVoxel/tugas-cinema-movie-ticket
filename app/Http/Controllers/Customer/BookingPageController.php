@@ -84,6 +84,7 @@ class BookingPageController extends Controller
                 'title',
                 'slug',
                 'poster_path',
+                'trailer_thumbnail_url',
                 'duration_minutes',
                 'genres',
                 'synopsis',
@@ -101,6 +102,7 @@ class BookingPageController extends Controller
                     'title',
                     'slug',
                     'poster_path',
+                    'trailer_thumbnail_url',
                     'duration_minutes',
                     'genres',
                     'synopsis',
@@ -322,7 +324,7 @@ class BookingPageController extends Controller
             ->with([
                 'studio:id,cinema_id,name',
                 'studio.cinema:id,name,city,timezone',
-                'movie:id,title,slug,poster_path,duration_minutes,genres,synopsis,trailer_youtube_id',
+                'movie:id,title,slug,poster_path,trailer_thumbnail_url,duration_minutes,genres,synopsis,trailer_youtube_id',
             ])
             ->find($showtimeId);
     }
@@ -457,6 +459,7 @@ class BookingPageController extends Controller
                         'title',
                         'slug',
                         'poster_path',
+                        'trailer_thumbnail_url',
                         'duration_minutes',
                         'genres',
                         'synopsis',

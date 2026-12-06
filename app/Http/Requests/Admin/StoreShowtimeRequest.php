@@ -95,7 +95,7 @@ class StoreShowtimeRequest extends FormRequest
 
                     $hasCompleteMetadata = trim((string) $movie->synopsis) !== ''
                         && (int) $movie->duration_minutes > 0
-                        && trim((string) $movie->poster_path) !== '';
+                        && $movie->hasPosterSource();
 
                     if (! $hasCompleteMetadata) {
                         $validator->errors()->add(

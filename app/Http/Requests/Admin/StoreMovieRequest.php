@@ -52,7 +52,9 @@ class StoreMovieRequest extends FormRequest
     {
         $movie = $this->movie();
         $isNowPlaying = $this->input('status') === MovieStatus::NowPlaying->value;
-        $requiresPosterUpload = $isNowPlaying && ! $this->hasReusablePoster($movie);
+        $requiresPosterUpload = $isNowPlaying
+            && ! $this->hasReusablePoster($movie)
+            && ! $this->hasValidTrailerThumbnailUrl($movie);
 
         return [
             'source' => ['required', Rule::enum(MovieSource::class)],
@@ -129,10 +131,14 @@ class StoreMovieRequest extends FormRequest
                     );
                 }
 
-                if (! $this->hasFile('poster') && ! $this->hasReusablePoster($this->movie())) {
+                if (
+                    ! $this->hasFile('poster')
+                    && ! $this->hasReusablePoster($this->movie())
+                    && ! $this->hasValidTrailerThumbnailUrl($this->movie())
+                ) {
                     $validator->errors()->add(
                         'poster',
-                        'Poster vertikal wajib diunggah sebelum film dipublikasikan sebagai Now Playing.',
+                        'Poster vertikal wajib diunggah atau URL thumbnail trailer harus tersedia sebelum film dipublikasikan sebagai Now Playing.',
                     );
                 }
             },
@@ -150,7 +156,7 @@ class StoreMovieRequest extends FormRequest
             'duration_minutes.required' => 'Durasi film wajib diisi untuk status Now Playing.',
             'duration_minutes.min' => 'Durasi film harus lebih dari 0 menit.',
             'synopsis.required' => 'Sinopsis wajib diisi untuk status Now Playing.',
-            'poster.required' => 'Poster vertikal wajib diunggah untuk status Now Playing.',
+            'poster.required' => 'Poster vertikal wajib diunggah (atau gunakan URL thumbnail API) untuk status Now Playing.',
             'poster.image' => 'Poster harus berupa berkas gambar yang valid.',
             'poster.mimes' => 'Format poster harus JPEG, PNG, atau WebP.',
             'poster.max' => 'Ukuran poster maksimal 2 MB.',
@@ -171,7 +177,24 @@ class StoreMovieRequest extends FormRequest
         return $movie !== null
             && ! $this->boolean('remove_poster')
             && $movie->poster_path !== null
-            && $movie->poster_path !== '';
+            && trim($movie->poster_path) !== '';
+    }
+
+    protected function hasValidTrailerThumbnailUrl(?Movie $movie): bool
+    {
+        $rawUrl = $this->exists('trailer_thumbnail_url')
+            ? $this->input('trailer_thumbnail_url')
+            : ($movie instanceof Movie ? $movie->trailer_thumbnail_url : null);
+
+        $candidateUrl = is_string($rawUrl) ? trim($rawUrl) : '';
+
+        if ($candidateUrl === '' || filter_var($candidateUrl, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+
+        $scheme = strtolower((string) parse_url($candidateUrl, PHP_URL_SCHEME));
+
+        return in_array($scheme, ['http', 'https'], true);
     }
 
     private function extractYoutubeId(string $value): string

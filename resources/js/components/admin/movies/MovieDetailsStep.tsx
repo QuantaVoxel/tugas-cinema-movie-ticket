@@ -5,6 +5,7 @@ import {
     EXTERNAL_METADATA_ERROR_KEYS,
     SUGGESTED_GENRES,
     extractYoutubeId,
+    isValidHttpUrl,
     type MovieFormData,
     type MovieReadiness,
     type TrailerPreviewTarget,
@@ -62,9 +63,12 @@ export function MovieDetailsStep({
         };
     }, [data.poster]);
 
-    const livePosterUrl =
-        posterObjectUrl ??
-        (data.remove_poster ? null : (movie?.poster_url ?? null));
+    const customPosterUrl =
+        !data.remove_poster && movie?.poster_path ? movie.poster_url : null;
+    const apiThumbnailUrl = isValidHttpUrl(data.trailer_thumbnail_url)
+        ? data.trailer_thumbnail_url.trim()
+        : null;
+    const livePosterUrl = posterObjectUrl ?? customPosterUrl ?? apiThumbnailUrl;
 
     const resolvedYoutubeId = extractYoutubeId(data.trailer_youtube_id);
 
@@ -405,7 +409,7 @@ export function MovieDetailsStep({
                     <div className="mb-2.5 flex items-center justify-between gap-2">
                         <div>
                             <p className="text-xs font-bold text-[#23262D]">
-                                Poster Vertikal (2:3)
+                                Poster Film (2:3)
                             </p>
                             <p className="text-[11px] text-[#8A8F98]">
                                 JPEG/PNG/WebP · maks. 2 MB
@@ -413,10 +417,18 @@ export function MovieDetailsStep({
                         </div>
                         <Badge
                             variant={
-                                readiness.hasPoster ? 'success' : 'warning'
+                                readiness.posterSource === 'api_thumbnail'
+                                    ? 'blue'
+                                    : readiness.hasPoster
+                                      ? 'success'
+                                      : 'warning'
                             }
                         >
-                            {readiness.hasPoster ? 'Tersedia' : 'Wajib Tayang'}
+                            {readiness.posterSource === 'api_thumbnail'
+                                ? 'Thumbnail API'
+                                : readiness.hasPoster
+                                  ? 'Tersedia'
+                                  : 'Wajib Tayang'}
                         </Badge>
                     </div>
 
@@ -465,15 +477,18 @@ export function MovieDetailsStep({
                         </div>
                     </div>
 
+                    {readiness.posterSource === 'api_thumbnail' && (
+                        <div className="mb-3 rounded-[10px] border border-[#6DBFE6]/40 bg-[#6DBFE6]/10 px-2.5 py-2 text-[11px] leading-4 text-[#1D7FA8]">
+                            Menggunakan Thumbnail API — opsional unggah poster
+                            kustom untuk mengganti.
+                        </div>
+                    )}
+
                     <FileUploader
                         accept="image/jpeg,image/png,image/webp"
                         maxSizeMb={2}
                         value={data.poster}
-                        existingPreviewUrl={
-                            data.remove_poster
-                                ? null
-                                : (movie?.poster_url ?? null)
-                        }
+                        existingPreviewUrl={customPosterUrl}
                         onChange={(file) => {
                             onUpdateData((prev) => ({
                                 ...prev,
@@ -484,7 +499,7 @@ export function MovieDetailsStep({
                         error={errors.poster}
                     />
 
-                    {movie?.poster_url &&
+                    {movie?.poster_path &&
                         !data.poster &&
                         !data.remove_poster && (
                             <Button
@@ -496,13 +511,15 @@ export function MovieDetailsStep({
                                 }
                                 className="mt-2 w-full text-[#B83225] hover:bg-[#FFF5F4]"
                             >
-                                Hapus Poster Saat Ini
+                                Hapus Poster Kustom Saat Ini
                             </Button>
                         )}
 
                     {data.remove_poster && (
                         <div className="mt-2 flex items-center justify-between rounded-[10px] bg-white px-3 py-2 text-[11px] text-[#6B7078]">
-                            <span>Poster akan dihapus saat disimpan.</span>
+                            <span>
+                                Poster kustom akan dihapus saat disimpan.
+                            </span>
                             <button
                                 type="button"
                                 onClick={() =>

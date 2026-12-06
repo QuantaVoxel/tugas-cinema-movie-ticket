@@ -85,7 +85,9 @@ class SaveMovieAction
                     'poster_path' => $posterPath,
                     'trailer_youtube_id' => $this->normalizeString($validated['trailer_youtube_id'] ?? null),
                     'trailer_url' => $this->normalizeString($validated['trailer_url'] ?? null),
-                    'trailer_thumbnail_url' => $this->normalizeString($validated['trailer_thumbnail_url'] ?? null),
+                    'trailer_thumbnail_url' => array_key_exists('trailer_thumbnail_url', $validated)
+                        ? $this->normalizeString($validated['trailer_thumbnail_url'])
+                        : $movie?->trailer_thumbnail_url,
                     'genres' => $this->normalizeGenres($validated['genres'] ?? null),
                     'status' => $validated['status'],
                 ];

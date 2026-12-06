@@ -376,7 +376,10 @@ export default function AdminMoviesIndex({
                                 );
                                 const hasDuration =
                                     (movie.duration_minutes ?? 0) > 0;
-                                const hasPoster = Boolean(movie.poster_path);
+                                const hasPoster = Boolean(
+                                    movie.poster_path ||
+                                    movie.trailer_thumbnail_url?.trim(),
+                                );
                                 const hasCast = movie.casts_count > 0;
                                 const readinessCount = [
                                     hasSynopsis,

@@ -121,12 +121,17 @@ export function MovieCastStep({
         },
         {
             key: 'poster',
-            label: '3. Poster vertikal (2:3)',
+            label: '3. Poster / Thumbnail API',
             done: readiness.hasPoster,
-            detail: readiness.hasPoster ? 'Tersedia' : 'Belum diunggah',
+            detail:
+                readiness.posterSource === 'api_thumbnail'
+                    ? 'Menggunakan Thumbnail API'
+                    : readiness.hasPoster
+                      ? 'Poster kustom tersedia'
+                      : 'Belum diunggah',
             requiredForNowPlaying: true,
             onFix: onJumpToDetails,
-            fixLabel: 'Unggah',
+            fixLabel: 'Lengkapi',
         },
         {
             key: 'cast',
@@ -423,7 +428,7 @@ export function MovieCastStep({
                             </p>
                             <p className="mt-0.5 text-amber-800">
                                 Lengkapi Sinopsis, Durasi (&gt; 0 menit), dan
-                                Poster Vertikal di Langkah 2, atau simpan
+                                Poster / Thumbnail API di Langkah 2, atau simpan
                                 sebagai Draft terlebih dahulu.
                             </p>
                             <div className="mt-2 flex flex-wrap gap-1.5">

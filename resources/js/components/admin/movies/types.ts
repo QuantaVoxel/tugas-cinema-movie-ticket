@@ -60,10 +60,13 @@ export interface TrailerPreviewTarget {
     youtubeId: string | null;
 }
 
+export type PosterSourceKind = 'uploaded' | 'custom' | 'api_thumbnail' | 'none';
+
 export interface MovieReadiness {
     hasSynopsis: boolean;
     hasDuration: boolean;
     hasPoster: boolean;
+    posterSource: PosterSourceKind;
     hasCast: boolean;
     filledCastCount: number;
     completedCount: number;
@@ -166,6 +169,21 @@ export function buildInitialFormData(movie: Movie | null): MovieFormData {
     };
 }
 
+export function isValidHttpUrl(value: string): boolean {
+    const trimmed = value.trim();
+    if (trimmed === '') {
+        return false;
+    }
+
+    try {
+        const parsed = new URL(trimmed);
+
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
 export function computeMovieReadiness(
     data: MovieFormData,
     movie: Movie | null,
@@ -174,9 +192,17 @@ export function computeMovieReadiness(
     const hasDuration =
         data.duration_minutes.trim() !== '' &&
         Number(data.duration_minutes) > 0;
-    const hasPoster =
-        data.poster !== null ||
-        (Boolean(movie?.poster_url) && !data.remove_poster);
+    const hasCustomPoster = Boolean(movie?.poster_path) && !data.remove_poster;
+    const hasApiThumbnail = isValidHttpUrl(data.trailer_thumbnail_url);
+    const posterSource: PosterSourceKind =
+        data.poster !== null
+            ? 'uploaded'
+            : hasCustomPoster
+              ? 'custom'
+              : hasApiThumbnail
+                ? 'api_thumbnail'
+                : 'none';
+    const hasPoster = posterSource !== 'none';
     const filledCastCount = data.casts.filter(
         (row) => row.actor_name.trim() !== '',
     ).length;
@@ -193,6 +219,7 @@ export function computeMovieReadiness(
         hasSynopsis,
         hasDuration,
         hasPoster,
+        posterSource,
         hasCast,
         filledCastCount,
         completedCount,
