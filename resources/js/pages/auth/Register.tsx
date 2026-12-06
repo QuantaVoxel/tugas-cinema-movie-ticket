@@ -39,9 +39,9 @@ export default function Register() {
         <>
             <Head title="Daftar Akun" />
 
-            <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-6">
-                <div className="w-full max-w-[500px] overflow-hidden rounded-[28px] border border-[#EEF0F2] bg-white shadow-[0_30px_80px_rgba(30,40,60,0.12)]">
-                    <div className="flex items-center justify-between border-b border-[#EEF0F2] px-7 py-5 sm:px-9">
+            <div className="flex min-h-screen items-center justify-center bg-[#EEF0F3] px-4 py-4 sm:px-6 sm:py-6">
+                <div className="w-full max-w-[520px] overflow-hidden rounded-[28px] border border-[#EEF0F2] bg-white shadow-[0_30px_80px_rgba(30,40,60,0.12)]">
+                    <div className="flex items-center justify-between border-b border-[#EEF0F2] px-7 py-4 sm:px-8">
                         <Link
                             href={home.url()}
                             className="inline-flex items-center gap-3 rounded-[12px]"
@@ -65,8 +65,8 @@ export default function Register() {
                         </Link>
                     </div>
 
-                    <div className="space-y-6 px-7 py-7 sm:px-9 sm:py-8">
-                        <div className="space-y-1.5">
+                    <div className="space-y-4 px-7 py-5 sm:px-8 sm:py-6">
+                        <div className="space-y-1">
                             <h1 className="text-[22px] leading-7 text-[#23262D]">
                                 <span className="font-bold">Daftar</span>{' '}
                                 <span className="font-normal text-[#6B7078]">
@@ -82,20 +82,31 @@ export default function Register() {
                         <Form
                             {...store.form()}
                             resetOnError={['password', 'password_confirmation']}
-                            className="space-y-4"
+                            className="space-y-3.5"
                         >
                             {({ errors, processing }) => (
                                 <>
-                                    <Input
-                                        name="name"
-                                        label="Nama Lengkap"
-                                        type="text"
-                                        placeholder="Contoh: Nadia Pratama"
-                                        autoComplete="name"
-                                        autoFocus
-                                        required
-                                        error={errors.name}
-                                    />
+                                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                        <Input
+                                            name="name"
+                                            label="Nama Lengkap"
+                                            type="text"
+                                            placeholder="Contoh: Nadia Pratama"
+                                            autoComplete="name"
+                                            autoFocus
+                                            required
+                                            error={errors.name}
+                                        />
+
+                                        <Input
+                                            name="phone"
+                                            label="Nomor HP / WA (Opsional)"
+                                            type="tel"
+                                            placeholder="0812xxxxxxxx"
+                                            autoComplete="tel"
+                                            error={errors.phone}
+                                        />
+                                    </div>
 
                                     <Input
                                         name="email"
@@ -107,17 +118,7 @@ export default function Register() {
                                         error={errors.email}
                                     />
 
-                                    <Input
-                                        name="phone"
-                                        label="Nomor HP / WhatsApp (Opsional)"
-                                        type="tel"
-                                        placeholder="0812xxxxxxxx"
-                                        autoComplete="tel"
-                                        hint="Opsional, membantu identifikasi saat verifikasi pesanan."
-                                        error={errors.phone}
-                                    />
-
-                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                         <Input
                                             name="password"
                                             label="Kata Sandi"
@@ -175,7 +176,7 @@ export default function Register() {
                         </Form>
                     </div>
 
-                    <div className="border-t border-[#EEF0F2] bg-[#F8F8F9] px-7 py-4 text-center text-xs text-[#6B7078] sm:px-9">
+                    <div className="border-t border-[#EEF0F2] bg-[#F8F8F9] px-7 py-3.5 text-center text-xs text-[#6B7078] sm:px-8">
                         Sudah mempunyai akun?{' '}
                         <Link
                             href={login.url()}

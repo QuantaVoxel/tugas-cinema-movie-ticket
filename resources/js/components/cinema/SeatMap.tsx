@@ -155,7 +155,7 @@ export function Seat({
                 }
             }}
             className={cn(
-                'group inline-flex shrink-0 items-center justify-center rounded-[4px] p-0.5 transition-transform duration-150 ease-out',
+                'group inline-flex shrink-0 items-center justify-center rounded-[4px] p-0.5 transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:ring-offset-1 focus-visible:outline-none',
                 isInteractive
                     ? 'cursor-pointer hover:scale-110 active:scale-100'
                     : 'cursor-not-allowed',
@@ -184,8 +184,8 @@ export function SeatRow({
         <div
             className={cn(
                 'flex w-full items-center justify-between gap-2 sm:gap-3',
-                row.has_walkway_after ? 'mb-4 sm:mb-5' : 'mb-1.5 sm:mb-2',
-                row.is_vip && 'mt-2.5 sm:mt-3',
+                row.has_walkway_after ? 'mb-3.5 sm:mb-4' : 'mb-1.5',
+                row.is_vip && 'mt-2',
             )}
         >
             <span
@@ -259,9 +259,9 @@ export function SeatLegend({
     return (
         <section
             aria-label="Informasi status kursi"
-            className={cn('bg-white px-6 py-5 sm:px-10', className)}
+            className={cn('bg-white px-6 py-4 sm:px-9 lg:py-3.5', className)}
         >
-            <div className="relative mb-3 flex items-center justify-between">
+            <div className="relative mb-2 flex items-center justify-between">
                 <h2 className="text-[12px] leading-[16px] text-[#23262D]">
                     <span className="font-semibold">Seats</span>{' '}
                     <span className="font-normal">Info</span>
@@ -272,7 +272,7 @@ export function SeatLegend({
                     onClick={() => setInfoOpen((prev) => !prev)}
                     aria-expanded={infoOpen}
                     aria-label="Detail keterangan status kursi"
-                    className="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[#A9ADB5] transition-colors hover:bg-[#F3F4F6] hover:text-[#6B7078]"
+                    className="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[#A9ADB5] transition-colors hover:bg-[#F3F4F6] hover:text-[#6B7078] focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:outline-none"
                 >
                     <svg
                         width="14"
@@ -346,8 +346,8 @@ export function SeatMap({
 }: SeatMapProps) {
     return (
         <div className={cn('flex flex-1 flex-col', className)}>
-            <div className="flex-1 bg-[#F8F8F9] px-4 py-6 sm:px-10 sm:py-7">
-                <ScreenGraphic />
+            <div className="flex flex-1 flex-col justify-center bg-[#F8F8F9] px-4 py-4 sm:px-9 sm:py-5 lg:py-4">
+                <ScreenGraphic className="mb-5 lg:mb-4" />
 
                 {rows.length === 0 ? (
                     <div className="flex min-h-[220px] items-center justify-center rounded-[16px] border border-dashed border-[#E6E8EB] bg-white/60 p-6 text-center text-xs text-[#8A8F98]">

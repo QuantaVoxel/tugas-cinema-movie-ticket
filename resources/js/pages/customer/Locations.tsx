@@ -54,11 +54,11 @@ export default function Locations({
     };
 
     return (
-        <AppShell activeNav="locations">
+        <AppShell activeNav="locations" size="wide" viewportFit>
             <Head title="Lokasi Bioskop" />
 
             <div className="flex flex-1 flex-col">
-                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-6 sm:px-10">
+                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-4 sm:px-8">
                     <div>
                         <p className="text-[11px] text-[#8A8F98]">
                             cabang bioskop aktif
@@ -82,7 +82,7 @@ export default function Locations({
                     )}
                 </header>
 
-                <div className="flex-1 space-y-6 bg-[#F8F8F9] px-6 py-6 sm:px-10 sm:py-8">
+                <div className="flex-1 space-y-5 bg-[#F8F8F9] px-6 py-5 sm:px-8">
                     {cities.length > 1 && (
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-[11px] font-medium text-[#8A8F98]">
@@ -146,7 +146,7 @@ export default function Locations({
                             </CardContent>
                         </Card>
                     ) : (
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {cinemas.map((cinema) => {
                                 const isCurrent =
                                     activeCinema?.id === cinema.id;
@@ -160,7 +160,7 @@ export default function Locations({
                                                 'border-[#6DBFE6] ring-2 ring-[#6DBFE6]/25',
                                         )}
                                     >
-                                        <CardContent className="flex flex-1 flex-col pt-6">
+                                        <CardContent className="flex flex-1 flex-col pt-5 pb-5">
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="flex items-start gap-3">
                                                     <div

@@ -367,6 +367,8 @@ export default function BookingHome({
 
             <AppShell
                 activeNav="home"
+                size="wide"
+                viewportFit
                 detailPanel={
                     <MovieDetailPanel
                         movie={activeMovie}
@@ -387,7 +389,7 @@ export default function BookingHome({
 
                 {/* Compact Location & Movie Switchers */}
                 {(cinemas.length > 1 || movies.length > 1) && (
-                    <div className="flex flex-wrap items-center gap-2 bg-white px-6 pb-3 sm:px-10">
+                    <div className="flex flex-wrap items-center gap-2 bg-white px-6 pb-2.5 sm:px-9">
                         {cinemas.length > 1 && activeCinema && (
                             <label className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#F3F4F6] px-2.5 py-1.5 text-[11px] text-[#6B7078]">
                                 <span className="font-medium text-[#8A8F98]">
@@ -472,7 +474,7 @@ export default function BookingHome({
                     <div
                         role="group"
                         aria-label="Pilih jam tayang"
-                        className="flex flex-wrap items-center gap-2 bg-white px-6 pb-4 sm:px-10"
+                        className="flex flex-wrap items-center gap-2 bg-white px-6 pb-3 sm:px-9"
                     >
                         {showtimesForDate.map((showtime) => (
                             <button
@@ -507,7 +509,7 @@ export default function BookingHome({
 
                 {/* Alert / Flash Notice */}
                 {(displayAlert || flashSuccess) && (
-                    <div className="bg-white px-6 pb-3 sm:px-10">
+                    <div className="bg-white px-6 pb-2.5 sm:px-9">
                         {displayAlert ? (
                             <div
                                 role="alert"

@@ -45,7 +45,7 @@ export function Header({
     return (
         <header
             className={cn(
-                'flex flex-wrap items-start justify-between gap-4 bg-white px-6 pt-6 pb-4 sm:px-10 sm:pt-7',
+                'flex flex-wrap items-start justify-between gap-4 bg-white px-6 pt-5 pb-3 sm:px-9 sm:pt-6 lg:pt-5 lg:pb-2.5',
                 className,
             )}
         >

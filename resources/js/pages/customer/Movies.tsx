@@ -6,7 +6,15 @@ import {
     search as moviesSearch,
 } from '@/actions/App/Http/Controllers/Customer/MovieCatalogController';
 import { AppShell, DurationBadge, TrailerModal } from '@/components/cinema';
-import { Badge, Card, CardContent, Skeleton } from '@/components/ui';
+import {
+    Badge,
+    Button,
+    Card,
+    CardContent,
+    Modal,
+    Skeleton,
+    Tabs,
+} from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import type { MovieStatus, SharedProps } from '@/types';
@@ -59,19 +67,19 @@ function MoviesGridSkeleton() {
     return (
         <div
             aria-label="Memuat daftar film"
-            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
             {Array.from({ length: 6 }).map((_, index) => (
                 <Card key={index} className="overflow-hidden bg-white">
                     <Skeleton
                         rounded="sm"
-                        className="aspect-[2/3] w-full rounded-none"
+                        className="aspect-[3/4] w-full rounded-none"
                     />
-                    <CardContent className="space-y-3 pt-4">
+                    <CardContent className="space-y-2.5 pt-3.5">
                         <Skeleton className="h-5 w-3/4" />
                         <Skeleton className="h-3 w-1/2" />
-                        <Skeleton className="h-8 w-full" />
-                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-7 w-full" />
+                        <Skeleton className="h-9 w-full" />
                     </CardContent>
                 </Card>
             ))}
@@ -120,11 +128,13 @@ function MoviePosterFallback({
 function MoviesGrid({
     movies,
     onPlayTrailer,
+    onPreviewMovie,
     onResetFilters,
     hasActiveFilter,
 }: {
     movies: CatalogMovie[];
     onPlayTrailer: (movie: CatalogMovie) => void;
+    onPreviewMovie: (movie: CatalogMovie) => void;
     onResetFilters: () => void;
     hasActiveFilter: boolean;
 }) {
@@ -170,7 +180,7 @@ function MoviesGrid({
     }
 
     return (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {movies.map((movie) => {
                 const isNowPlaying = movie.status === 'now_playing';
                 const hasTrailer =
@@ -182,19 +192,26 @@ function MoviesGrid({
                         key={movie.id}
                         className="group flex flex-col overflow-hidden rounded-[20px] border border-[#EEF0F2] bg-white shadow-[0_4px_16px_rgba(30,40,60,0.04)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(30,40,60,0.09)]"
                     >
-                        <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#F3F4F6]">
-                            {movie.poster_url ? (
-                                <img
-                                    src={movie.poster_url}
-                                    alt={`Poster film ${movie.title}`}
-                                    className="h-full w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.02]"
-                                />
-                            ) : (
-                                <MoviePosterFallback
-                                    title={movie.title}
-                                    releaseYear={movie.release_year}
-                                />
-                            )}
+                        <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F3F4F6]">
+                            <button
+                                type="button"
+                                onClick={() => onPreviewMovie(movie)}
+                                aria-label={`Lihat detail ${movie.title}`}
+                                className="block h-full w-full cursor-pointer text-left focus-visible:outline-none"
+                            >
+                                {movie.poster_url ? (
+                                    <img
+                                        src={movie.poster_url}
+                                        alt={`Poster film ${movie.title}`}
+                                        className="h-full w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.02]"
+                                    />
+                                ) : (
+                                    <MoviePosterFallback
+                                        title={movie.title}
+                                        releaseYear={movie.release_year}
+                                    />
+                                )}
+                            </button>
 
                             <div
                                 aria-hidden="true"
@@ -242,66 +259,58 @@ function MoviesGrid({
                             </div>
                         </div>
 
-                        <div className="flex flex-1 flex-col px-5 pt-2 pb-5">
-                            <h2 className="line-clamp-1 text-[16px] leading-snug font-bold text-[#23262D]">
-                                {movie.title}
-                            </h2>
+                        <div className="flex flex-1 flex-col px-4 pt-2 pb-4">
+                            <button
+                                type="button"
+                                onClick={() => onPreviewMovie(movie)}
+                                className="cursor-pointer text-left"
+                            >
+                                <h2 className="line-clamp-1 text-[15px] leading-snug font-bold text-[#23262D] transition-colors group-hover:text-[#E8402F]">
+                                    {movie.title}
+                                </h2>
+                            </button>
 
-                            <p className="mt-1 line-clamp-1 text-[11px] text-[#8A8F98]">
+                            <p className="mt-0.5 line-clamp-1 text-[11px] text-[#8A8F98]">
                                 {movie.genres.length > 0
                                     ? movie.genres.join(', ')
                                     : 'Genre belum ditentukan'}
                             </p>
 
                             {movie.synopsis ? (
-                                <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#6B7078]">
+                                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#6B7078]">
                                     {movie.synopsis}
                                 </p>
                             ) : (
-                                <p className="mt-2.5 text-xs text-[#A9ADB5]">
+                                <p className="mt-2 text-xs text-[#A9ADB5]">
                                     Sinopsis belum tersedia.
                                 </p>
                             )}
 
-                            {movie.casts.length > 0 && (
-                                <p className="mt-2.5 line-clamp-1 text-[11px] text-[#8A8F98]">
-                                    <span className="font-medium text-[#6B7078]">
-                                        Pemeran:
-                                    </span>{' '}
-                                    {movie.casts
-                                        .slice(0, 3)
-                                        .map((cast) => cast.actor_name)
-                                        .join(', ')}
-                                </p>
-                            )}
-
-                            <div className="mt-auto flex items-center gap-2 pt-4">
+                            <div className="mt-auto flex items-center gap-2 pt-3.5">
                                 {isNowPlaying ? (
                                     <Link
                                         href={home.url({
                                             query: { movie: movie.id },
                                         })}
-                                        className="inline-flex h-10 flex-1 items-center justify-center rounded-[12px] bg-[#E8402F] px-4 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626] hover:shadow-[0_10px_24px_rgba(232,64,47,0.42)] active:translate-y-0"
+                                        className="inline-flex h-9 flex-1 items-center justify-center rounded-[11px] bg-[#E8402F] px-3.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(232,64,47,0.32)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626] hover:shadow-[0_10px_24px_rgba(232,64,47,0.42)] active:translate-y-0"
                                     >
                                         Pesan Tiket
                                     </Link>
                                 ) : (
-                                    <span className="inline-flex h-10 flex-1 items-center justify-center rounded-[12px] bg-[#F3F4F6] px-4 text-xs font-medium text-[#6B7078]">
+                                    <span className="inline-flex h-9 flex-1 items-center justify-center rounded-[11px] bg-[#F3F4F6] px-3.5 text-xs font-medium text-[#6B7078]">
                                         {movie.release_date
                                             ? `Rilis ${movie.release_date}`
                                             : 'Segera Tayang'}
                                     </span>
                                 )}
 
-                                {hasTrailer && (
-                                    <button
-                                        type="button"
-                                        onClick={() => onPlayTrailer(movie)}
-                                        className="inline-flex h-10 cursor-pointer items-center justify-center rounded-[12px] border border-[#E6E8EB] bg-white px-3 text-xs font-medium text-[#23262D] transition-colors hover:bg-[#F3F4F6]"
-                                    >
-                                        Trailer
-                                    </button>
-                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => onPreviewMovie(movie)}
+                                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[11px] border border-[#E6E8EB] bg-white px-3 text-xs font-medium text-[#23262D] transition-colors hover:bg-[#F3F4F6]"
+                                >
+                                    Detail
+                                </button>
                             </div>
                         </div>
                     </article>
@@ -323,6 +332,7 @@ export default function Movies({
     const [status, setStatus] = useState(filters.status);
     const [genre, setGenre] = useState(filters.genre);
     const [trailerMovie, setTrailerMovie] = useState<CatalogMovie | null>(null);
+    const [previewMovie, setPreviewMovie] = useState<CatalogMovie | null>(null);
 
     const applyFilters = (next: { status?: string; genre?: string }) => {
         const nextStatus = next.status ?? status;
@@ -351,17 +361,26 @@ export default function Movies({
     };
 
     const statusTabs = [
-        { key: '', label: 'Semua', count: stats.total },
-        { key: 'now_playing', label: 'Now Playing', count: stats.now_playing },
-        { key: 'coming_soon', label: 'Coming Soon', count: stats.coming_soon },
+        { value: '', label: 'Semua', count: stats.total },
+        {
+            value: 'now_playing',
+            label: 'Now Playing',
+            count: stats.now_playing,
+            badgeVariant: 'blue' as const,
+        },
+        {
+            value: 'coming_soon',
+            label: 'Coming Soon',
+            count: stats.coming_soon,
+        },
     ];
 
     return (
-        <AppShell activeNav="movies">
+        <AppShell activeNav="movies" size="wide" viewportFit>
             <Head title="Katalog Film" />
 
             <div className="flex flex-1 flex-col">
-                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-6 sm:px-10">
+                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-4 sm:px-8">
                     <div>
                         <p className="text-[11px] text-[#8A8F98]">
                             katalog film lokal
@@ -414,47 +433,18 @@ export default function Movies({
                     </div>
                 </header>
 
-                <div className="flex-1 space-y-6 bg-[#F8F8F9] px-6 py-6 sm:px-10 sm:py-8">
+                <div className="flex-1 space-y-5 bg-[#F8F8F9] px-6 py-5 sm:px-8">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div
-                            role="tablist"
-                            aria-label="Filter status film"
-                            className="flex flex-wrap items-center gap-2"
-                        >
-                            {statusTabs.map((tab) => {
-                                const isActive = status === tab.key;
-
-                                return (
-                                    <button
-                                        key={tab.key || 'all'}
-                                        type="button"
-                                        role="tab"
-                                        aria-selected={isActive}
-                                        onClick={() =>
-                                            applyFilters({ status: tab.key })
-                                        }
-                                        className={cn(
-                                            'inline-flex h-9 cursor-pointer items-center gap-2 rounded-[12px] px-3.5 text-xs font-semibold transition-all duration-150 ease-out',
-                                            isActive
-                                                ? 'bg-[#3FA9D8] text-white shadow-[0_6px_16px_rgba(109,191,230,0.32)]'
-                                                : 'bg-white text-[#6B7078] hover:bg-[#F3F4F6] hover:text-[#23262D]',
-                                        )}
-                                    >
-                                        <span>{tab.label}</span>
-                                        <span
-                                            className={cn(
-                                                'rounded-[6px] px-1.5 py-0.5 text-[10px] font-bold',
-                                                isActive
-                                                    ? 'bg-white/20 text-white'
-                                                    : 'bg-[#F3F4F6] text-[#8A8F98]',
-                                            )}
-                                        >
-                                            {tab.count}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        <Tabs
+                            items={statusTabs}
+                            value={status}
+                            onChange={(nextStatus) =>
+                                applyFilters({ status: nextStatus })
+                            }
+                            variant="pills"
+                            size="sm"
+                            ariaLabel="Filter status film"
+                        />
 
                         {genres.length > 0 && (
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -501,12 +491,146 @@ export default function Movies({
                         <MoviesGrid
                             movies={movies ?? []}
                             onPlayTrailer={setTrailerMovie}
+                            onPreviewMovie={setPreviewMovie}
                             onResetFilters={handleResetFilters}
                             hasActiveFilter={status !== '' || genre !== ''}
                         />
                     </Deferred>
                 </div>
             </div>
+
+            <Modal
+                open={previewMovie !== null}
+                onClose={() => setPreviewMovie(null)}
+                title={previewMovie?.title ?? ''}
+                description={
+                    previewMovie?.genres.length
+                        ? previewMovie.genres.join(', ')
+                        : 'Detail Film'
+                }
+                size="lg"
+                footer={
+                    previewMovie && (
+                        <>
+                            {previewMovie.trailer_youtube_id && (
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    onClick={() => {
+                                        const target = previewMovie;
+                                        setPreviewMovie(null);
+                                        setTrailerMovie(target);
+                                    }}
+                                >
+                                    Putar Trailer
+                                </Button>
+                            )}
+                            {previewMovie.status === 'now_playing' ? (
+                                <Link
+                                    href={home.url({
+                                        query: { movie: previewMovie.id },
+                                    })}
+                                    className="inline-flex h-10 items-center justify-center rounded-[12px] bg-[#E8402F] px-5 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all hover:bg-[#DC3626]"
+                                >
+                                    Pesan Tiket
+                                </Link>
+                            ) : (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    onClick={() => setPreviewMovie(null)}
+                                >
+                                    Tutup
+                                </Button>
+                            )}
+                        </>
+                    )
+                }
+            >
+                {previewMovie && (
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-[170px_1fr]">
+                        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[14px] bg-[#EDEEF0]">
+                            {previewMovie.poster_url ? (
+                                <img
+                                    src={previewMovie.poster_url}
+                                    alt={`Poster ${previewMovie.title}`}
+                                    className="h-full w-full object-cover object-top"
+                                />
+                            ) : (
+                                <MoviePosterFallback
+                                    title={previewMovie.title}
+                                    releaseYear={previewMovie.release_year}
+                                />
+                            )}
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Badge
+                                    variant={
+                                        previewMovie.status === 'now_playing'
+                                            ? 'blue'
+                                            : 'warning'
+                                    }
+                                >
+                                    {previewMovie.status_label}
+                                </Badge>
+                                {previewMovie.duration_minutes && (
+                                    <Badge variant="neutral">
+                                        {previewMovie.duration_minutes} min
+                                    </Badge>
+                                )}
+                                {previewMovie.release_year && (
+                                    <Badge variant="muted">
+                                        {previewMovie.release_year}
+                                    </Badge>
+                                )}
+                            </div>
+
+                            <p className="text-xs leading-relaxed text-[#6B7078]">
+                                {previewMovie.synopsis ??
+                                    'Sinopsis lengkap belum tersedia untuk film ini.'}
+                            </p>
+
+                            {previewMovie.casts.length > 0 && (
+                                <div className="space-y-1.5">
+                                    <p className="text-[11px] font-semibold text-[#23262D]">
+                                        Pemeran
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {previewMovie.casts.map((cast) => (
+                                            <Badge
+                                                key={cast.id}
+                                                variant="neutral"
+                                            >
+                                                {cast.actor_name}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {previewMovie.cinemas.length > 0 && (
+                                <div className="space-y-1.5">
+                                    <p className="text-[11px] font-semibold text-[#23262D]">
+                                        Tayang di Bioskop
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {previewMovie.cinemas.map((cinema) => (
+                                            <Badge
+                                                key={cinema.id}
+                                                variant="muted"
+                                            >
+                                                {cinema.name} · {cinema.city}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </Modal>
 
             <TrailerModal
                 open={trailerMovie !== null}

@@ -107,7 +107,7 @@ export function MovieHero({
     return (
         <div
             className={cn(
-                'relative h-[265px] w-full overflow-hidden bg-[#F3F4F6]',
+                'relative h-[240px] w-full shrink-0 overflow-hidden bg-[#F3F4F6] lg:h-[215px]',
                 className,
             )}
         >
@@ -192,7 +192,7 @@ export function CastList({ casts, className }: CastListProps) {
                 lead="Full"
                 rest="Cast"
                 moreLabel="Daftar lengkap pemeran"
-                className="mb-3"
+                className="mb-2.5"
             />
 
             {casts.length === 0 ? (
@@ -249,14 +249,14 @@ export function CheckoutBar({
                 lead="Total"
                 rest="Checkout"
                 moreLabel="Detail rincian checkout"
-                className="mb-3"
+                className="mb-2.5"
             />
 
             <button
                 type="button"
                 disabled={disabled || !hasSeats || isProcessing}
                 onClick={onCheckout}
-                className="flex min-h-[42px] w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-[#E8402F] px-4 py-2.5 text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626] hover:shadow-[0_10px_24px_rgba(232,64,47,0.42)] active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+                className="flex min-h-[42px] w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-[#E8402F] px-4 py-2.5 text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626] hover:shadow-[0_10px_24px_rgba(232,64,47,0.42)] focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
             >
                 <span className="truncate text-[12px] leading-[16px] font-medium">
                     {isProcessing ? 'Memproses...' : leftText}
@@ -319,8 +319,8 @@ export function MovieDetailPanel({
                 durationMinutes={movie.duration_minutes}
             />
 
-            <div className="flex flex-1 flex-col justify-between gap-5 px-7 pt-1 pb-7">
-                <div className="space-y-4">
+            <div className="flex flex-1 flex-col justify-between gap-3.5 px-6 pt-1 pb-5 lg:gap-3">
+                <div className="space-y-3">
                     {/* Title + Play Button */}
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">

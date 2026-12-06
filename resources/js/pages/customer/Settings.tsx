@@ -1,5 +1,5 @@
 import { Form, Head, Link, useForm, usePage } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
     update,
     updatePassword,
@@ -17,6 +17,8 @@ import {
     FileUploader,
     Input,
     Select,
+    TabPanel,
+    Tabs,
 } from '@/components/ui';
 import { logout } from '@/routes';
 import type { SharedProps, UserRole } from '@/types';
@@ -54,6 +56,9 @@ interface ProfileFormData {
 export default function Settings({ profile, cinemas }: SettingsPageProps) {
     const { props } = usePage<SharedProps>();
     const isAdmin = profile.role === 'admin';
+    const [activeTab, setActiveTab] = useState<'profile' | 'security'>(
+        'profile',
+    );
 
     const profileForm = useForm<ProfileFormData>({
         name: profile.name,
@@ -92,11 +97,11 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
         : profile.avatar_url;
 
     return (
-        <AppShell activeNav="settings">
+        <AppShell activeNav="settings" size="wide" viewportFit>
             <Head title="Pengaturan Akun" />
 
             <div className="flex flex-1 flex-col">
-                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] px-6 py-6 sm:px-10">
+                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-4 sm:px-8">
                     <div>
                         <p className="text-[11px] text-[#8A8F98]">
                             akun & preferensi
@@ -134,11 +139,11 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                     </div>
                 </header>
 
-                <div className="flex-1 space-y-6 bg-[#F8F8F9] px-6 py-6 sm:px-10 sm:py-8">
+                <div className="flex-1 space-y-4 bg-[#F8F8F9] px-6 py-5 sm:px-8">
                     {props.flash?.success && (
                         <div
                             role="status"
-                            className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"
+                            className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800"
                         >
                             {props.flash.success}
                         </div>
@@ -147,7 +152,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                     {props.flash?.error && (
                         <div
                             role="alert"
-                            className="rounded-[14px] border border-[#E8402F]/25 bg-[#FFF5F4] px-4 py-3 text-xs font-medium text-[#B83225]"
+                            className="rounded-[14px] border border-[#E8402F]/25 bg-[#FFF5F4] px-4 py-2.5 text-xs font-medium text-[#B83225]"
                         >
                             {props.flash.error}
                         </div>
@@ -155,24 +160,24 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
 
                     {isAdmin && (
                         <Card elevated className="border-[#E8402F]/20 bg-white">
-                            <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
-                                <div className="space-y-1">
-                                    <div className="flex items-center gap-2">
-                                        <span className="inline-block h-2 w-2 rounded-full bg-[#E8402F]" />
-                                        <p className="text-sm font-bold text-[#23262D]">
+                            <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                                <div className="flex items-center gap-3">
+                                    <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#E8402F]" />
+                                    <div>
+                                        <p className="text-xs font-bold text-[#23262D]">
                                             Pintu Masuk Backoffice Admin
                                         </p>
+                                        <p className="text-[11px] text-[#6B7078]">
+                                            Kelola film, lokasi, jadwal tayang,
+                                            metode bayar, dan verifikasi
+                                            pembayaran.
+                                        </p>
                                     </div>
-                                    <p className="text-xs leading-5 text-[#6B7078]">
-                                        Kelola katalog film, lokasi & studio,
-                                        jadwal tayang, metode pembayaran manual,
-                                        dan antrean verifikasi bukti transfer.
-                                    </p>
                                 </div>
 
                                 <Link
                                     href="/admin"
-                                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-[12px] bg-[#E8402F] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626]"
+                                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-[10px] bg-[#E8402F] px-4 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(232,64,47,0.32)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626]"
                                 >
                                     Buka Panel Admin
                                 </Link>
@@ -180,159 +185,182 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                         </Card>
                     )}
 
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                        <Card className="lg:col-span-7">
+                    <Tabs
+                        items={[
+                            { value: 'profile', label: 'Profil & Bioskop' },
+                            { value: 'security', label: 'Keamanan & Sesi' },
+                        ]}
+                        value={activeTab}
+                        onChange={setActiveTab}
+                        variant="segmented"
+                        ariaLabel="Bagian pengaturan akun"
+                    />
+
+                    <TabPanel active={activeTab === 'profile'}>
+                        <Card>
                             <form onSubmit={handleProfileSubmit}>
-                                <CardHeader>
+                                <CardHeader className="pb-3">
                                     <div>
                                         <CardTitle>
                                             Informasi Profil & Bioskop Default
                                         </CardTitle>
                                         <CardDescription>
-                                            Perbarui nama, email, nomor HP, foto
-                                            avatar, dan lokasi bioskop pilihan
-                                            Anda.
+                                            Perbarui data diri, foto avatar, dan
+                                            lokasi bioskop pilihan Anda.
                                         </CardDescription>
                                     </div>
                                 </CardHeader>
 
-                                <CardContent className="space-y-4">
-                                    <div className="flex items-center gap-4 rounded-[16px] bg-[#F8F8F9] p-3.5">
-                                        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#E8E9EC] text-sm font-bold text-[#23262D]">
-                                            {existingPreviewUrl ? (
-                                                <img
-                                                    src={existingPreviewUrl}
-                                                    alt={profile.name}
-                                                    className="h-full w-full object-cover"
-                                                />
-                                            ) : (
-                                                profile.name
-                                                    .slice(0, 2)
-                                                    .toUpperCase()
-                                            )}
+                                <CardContent className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                                    <div className="space-y-4 lg:col-span-5">
+                                        <div className="flex items-center gap-3.5 rounded-[14px] bg-[#F8F8F9] p-3">
+                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[#E8E9EC] text-sm font-bold text-[#23262D]">
+                                                {existingPreviewUrl ? (
+                                                    <img
+                                                        src={existingPreviewUrl}
+                                                        alt={profile.name}
+                                                        className="h-full w-full object-cover"
+                                                    />
+                                                ) : (
+                                                    profile.name
+                                                        .slice(0, 2)
+                                                        .toUpperCase()
+                                                )}
+                                            </div>
+
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm font-bold text-[#23262D]">
+                                                    {profile.name}
+                                                </p>
+                                                <p className="truncate text-xs text-[#8A8F98]">
+                                                    {profile.email}
+                                                </p>
+                                            </div>
+
+                                            {profile.avatar_url &&
+                                                !profileForm.data
+                                                    .remove_avatar &&
+                                                !profileForm.data.avatar && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            profileForm.setData(
+                                                                'remove_avatar',
+                                                                true,
+                                                            )
+                                                        }
+                                                    >
+                                                        Hapus
+                                                    </Button>
+                                                )}
                                         </div>
 
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-sm font-bold text-[#23262D]">
-                                                {profile.name}
-                                            </p>
-                                            <p className="truncate text-xs text-[#8A8F98]">
-                                                {profile.email}
-                                            </p>
-                                        </div>
-
-                                        {profile.avatar_url &&
-                                            !profileForm.data.remove_avatar &&
-                                            !profileForm.data.avatar && (
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        profileForm.setData(
-                                                            'remove_avatar',
-                                                            true,
-                                                        )
-                                                    }
-                                                >
-                                                    Hapus Foto
-                                                </Button>
-                                            )}
+                                        <FileUploader
+                                            label="Foto Avatar"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            maxSizeMb={1}
+                                            value={profileForm.data.avatar}
+                                            existingPreviewUrl={
+                                                existingPreviewUrl
+                                            }
+                                            onChange={(file) => {
+                                                profileForm.setData(
+                                                    'avatar',
+                                                    file,
+                                                );
+                                                if (file) {
+                                                    profileForm.setData(
+                                                        'remove_avatar',
+                                                        false,
+                                                    );
+                                                }
+                                            }}
+                                            hint="JPEG, PNG, atau WebP maks. 1 MB."
+                                            error={profileForm.errors.avatar}
+                                        />
                                     </div>
 
-                                    <FileUploader
-                                        label="Foto Avatar"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        maxSizeMb={1}
-                                        value={profileForm.data.avatar}
-                                        existingPreviewUrl={existingPreviewUrl}
-                                        onChange={(file) => {
-                                            profileForm.setData('avatar', file);
-                                            if (file) {
+                                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-7">
+                                        <Input
+                                            name="name"
+                                            label="Nama Lengkap"
+                                            type="text"
+                                            value={profileForm.data.name}
+                                            onChange={(e) =>
                                                 profileForm.setData(
-                                                    'remove_avatar',
-                                                    false,
-                                                );
+                                                    'name',
+                                                    e.target.value,
+                                                )
                                             }
-                                        }}
-                                        hint="Format JPEG, PNG, atau WebP. Ukuran maksimal 1 MB."
-                                        error={profileForm.errors.avatar}
-                                    />
+                                            required
+                                            error={profileForm.errors.name}
+                                        />
 
-                                    <Input
-                                        name="name"
-                                        label="Nama Lengkap"
-                                        type="text"
-                                        value={profileForm.data.name}
-                                        onChange={(e) =>
-                                            profileForm.setData(
-                                                'name',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                        error={profileForm.errors.name}
-                                    />
+                                        <Input
+                                            name="email"
+                                            label="Alamat Email"
+                                            type="email"
+                                            value={profileForm.data.email}
+                                            onChange={(e) =>
+                                                profileForm.setData(
+                                                    'email',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            required
+                                            error={profileForm.errors.email}
+                                        />
 
-                                    <Input
-                                        name="email"
-                                        label="Alamat Email"
-                                        type="email"
-                                        value={profileForm.data.email}
-                                        onChange={(e) =>
-                                            profileForm.setData(
-                                                'email',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                        error={profileForm.errors.email}
-                                    />
+                                        <Input
+                                            name="phone"
+                                            label="Nomor HP / WhatsApp"
+                                            type="tel"
+                                            placeholder="0812xxxxxxxx"
+                                            value={profileForm.data.phone}
+                                            onChange={(e) =>
+                                                profileForm.setData(
+                                                    'phone',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            error={profileForm.errors.phone}
+                                        />
 
-                                    <Input
-                                        name="phone"
-                                        label="Nomor HP / WhatsApp"
-                                        type="tel"
-                                        placeholder="0812xxxxxxxx"
-                                        value={profileForm.data.phone}
-                                        onChange={(e) =>
-                                            profileForm.setData(
-                                                'phone',
-                                                e.target.value,
-                                            )
-                                        }
-                                        error={profileForm.errors.phone}
-                                    />
-
-                                    <Select
-                                        name="default_cinema_id"
-                                        label="Lokasi Bioskop Default"
-                                        value={
-                                            profileForm.data.default_cinema_id
-                                        }
-                                        onChange={(e) =>
-                                            profileForm.setData(
-                                                'default_cinema_id',
-                                                e.target.value,
-                                            )
-                                        }
-                                        hint="Bioskop ini otomatis dipilih saat Anda membuka layar pemesanan."
-                                        error={
-                                            profileForm.errors.default_cinema_id
-                                        }
-                                    >
-                                        <option value="">
-                                            Otomatis (bioskop aktif pertama)
-                                        </option>
-                                        {cinemas.map((cinema) => (
-                                            <option
-                                                key={cinema.id}
-                                                value={String(cinema.id)}
-                                            >
-                                                {cinema.name} — {cinema.city}
+                                        <Select
+                                            name="default_cinema_id"
+                                            label="Lokasi Bioskop Default"
+                                            value={
+                                                profileForm.data
+                                                    .default_cinema_id
+                                            }
+                                            onChange={(e) =>
+                                                profileForm.setData(
+                                                    'default_cinema_id',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            hint="Otomatis dipilih saat membuka pemesanan."
+                                            error={
+                                                profileForm.errors
+                                                    .default_cinema_id
+                                            }
+                                        >
+                                            <option value="">
+                                                Otomatis (bioskop aktif pertama)
                                             </option>
-                                        ))}
-                                    </Select>
+                                            {cinemas.map((cinema) => (
+                                                <option
+                                                    key={cinema.id}
+                                                    value={String(cinema.id)}
+                                                >
+                                                    {cinema.name} —{' '}
+                                                    {cinema.city}
+                                                </option>
+                                            ))}
+                                        </Select>
+                                    </div>
                                 </CardContent>
 
                                 <CardFooter>
@@ -346,9 +374,11 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                 </CardFooter>
                             </form>
                         </Card>
+                    </TabPanel>
 
-                        <div className="space-y-6 lg:col-span-5">
-                            <Card>
+                    <TabPanel active={activeTab === 'security'}>
+                        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                            <Card className="lg:col-span-7">
                                 <Form
                                     {...updatePassword.form()}
                                     resetOnSuccess
@@ -377,7 +407,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                                 </div>
                                             </CardHeader>
 
-                                            <CardContent className="space-y-4">
+                                            <CardContent className="space-y-3.5">
                                                 <Input
                                                     name="current_password"
                                                     label="Kata Sandi Saat Ini"
@@ -389,25 +419,27 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                                     }
                                                 />
 
-                                                <Input
-                                                    name="password"
-                                                    label="Kata Sandi Baru"
-                                                    type="password"
-                                                    autoComplete="new-password"
-                                                    required
-                                                    error={errors.password}
-                                                />
+                                                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                                    <Input
+                                                        name="password"
+                                                        label="Kata Sandi Baru"
+                                                        type="password"
+                                                        autoComplete="new-password"
+                                                        required
+                                                        error={errors.password}
+                                                    />
 
-                                                <Input
-                                                    name="password_confirmation"
-                                                    label="Konfirmasi Kata Sandi Baru"
-                                                    type="password"
-                                                    autoComplete="new-password"
-                                                    required
-                                                    error={
-                                                        errors.password_confirmation
-                                                    }
-                                                />
+                                                    <Input
+                                                        name="password_confirmation"
+                                                        label="Konfirmasi Kata Sandi Baru"
+                                                        type="password"
+                                                        autoComplete="new-password"
+                                                        required
+                                                        error={
+                                                            errors.password_confirmation
+                                                        }
+                                                    />
+                                                </div>
 
                                                 {recentlySuccessful && (
                                                     <p className="text-xs font-medium text-emerald-700">
@@ -431,7 +463,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                 </Form>
                             </Card>
 
-                            <Card surface="soft">
+                            <Card surface="soft" className="lg:col-span-5">
                                 <CardHeader>
                                     <div>
                                         <CardTitle>Sesi & Keamanan</CardTitle>
@@ -463,7 +495,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                 </CardContent>
                             </Card>
                         </div>
-                    </div>
+                    </TabPanel>
                 </div>
             </div>
         </AppShell>
