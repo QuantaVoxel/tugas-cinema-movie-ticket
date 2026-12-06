@@ -172,13 +172,13 @@ export function Tabs<T extends string = string>({
                                 ),
                             variant === 'underline' &&
                                 cn(
-                                    'border-b-2 -mb-px rounded-t-[8px]',
+                                    'rounded-t-[8px]',
                                     isSm
                                         ? 'px-3 py-2 text-xs'
                                         : 'px-4 py-2.5 text-xs sm:text-[13px]',
                                     isSelected
-                                        ? 'border-[#E8402F] font-semibold text-[#23262D]'
-                                        : 'border-transparent font-medium text-[#6B7078] hover:border-[#E6E8EB] hover:text-[#23262D]',
+                                        ? 'font-semibold text-[#23262D]'
+                                        : 'font-medium text-[#6B7078] hover:bg-[#F8F8F9] hover:text-[#23262D]',
                                 ),
                         )}
                     >
@@ -197,6 +197,12 @@ export function Tabs<T extends string = string>({
                             >
                                 {item.count}
                             </span>
+                        )}
+                        {variant === 'underline' && isSelected && (
+                            <span
+                                aria-hidden="true"
+                                className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#E8402F]"
+                            />
                         )}
                     </button>
                 );
