@@ -186,7 +186,9 @@ export function MovieWizardForm({
     const handleLookupSubmit = () => {
         const trimmed = lookupQuery.trim();
         if (trimmed === '') {
-            setKinocheckError('Masukkan KinoCheck ID terlebih dahulu.');
+            setKinocheckError(
+                'Masukkan KinoCheck ID, TMDB ID, atau IMDb ID terlebih dahulu.',
+            );
             return;
         }
 

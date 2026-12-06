@@ -83,22 +83,23 @@ class KinoCheckClient
         });
     }
 
-    public function findMovie(string $id, string $language = 'en'): MovieMetadataDTO
+    public function findMovie(string $query, string $language = 'en', ?string $parameter = null): MovieMetadataDTO
     {
-        $normalizedId = trim($id);
+        $trimmed = trim($query);
 
-        if ($normalizedId === '') {
+        if ($trimmed === '') {
             throw KinoCheckException::notFound('ID KinoCheck kosong');
         }
 
+        [$param, $normalizedValue] = $this->resolveMovieLookupParameter($trimmed, $parameter);
         $language = $this->normalizeLanguage($language);
-        $cacheKey = "kinocheck:v2:movie:id:{$normalizedId}:{$language}";
+        $cacheKey = "kinocheck:v2:movie:{$param}:{$normalizedValue}:{$language}";
 
         // Store plain array in cache so Laravel 13's serializable_classes=false never yields __PHP_Incomplete_Class.
         /** @var array<string, mixed> $cached */
-        $cached = Cache::remember($cacheKey, $this->movieCacheTtl(), function () use ($normalizedId, $language): array {
+        $cached = Cache::remember($cacheKey, $this->movieCacheTtl(), function () use ($param, $normalizedValue, $language): array {
             $data = $this->get('/movies', [
-                'id' => $normalizedId,
+                $param => $normalizedValue,
                 'language' => $language,
                 'categories' => 'Trailer',
             ]);
@@ -111,7 +112,33 @@ class KinoCheckClient
 
     public function findById(string $id, string $language = 'en'): MovieMetadataDTO
     {
-        return $this->findMovie($id, $language);
+        return $this->findMovie($id, $language, 'id');
+    }
+
+    /**
+     * @return array{0: 'id'|'tmdb_id'|'imdb_id', 1: string}
+     */
+    private function resolveMovieLookupParameter(string $trimmed, ?string $explicitParameter = null): array
+    {
+        if (in_array($explicitParameter, ['id', 'tmdb_id', 'imdb_id'], true)) {
+            $normalizedValue = match ($explicitParameter) {
+                'imdb_id' => strtolower($trimmed),
+                'tmdb_id' => ctype_digit($trimmed) && (int) $trimmed > 0 ? (string) (int) $trimmed : $trimmed,
+                'id' => $trimmed,
+            };
+
+            return [$explicitParameter, $normalizedValue];
+        }
+
+        if (preg_match('/^tt\d+$/i', $trimmed) === 1) {
+            return ['imdb_id', strtolower($trimmed)];
+        }
+
+        if (ctype_digit($trimmed) && (int) $trimmed > 0) {
+            return ['tmdb_id', (string) (int) $trimmed];
+        }
+
+        return ['id', $trimmed];
     }
 
     /**

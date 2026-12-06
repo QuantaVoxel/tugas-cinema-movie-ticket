@@ -126,31 +126,43 @@ it('fetches trending trailers and filters only movie resources from latest trail
         ->assertJsonPath('items.0.title', 'Latest Movie');
 });
 
-it('looks up movies strictly by kinocheck id, rejects tmdb/imdb lookup, and prioritizes KinoCheck CDN thumbnail', function (): void {
+it('auto-detects kinocheck id, tmdb_id, and imdb_id on lookup, supports explicit params, and prioritizes KinoCheck CDN thumbnail', function (): void {
     Http::preventStrayRequests();
     Cache::flush();
     config()->set('services.kinocheck.api_key', 'secret-kc-key');
 
     $admin = User::factory()->admin()->create();
+    Movie::factory()->create([
+        'source' => MovieSource::KinoCheck,
+        'kinocheck_id' => 'tmdb-imported',
+        'title' => 'Imported via KinoCheck ID',
+    ]);
+
+    $endgamePayload = [
+        'id' => 'ly4',
+        'type' => 'movie',
+        'tmdb_id' => 299534,
+        'imdb_id' => 'tt4154796',
+        'title' => 'Avengers: Endgame',
+        'release_year' => '2019',
+        'release_date' => '2019-04-24',
+        'url' => 'https://kinocheck.com/movie/ly4/avengers-endgame',
+        'trailer' => [
+            'youtube_video_id' => 'QDd3GilVvAU',
+            'thumbnail' => 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg',
+            'youtube_thumbnail' => 'https://img.youtube.com/vi/QDd3GilVvAU/maxresdefault.jpg',
+            'url' => 'https://www.youtube.com/watch?v=QDd3GilVvAU',
+            'genres' => ['Action', 'Adventure', 'Sci-Fi'],
+        ],
+    ];
 
     Http::fake([
-        'https://api.kinocheck.com/movies*id=ly4*' => Http::response([
-            'id' => 'ly4',
-            'type' => 'movie',
-            'tmdb_id' => 299534,
-            'imdb_id' => 'tt4154796',
-            'title' => 'Avengers: Endgame',
-            'release_year' => '2019',
-            'release_date' => '2019-04-24',
-            'url' => 'https://kinocheck.com/movie/ly4/avengers-endgame',
-            'trailer' => [
-                'youtube_video_id' => 'QDd3GilVvAU',
-                'thumbnail' => 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg',
-                'youtube_thumbnail' => 'https://img.youtube.com/vi/QDd3GilVvAU/maxresdefault.jpg',
-                'url' => 'https://www.youtube.com/watch?v=QDd3GilVvAU',
-                'genres' => ['Action', 'Adventure', 'Sci-Fi'],
-            ],
+        'https://api.kinocheck.com/movies*id=ly4*' => Http::response($endgamePayload),
+        'https://api.kinocheck.com/movies*tmdb_id=299534*' => Http::response([
+            ...$endgamePayload,
+            'id' => 'tmdb-imported',
         ]),
+        'https://api.kinocheck.com/movies*imdb_id=tt4154796*' => Http::response($endgamePayload),
         'https://api.kinocheck.com/movies*id=yt-fallback*' => Http::response([
             'id' => 'yt-fallback',
             'type' => 'movie',
@@ -165,6 +177,7 @@ it('looks up movies strictly by kinocheck id, rejects tmdb/imdb lookup, and prio
         ]),
     ]);
 
+    // 1. Auto-detect KinoCheck ID (ly4 -> id=ly4)
     $this->actingAs($admin)
         ->getJson(route('admin.kinocheck.lookup', ['query' => 'ly4']))
         ->assertOk()
@@ -175,32 +188,44 @@ it('looks up movies strictly by kinocheck id, rejects tmdb/imdb lookup, and prio
         ->assertJsonPath('movie.trailer_youtube_id', 'QDd3GilVvAU')
         ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg')
         ->assertJsonPath('movie.genres', ['Action', 'Adventure', 'Sci-Fi'])
+        ->assertJsonPath('movie.already_imported', false)
         ->assertJsonMissingPath('movie.tmdb_id')
         ->assertJsonMissingPath('movie.imdb_id');
 
-    // Also accepts direct id parameter and falls back to youtube_thumbnail when CDN thumbnail is empty
+    // 2. Auto-detect TMDB ID (299534 -> tmdb_id=299534) and match already_imported by returned kinocheck_id
+    $this->actingAs($admin)
+        ->getJson(route('admin.kinocheck.lookup', ['query' => '299534']))
+        ->assertOk()
+        ->assertJsonPath('movie.kinocheck_id', 'tmdb-imported')
+        ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg')
+        ->assertJsonPath('movie.already_imported', true);
+
+    // 3. Auto-detect IMDb ID case-insensitively (TT4154796 -> imdb_id=tt4154796)
+    $this->actingAs($admin)
+        ->getJson(route('admin.kinocheck.lookup', ['query' => 'TT4154796']))
+        ->assertOk()
+        ->assertJsonPath('movie.kinocheck_id', 'ly4')
+        ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg')
+        ->assertJsonPath('movie.already_imported', false);
+
+    // 4. Direct explicit parameter compatibility & youtube_thumbnail fallback
     $this->actingAs($admin)
         ->getJson(route('admin.kinocheck.lookup', ['id' => 'yt-fallback']))
         ->assertOk()
         ->assertJsonPath('movie.kinocheck_id', 'yt-fallback')
         ->assertJsonPath('movie.trailer_thumbnail_url', 'https://img.youtube.com/vi/zyYgDtY2AMY/maxresdefault.jpg');
 
-    // Legacy TMDB / IMDb lookup modes are rejected
-    $this->actingAs($admin)
-        ->getJson(route('admin.kinocheck.lookup', ['by' => 'tmdb_id', 'query' => '299534']))
-        ->assertUnprocessable()
-        ->assertInvalid(['by']);
+    Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Api-Key', 'secret-kc-key')
+        && str_contains($request->url(), 'https://api.kinocheck.com/movies')
+        && ($request->data()['id'] ?? null) === 'ly4'
+        && ($request->data()['language'] ?? null) === 'en'
+        && ($request->data()['categories'] ?? null) === 'Trailer');
 
-    $this->actingAs($admin)
-        ->getJson(route('admin.kinocheck.lookup', ['by' => 'imdb_id', 'query' => 'tt4154796']))
-        ->assertUnprocessable()
-        ->assertInvalid(['by']);
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'https://api.kinocheck.com/movies')
+        && ($request->data()['tmdb_id'] ?? null) === '299534');
 
-    Http::assertSent(function (Request $request): bool {
-        return $request->hasHeader('X-Api-Key', 'secret-kc-key')
-            && str_contains($request->url(), 'language=en')
-            && str_contains($request->url(), 'categories=Trailer');
-    });
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'https://api.kinocheck.com/movies')
+        && ($request->data()['imdb_id'] ?? null) === 'tt4154796');
 });
 
 it('prioritizes KinoCheck CDN thumbnail over youtube_thumbnail on trailer feeds', function (): void {
@@ -401,26 +426,46 @@ it('caches kinocheck list and movie responses across repeated requests using ser
             ->assertJsonPath('items.0.kinocheck_id', 'ly4')
             ->assertJsonPath('items.0.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
 
-        // Cold cache lookup
+        // Cold cache lookup for id, tmdb_id, and imdb_id
         $this->actingAs($admin)
             ->getJson(route('admin.kinocheck.lookup', ['query' => 'ly4']))
             ->assertOk()
             ->assertJsonPath('movie.kinocheck_id', 'ly4')
             ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
 
-        // Cache hit lookup under serializable_classes=false
         $this->actingAs($admin)
-            ->getJson(route('admin.kinocheck.lookup', ['query' => 'ly4']))
+            ->getJson(route('admin.kinocheck.lookup', ['query' => '299534']))
             ->assertOk()
             ->assertJsonPath('movie.kinocheck_id', 'ly4')
             ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
 
-        expect(Cache::store('database')->get('kinocheck:v2:movie:id:ly4:en'))
-            ->toBeArray()
-            ->and(Cache::store('database')->get('kinocheck:v2:movie:id:ly4:en')['kinocheck_id'] ?? null)
-            ->toBe('ly4');
+        $this->actingAs($admin)
+            ->getJson(route('admin.kinocheck.lookup', ['query' => 'tt4154796']))
+            ->assertOk()
+            ->assertJsonPath('movie.kinocheck_id', 'ly4')
+            ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
 
-        Http::assertSentCount(2);
+        // Cache hit lookup under serializable_classes=false for all three auto-detect keys
+        foreach (['ly4', '299534', 'TT4154796'] as $cachedQuery) {
+            $this->actingAs($admin)
+                ->getJson(route('admin.kinocheck.lookup', ['query' => $cachedQuery]))
+                ->assertOk()
+                ->assertJsonPath('movie.kinocheck_id', 'ly4')
+                ->assertJsonPath('movie.trailer_thumbnail_url', 'https://cdn.kinocheck.com/i/6tsn74sz2l.jpg');
+        }
+
+        foreach ([
+            'kinocheck:v2:movie:id:ly4:en',
+            'kinocheck:v2:movie:tmdb_id:299534:en',
+            'kinocheck:v2:movie:imdb_id:tt4154796:en',
+        ] as $expectedCacheKey) {
+            expect(Cache::store('database')->get($expectedCacheKey))
+                ->toBeArray()
+                ->and(Cache::store('database')->get($expectedCacheKey)['kinocheck_id'] ?? null)
+                ->toBe('ly4');
+        }
+
+        Http::assertSentCount(4);
     } finally {
         config()->set('cache.default', $previousStore);
         Cache::forgetDriver('database');

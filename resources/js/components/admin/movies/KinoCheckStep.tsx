@@ -24,6 +24,23 @@ export interface KinoCheckStepProps {
     onSkipManual: () => void;
 }
 
+function detectLookupTypeLabel(rawQuery: string): string | null {
+    const trimmed = rawQuery.trim();
+    if (trimmed === '') {
+        return null;
+    }
+
+    if (/^tt\d+$/i.test(trimmed)) {
+        return 'IMDb ID';
+    }
+
+    if (/^\d+$/.test(trimmed) && Number(trimmed) > 0) {
+        return 'TMDB ID';
+    }
+
+    return 'KinoCheck ID';
+}
+
 export function KinoCheckStep({
     lookupQuery,
     onLookupQueryChange,
@@ -44,6 +61,8 @@ export function KinoCheckStep({
     onPreviewTrailer,
     onSkipManual,
 }: KinoCheckStepProps) {
+    const detectedTypeLabel = detectLookupTypeLabel(lookupQuery);
+
     const handleLookupKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === 'Enter') {
             event.preventDefault();
@@ -85,13 +104,13 @@ export function KinoCheckStep({
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end">
                     <div className="sm:col-span-9">
                         <Input
-                            label="KinoCheck ID"
+                            label="Cari di KinoCheck (KinoCheck / TMDB / IMDb ID)"
                             value={lookupQuery}
                             onChange={(e) =>
                                 onLookupQueryChange(e.target.value)
                             }
                             onKeyDown={handleLookupKeyDown}
-                            placeholder="Contoh: ly4 atau afx"
+                            placeholder="Contoh: ly4, 299534, atau tt4154796"
                             className="h-10 text-xs"
                         />
                     </div>
@@ -108,6 +127,14 @@ export function KinoCheckStep({
                         </Button>
                     </div>
                 </div>
+                {detectedTypeLabel && (
+                    <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#6B7078]">
+                        <span>Terdeteksi:</span>
+                        <span className="rounded-[6px] border border-[#6DBFE6]/40 bg-[#6DBFE6]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#1D7FA8]">
+                            {detectedTypeLabel}
+                        </span>
+                    </p>
+                )}
             </div>
 
             {/* Banner Error + Fallback Manual */}
@@ -294,7 +321,7 @@ export function KinoCheckStep({
                 ) : trailerItems.length === 0 ? (
                     <div className="rounded-[14px] border border-dashed border-[#D5D8DD] bg-[#F8F8F9] px-4 py-6 text-center text-xs text-[#8A8F98]">
                         Belum ada daftar film dari KinoCheck. Gunakan pencarian
-                        KinoCheck ID di atas atau klik{' '}
+                        ID di atas atau klik{' '}
                         <button
                             type="button"
                             onClick={onSkipManual}
