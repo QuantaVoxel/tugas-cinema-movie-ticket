@@ -3,9 +3,119 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
+:root {
+    /* Surfaces */
+    --bg-page: #eef0f3;
+    --bg-window: #ffffff;
+    --bg-seatmap: #f8f8f9;
+    --bg-chip: #f3f4f6;
+    --bg-screen: #edeef0;
+
+    /* Text */
+    --text-primary: #23262d;
+    --text-secondary: #6b7078;
+    --text-muted: #a9adb5;
+    --text-faint: #c9ccd2;
+    --text-functional-muted: #8a8f98;
+    --text-on-accent: #ffffff;
+
+    /* Accents */
+    --accent-red: #e8402f;
+    --accent-red-glow: rgba(232, 64, 47, 0.35);
+    --accent-blue: #6dbfe6;
+    --accent-blue-accessible: #3fa9d8;
+
+    /* Seat states */
+    --seat-available: #e8e9ec;
+    --seat-reserved: #555a5f;
+    --seat-buyout: var(--accent-blue);
+    --seat-selected: var(--accent-red);
+
+    /* Lines */
+    --border-subtle: #eef0f2;
+    --border-control: #e6e8eb;
+
+    /* Elevation */
+    --shadow-window: 0 30px 80px rgba(30, 40, 60, 0.12);
+    --shadow-badge: 0 4px 12px rgba(30, 40, 60, 0.1);
+    --shadow-red-glow: 0 8px 20px var(--accent-red-glow);
+    --shadow-screen: 0 18px 30px rgba(30, 40, 60, 0.08);
+}
+
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Gilroy', 'Poppins', 'Inter', system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+
+    --color-page: #eef0f3;
+    --color-window: #ffffff;
+    --color-seatmap: #f8f8f9;
+    --color-chip: #f3f4f6;
+    --color-screen: #edeef0;
+
+    --color-ink-primary: #23262d;
+    --color-ink-secondary: #6b7078;
+    --color-ink-muted: #a9adb5;
+    --color-ink-faint: #c9ccd2;
+    --color-ink-functional: #8a8f98;
+
+    --color-accent-red: #e8402f;
+    --color-accent-blue: #6dbfe6;
+    --color-accent-blue-accessible: #3fa9d8;
+
+    --color-seat-available: #e8e9ec;
+    --color-seat-reserved: #555a5f;
+
+    --color-border-subtle: #eef0f2;
+    --color-border-control: #e6e8eb;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+    }
+
+    body {
+        min-height: 100vh;
+        background: linear-gradient(145deg, #eef0f3 0%, #f6f7f9 100%);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+    }
+}
+
+@utility focus-ring-blue {
+    &:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+    }
+}
+
+@utility scrollbar-subtle {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
