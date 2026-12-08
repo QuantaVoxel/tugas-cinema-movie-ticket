@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
     approve as approveVerification,
     index as verificationsIndex,
@@ -59,6 +59,9 @@ export default function VerificationsIndex({
         string | undefined
     >(undefined);
     const [approvingId, setApprovingId] = useState<number | null>(null);
+
+    const queueHeaderRef = useRef<HTMLDivElement>(null);
+    const inspectorHeaderRef = useRef<HTMLDivElement>(null);
 
     const rejectForm = useForm<{
         rejection_reason: string;
@@ -149,6 +152,16 @@ export default function VerificationsIndex({
         );
     };
 
+    const handleSelectBooking = (booking: VerificationBookingItem) => {
+        setSelectedId(booking.id);
+        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+            inspectorHeaderRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+            });
+        }
+    };
+
     const handleConfirmApprove = () => {
         if (!approveTarget) {
             return;
@@ -226,12 +239,12 @@ export default function VerificationsIndex({
             fullHeight
             maxWidth="wide"
             actions={
-                <span className="inline-flex items-center gap-2 rounded-[10px] bg-[#F3F4F6] px-3 py-1.5 text-xs font-medium text-[#6B7078]">
-                    Antrean FIFO aktif:
-                    <strong className="font-bold text-[#23262D]">
-                        {pendingVerificationsCount}
-                    </strong>
-                </span>
+                <Badge
+                    variant={pendingVerificationsCount > 0 ? 'red' : 'muted'}
+                    className="px-3 py-1.5 font-mono text-xs tabular-nums"
+                >
+                    Antrean FIFO aktif: {pendingVerificationsCount}
+                </Badge>
             }
             toolbar={
                 <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
@@ -246,7 +259,7 @@ export default function VerificationsIndex({
 
                     <form
                         onSubmit={handleSearchSubmit}
-                        className="flex items-center gap-2 xl:w-[290px] xl:shrink-0"
+                        className="flex items-center gap-2 xl:w-[300px] xl:shrink-0"
                     >
                         <Input
                             value={searchInput}
@@ -284,32 +297,38 @@ export default function VerificationsIndex({
                 leftBodyClassName="p-0"
                 rightBodyClassName="p-0"
                 leftHeader={
-                    <div className="flex items-center justify-between gap-2">
+                    <div
+                        ref={queueHeaderRef}
+                        className="flex items-center justify-between gap-2"
+                    >
                         <div className="min-w-0">
-                            <h2 className="truncate text-sm font-bold text-[#23262D]">
+                            <h2 className="truncate font-display text-sm font-bold text-[var(--text-primary)]">
                                 {isFifoQueue ? (
                                     <>
                                         Antrean{' '}
-                                        <span className="font-normal text-[#6B7078]">
+                                        <span className="font-normal text-[var(--text-secondary)]">
                                             FIFO
                                         </span>
                                     </>
                                 ) : (
                                     <>
                                         Daftar{' '}
-                                        <span className="font-normal text-[#6B7078]">
+                                        <span className="font-normal text-[var(--text-secondary)]">
                                             {activeTabLabel}
                                         </span>
                                     </>
                                 )}
                             </h2>
-                            <p className="truncate text-[11px] text-[#8A8F98]">
+                            <p className="truncate text-[11px] text-[var(--text-muted)]">
                                 {isFifoQueue
                                     ? 'Urutan unggah paling awal (submitted_at ASC)'
                                     : `Menampilkan ${bookings.total} pesanan`}
                             </p>
                         </div>
-                        <Badge variant={isFifoQueue ? 'blue' : 'neutral'}>
+                        <Badge
+                            variant={isFifoQueue ? 'blue' : 'neutral'}
+                            className="shrink-0 font-mono tabular-nums"
+                        >
                             {bookings.total} pesanan
                         </Badge>
                     </div>
@@ -320,7 +339,7 @@ export default function VerificationsIndex({
                         selectedId={selectedBooking?.id ?? null}
                         isFifoQueue={isFifoQueue}
                         search={search}
-                        onSelect={(booking) => setSelectedId(booking.id)}
+                        onSelect={handleSelectBooking}
                         onClearSearch={handleClearSearch}
                     />
                 }
@@ -331,9 +350,12 @@ export default function VerificationsIndex({
                 }
                 rightHeader={
                     selectedBooking ? (
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div
+                            ref={inspectorHeaderRef}
+                            className="flex flex-wrap items-center justify-between gap-2"
+                        >
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                <span className="font-mono text-sm font-bold text-[#23262D]">
+                                <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
                                     {selectedBooking.booking_code}
                                 </span>
                                 {selectedStatusBadge && (
@@ -350,36 +372,59 @@ export default function VerificationsIndex({
                                                 ? 'red'
                                                 : 'neutral'
                                         }
+                                        className="font-mono tabular-nums"
                                     >
                                         FIFO #{selectedQueuePosition}
                                     </Badge>
                                 )}
                                 {selectedBooking.eticket_code && (
-                                    <Badge variant="blue">
+                                    <Badge variant="blue" className="font-mono">
                                         {selectedBooking.eticket_code}
                                     </Badge>
                                 )}
                             </div>
 
-                            <Link
-                                href={verificationShow.url(selectedBooking.id)}
-                            >
+                            <div className="flex items-center gap-1.5">
                                 <Button
                                     type="button"
-                                    variant="outline"
+                                    variant="ghost"
                                     size="sm"
-                                    className="h-8 rounded-[9px] px-3 text-xs"
+                                    onClick={() =>
+                                        queueHeaderRef.current?.scrollIntoView({
+                                            behavior: 'smooth',
+                                            block: 'start',
+                                        })
+                                    }
+                                    className="h-8 rounded-[9px] px-2.5 text-xs lg:hidden"
                                 >
-                                    Detail Penuh
+                                    &uarr; Antrean
                                 </Button>
-                            </Link>
+                                <Link
+                                    href={verificationShow.url(
+                                        selectedBooking.id,
+                                    )}
+                                    className="rounded-[9px] focus-ring"
+                                >
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-8 rounded-[9px] px-3 text-xs"
+                                    >
+                                        Detail Penuh
+                                    </Button>
+                                </Link>
+                            </div>
                         </div>
                     ) : (
-                        <div className="flex items-center justify-between">
-                            <span className="text-sm font-bold text-[#23262D]">
+                        <div
+                            ref={inspectorHeaderRef}
+                            className="flex items-center justify-between"
+                        >
+                            <span className="font-display text-sm font-bold text-[var(--text-primary)]">
                                 Panel Inspeksi
                             </span>
-                            <span className="text-xs text-[#8A8F98]">
+                            <span className="text-xs text-[var(--text-muted)]">
                                 Tidak ada data terpilih
                             </span>
                         </div>
@@ -397,13 +442,16 @@ export default function VerificationsIndex({
                 rightFooter={
                     selectedBooking ? (
                         selectedBooking.status === 'waiting_verification' ? (
-                            <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                                 <div className="min-w-0">
-                                    <p className="text-[11px] text-[#8A8F98]">
+                                    <p className="text-[11px] text-[var(--text-muted)]">
                                         Nominal Tagihan ·{' '}
-                                        {selectedBooking.seat_count} kursi
+                                        <span className="font-mono tabular-nums">
+                                            {selectedBooking.seat_count}
+                                        </span>{' '}
+                                        kursi
                                     </p>
-                                    <p className="text-sm font-bold text-[#23262D]">
+                                    <p className="font-mono text-sm font-bold text-[var(--text-primary)] tabular-nums">
                                         {formatBookingCurrency(
                                             selectedBooking.total_amount,
                                             selectedBooking.currency,
@@ -411,7 +459,7 @@ export default function VerificationsIndex({
                                     </p>
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-2">
+                                <div className="flex flex-wrap items-center justify-end gap-2">
                                     <Button
                                         type="button"
                                         variant="outline"
@@ -421,7 +469,7 @@ export default function VerificationsIndex({
                                                 selectedBooking,
                                             )
                                         }
-                                        className="border-[#E8402F]/35 text-[#C42D1E] hover:border-[#E8402F] hover:bg-[#FFF5F4]"
+                                        className="border-[var(--status-danger-border)] bg-[var(--bg-surface)] text-[var(--status-danger-text)] hover:border-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-text)]"
                                     >
                                         Tolak
                                     </Button>
@@ -442,9 +490,9 @@ export default function VerificationsIndex({
                             </div>
                         ) : (
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs text-[#6B7078]">
+                                <span className="text-xs text-[var(--text-secondary)]">
                                     Status terminal:{' '}
-                                    <strong className="text-[#23262D]">
+                                    <strong className="font-semibold text-[var(--text-primary)]">
                                         {selectedStatusBadge?.label}
                                     </strong>
                                 </span>
@@ -452,6 +500,7 @@ export default function VerificationsIndex({
                                     href={verificationShow.url(
                                         selectedBooking.id,
                                     )}
+                                    className="rounded-[10px] focus-ring"
                                 >
                                     <Button
                                         type="button"

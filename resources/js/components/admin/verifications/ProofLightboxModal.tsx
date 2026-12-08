@@ -43,7 +43,7 @@ export function ProofLightboxModal({
             size="2xl"
             footer={
                 proofUrl ? (
-                    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                    <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                         {!isPdf ? (
                             <div className="flex items-center gap-1.5">
                                 <Button
@@ -63,7 +63,7 @@ export function ProofLightboxModal({
                                 >
                                     −
                                 </Button>
-                                <span className="min-w-12 text-center text-xs font-semibold text-[#23262D]">
+                                <span className="min-w-12 text-center font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
                                     {Math.round(zoom * 100)}%
                                 </span>
                                 <Button
@@ -95,17 +95,17 @@ export function ProofLightboxModal({
                                 )}
                             </div>
                         ) : (
-                            <span className="text-xs text-[#8A8F98]">
+                            <span className="text-xs text-[var(--text-muted)]">
                                 Dokumen PDF · Private Storage
                             </span>
                         )}
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                             <a
                                 href={proofUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center rounded-[10px] border border-[#E6E8EB] bg-white px-3.5 text-xs font-medium text-[#23262D] focus-ring-blue transition-colors hover:bg-[#F3F4F6]"
+                                className="inline-flex h-9 items-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)]"
                             >
                                 Buka Tab Baru
                             </a>
@@ -134,7 +134,11 @@ export function ProofLightboxModal({
             }
         >
             {booking && proofUrl && (
-                <div className="scrollbar-thin max-h-[68vh] overflow-auto rounded-[16px] border border-[#EEF0F2] bg-[#F8F8F9] p-3">
+                /* Latar gelap terkendali (--bg-canvas dark) untuk kontras optimal saat inspeksi struk transfer di Dark & Light Mode */
+                <div
+                    data-theme="dark"
+                    className="scrollbar-thin max-h-[68vh] overflow-auto rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:p-4"
+                >
                     {isPdf ? (
                         <iframe
                             src={proofUrl}
@@ -153,8 +157,8 @@ export function ProofLightboxModal({
                                 }}
                                 className={
                                     zoom >= 2
-                                        ? 'max-h-[62vh] cursor-zoom-out rounded-[12px] object-contain transition-transform duration-150'
-                                        : 'max-h-[62vh] cursor-zoom-in rounded-[12px] object-contain transition-transform duration-150'
+                                        ? 'max-h-[62vh] cursor-zoom-out rounded-[12px] object-contain shadow-[var(--shadow-elevated)] transition-transform duration-150'
+                                        : 'max-h-[62vh] cursor-zoom-in rounded-[12px] object-contain shadow-[var(--shadow-elevated)] transition-transform duration-150'
                                 }
                             />
                         </div>

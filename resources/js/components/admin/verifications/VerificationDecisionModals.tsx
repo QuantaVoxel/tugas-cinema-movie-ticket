@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { Button, Modal, Textarea } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import type { Booking } from '@/types';
 import { formatBookingCurrency } from './types';
 
@@ -45,7 +46,7 @@ export function ApproveConfirmModal({
                 <>
                     <Button
                         type="button"
-                        variant="secondary"
+                        variant="outline"
                         size="sm"
                         disabled={processing}
                         onClick={onClose}
@@ -65,10 +66,12 @@ export function ApproveConfirmModal({
             }
         >
             {booking && (
-                <div className="space-y-3 rounded-[14px] bg-[#F8F8F9] p-4 text-xs">
-                    <div className="flex items-center justify-between">
-                        <span className="text-[#8A8F98]">Nominal Tagihan</span>
-                        <span className="font-bold text-[#23262D]">
+                <div className="space-y-3 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs">
+                    <div className="flex items-center justify-between gap-4">
+                        <span className="text-[var(--text-muted)]">
+                            Nominal Tagihan
+                        </span>
+                        <span className="font-mono font-bold text-[var(--text-primary)] tabular-nums">
                             {formatBookingCurrency(
                                 booking.total_amount,
                                 booking.currency,
@@ -76,19 +79,23 @@ export function ApproveConfirmModal({
                         </span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                        <span className="text-[#8A8F98]">Kursi</span>
-                        <span className="text-right font-semibold text-[#23262D]">
+                        <span className="text-[var(--text-muted)]">Kursi</span>
+                        <span className="text-right font-mono font-semibold text-[var(--text-primary)]">
                             {seatCodes.length > 0
                                 ? seatCodes.join(', ')
                                 : `${booking.seat_count} kursi`}
                         </span>
                     </div>
-                    <p className="border-t border-[#EEF0F2] pt-2.5 text-[11px] leading-relaxed text-[#6B7078]">
+                    <p className="border-t border-[var(--border-subtle)] pt-2.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                         Status pesanan akan berubah menjadi{' '}
-                        <strong className="text-[#23262D]">confirmed</strong>,
-                        kursi dikunci permanen sebagai{' '}
-                        <strong className="text-[#1D7FA8]">BUYOUT</strong>, dan
-                        E-Ticket langsung tersedia bagi pembeli.
+                        <strong className="font-semibold text-[var(--status-success-text)]">
+                            confirmed
+                        </strong>
+                        , kursi dikunci permanen sebagai{' '}
+                        <strong className="font-semibold text-[var(--accent-secondary-ink)]">
+                            BUYOUT
+                        </strong>
+                        , dan E-Ticket langsung tersedia bagi pembeli.
                     </p>
                 </div>
             )}
@@ -121,6 +128,7 @@ export function RejectReasonModal({
 }: RejectReasonModalProps) {
     const displayedError = clientError || error;
     const trimmedLength = reason.trim().length;
+    const formId = 'reject-verification-form';
 
     return (
         <Modal
@@ -137,23 +145,60 @@ export function RejectReasonModal({
                     : undefined
             }
             size="md"
+            footer={
+                <>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={processing}
+                        onClick={onClose}
+                    >
+                        Batal
+                    </Button>
+                    <Button
+                        type="submit"
+                        form={formId}
+                        variant="primary"
+                        size="sm"
+                        isLoading={processing}
+                    >
+                        Tolak &amp; Lepas Kursi
+                    </Button>
+                </>
+            }
         >
-            <form onSubmit={onSubmit} className="space-y-4">
+            <form id={formId} onSubmit={onSubmit} className="space-y-4">
+                <div className="rounded-[12px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--status-danger-text)]">
+                    Tindakan penolakan bersifat permanen untuk pesanan ini.
+                    Kursi yang tertahan akan langsung dilepas agar dapat dipesan
+                    kembali oleh pembeli lain.
+                </div>
+
                 <div className="space-y-1.5">
-                    <p className="text-[11px] font-medium text-[#8A8F98]">
+                    <p className="text-[11px] font-medium text-[var(--text-muted)]">
                         Template alasan cepat
                     </p>
                     <div className="flex flex-wrap gap-1.5">
-                        {REJECTION_PRESETS.map((preset) => (
-                            <button
-                                key={preset}
-                                type="button"
-                                onClick={() => onChangeReason(preset)}
-                                className="cursor-pointer rounded-[10px] border border-[#E6E8EB] bg-[#F8F8F9] px-2.5 py-1 text-left text-[11px] text-[#6B7078] focus-ring-blue transition-colors hover:border-[#D5D8DD] hover:bg-[#F3F4F6] hover:text-[#23262D]"
-                            >
-                                {preset}
-                            </button>
-                        ))}
+                        {REJECTION_PRESETS.map((preset) => {
+                            const isSelected = reason.trim() === preset;
+
+                            return (
+                                <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() => onChangeReason(preset)}
+                                    className={cn(
+                                        'cursor-pointer rounded-[10px] border px-2.5 py-1.5 text-left text-[11px] focus-ring transition-colors',
+                                        isSelected
+                                            ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] font-semibold text-[var(--text-primary)]'
+                                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+                                    )}
+                                >
+                                    {preset}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
 
@@ -167,26 +212,6 @@ export function RejectReasonModal({
                     hint={`Minimal 5 karakter (${trimmedLength}/5). Alasan ini akan tampil di halaman riwayat pembeli.`}
                     required
                 />
-
-                <div className="flex items-center justify-end gap-2.5 pt-1">
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        disabled={processing}
-                        onClick={onClose}
-                    >
-                        Batal
-                    </Button>
-                    <Button
-                        type="submit"
-                        variant="primary"
-                        size="sm"
-                        isLoading={processing}
-                    >
-                        Tolak &amp; Lepas Kursi
-                    </Button>
-                </div>
             </form>
         </Modal>
     );

@@ -111,10 +111,14 @@ export function PaymentMethodFormDrawer({
         >
             <form id={formId} onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                    <span className="block text-xs font-medium text-[#23262D]">
+                    <span className="block text-xs font-medium text-[var(--text-primary)]">
                         Tipe Metode Pembayaran
                     </span>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div
+                        role="radiogroup"
+                        aria-label="Tipe Metode Pembayaran"
+                        className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+                    >
                         {typeOptions.map((option) => {
                             const selected = form.data.type === option.value;
 
@@ -122,6 +126,8 @@ export function PaymentMethodFormDrawer({
                                 <button
                                     key={option.value}
                                     type="button"
+                                    role="radio"
+                                    aria-checked={selected}
                                     onClick={() => {
                                         form.setData('type', option.value);
                                         form.clearErrors(
@@ -131,10 +137,10 @@ export function PaymentMethodFormDrawer({
                                         );
                                     }}
                                     className={cn(
-                                        'cursor-pointer rounded-[12px] border px-3 py-2.5 text-xs font-semibold transition-all',
+                                        'cursor-pointer rounded-[12px] border px-3 py-2.5 text-xs font-semibold focus-ring transition-all',
                                         selected
-                                            ? 'border-[#6DBFE6] bg-[#6DBFE6]/14 text-[#1D7FA8]'
-                                            : 'border-[#E6E8EB] bg-white text-[#6B7078] hover:border-[#D5D8DD] hover:text-[#23262D]',
+                                            ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-secondary-ink)]/30'
+                                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
                                     )}
                                 >
                                     {option.label}
@@ -143,7 +149,7 @@ export function PaymentMethodFormDrawer({
                         })}
                     </div>
                     {form.errors.type && (
-                        <p className="text-xs font-medium text-[#B83225]">
+                        <p className="text-xs font-medium text-[var(--status-danger-text)]">
                             {form.errors.type}
                         </p>
                     )}
@@ -178,6 +184,7 @@ export function PaymentMethodFormDrawer({
                             form.setData('sort_order', event.target.value)
                         }
                         error={form.errors.sort_order}
+                        className="font-mono tabular-nums"
                         required
                     />
                 </div>
@@ -203,6 +210,7 @@ export function PaymentMethodFormDrawer({
                                 )
                             }
                             error={form.errors.account_number}
+                            className="font-mono tabular-nums"
                             required
                         />
                         <Input
@@ -233,6 +241,30 @@ export function PaymentMethodFormDrawer({
                             }
                             error={form.errors.account_holder}
                         />
+
+                        {editingMethod?.type === 'qris' &&
+                            editingMethod.qr_code_url &&
+                            !form.data.qr_code && (
+                                <div className="flex items-center gap-3.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+                                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[12px] border border-[var(--border-control)] bg-white p-1.5 shadow-[var(--shadow-card)]">
+                                        <img
+                                            src={editingMethod.qr_code_url}
+                                            alt={`QRIS aktif ${editingMethod.name}`}
+                                            className="h-full w-full object-contain"
+                                        />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-semibold text-[var(--text-primary)]">
+                                            QR Code Saat Ini
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                                            Ditampilkan di atas bantalan putih
+                                            kontras tinggi agar mudah dipindai
+                                            pembeli di Dark &amp; Light Mode.
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
 
                         <FileUploader
                             label="Gambar QR Code (JPEG, PNG, WebP — maks. 2 MB)"
@@ -265,12 +297,12 @@ export function PaymentMethodFormDrawer({
                     error={form.errors.instructions}
                 />
 
-                <label className="flex cursor-pointer items-center justify-between rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] px-4 py-3">
+                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 transition-colors hover:border-[var(--border-control)]">
                     <div>
-                        <p className="text-xs font-semibold text-[#23262D]">
+                        <p className="text-xs font-semibold text-[var(--text-primary)]">
                             Aktifkan metode pembayaran ini
                         </p>
-                        <p className="text-[11px] text-[#8A8F98]">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                             Hanya metode berstatus aktif yang ditampilkan ke
                             pembeli saat checkout.
                         </p>
@@ -281,7 +313,7 @@ export function PaymentMethodFormDrawer({
                         onChange={(event) =>
                             form.setData('is_active', event.target.checked)
                         }
-                        className="h-4 w-4 rounded accent-[#E8402F]"
+                        className="h-4 w-4 shrink-0 rounded accent-[var(--accent-primary)] focus-ring"
                     />
                 </label>
             </form>

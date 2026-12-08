@@ -50,7 +50,7 @@ export function QueueListPane({
     if (bookings.data.length === 0) {
         return (
             <div className="flex h-full min-h-[260px] flex-col items-center justify-center p-6 text-center">
-                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#F3F4F6] text-[#8A8F98]">
+                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
                     <svg
                         width="20"
                         height="20"
@@ -66,14 +66,14 @@ export function QueueListPane({
                         <path d="M12 3 4.5 6.5v5.25c0 4.6 3.2 8.85 7.5 10 4.3-1.15 7.5-5.4 7.5-10V6.5L12 3Z" />
                     </svg>
                 </div>
-                <p className="text-sm font-bold text-[#23262D]">
+                <p className="font-display text-sm font-bold text-[var(--text-primary)]">
                     {search !== ''
                         ? 'Tidak ada pesanan yang cocok'
                         : isFifoQueue
                           ? 'Antrean verifikasi kosong'
                           : 'Belum ada pesanan pada status ini'}
                 </p>
-                <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#8A8F98]">
+                <p className="mt-1 max-w-xs text-xs leading-relaxed text-[var(--text-muted)]">
                     {search !== ''
                         ? 'Coba ubah kata kunci pencarian atau reset filter untuk melihat daftar.'
                         : 'Pesanan baru dengan bukti transfer akan masuk otomatis ke urutan FIFO.'}
@@ -82,7 +82,7 @@ export function QueueListPane({
                     <button
                         type="button"
                         onClick={onClearSearch}
-                        className="mt-3 cursor-pointer rounded-[10px] bg-[#F3F4F6] px-3 py-1.5 text-xs font-semibold text-[#23262D] focus-ring-blue hover:bg-[#E8E9EC]"
+                        className="mt-3 cursor-pointer rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)]"
                     >
                         Reset Pencarian
                     </button>
@@ -95,7 +95,7 @@ export function QueueListPane({
         <div
             role="listbox"
             aria-label="Daftar antrean verifikasi pembayaran"
-            className="divide-y divide-[#EEF0F2]"
+            className="divide-y divide-[var(--border-subtle)]"
         >
             {bookings.data.map((booking, index) => {
                 const queueNumber =
@@ -124,16 +124,16 @@ export function QueueListPane({
                         onClick={() => onSelect(booking)}
                         onKeyDown={(event) => handleKeyDown(event, index)}
                         className={cn(
-                            'group relative flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left focus-ring-blue transition-colors duration-150',
+                            'group relative flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left focus-ring transition-colors duration-150',
                             isSelected
-                                ? 'bg-[#6DBFE6]/10'
-                                : 'bg-white hover:bg-[#F8F8F9]',
+                                ? 'bg-[var(--accent-secondary-soft)]'
+                                : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]',
                         )}
                     >
                         {isSelected && (
                             <span
                                 aria-hidden="true"
-                                className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full bg-[#E8402F]"
+                                className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full bg-[var(--accent-primary)]"
                             />
                         )}
 
@@ -141,12 +141,12 @@ export function QueueListPane({
                             <span
                                 title={`Urutan FIFO #${queueNumber}`}
                                 className={cn(
-                                    'mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] text-[11px] font-bold',
+                                    'mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] font-mono text-[11px] font-bold tabular-nums',
                                     queueNumber === 1
-                                        ? 'bg-[#E8402F] text-white shadow-[0_4px_10px_rgba(232,64,47,0.3)]'
+                                        ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)]'
                                         : isSelected
-                                          ? 'bg-[#23262D] text-white'
-                                          : 'bg-[#F3F4F6] text-[#23262D]',
+                                          ? 'bg-[var(--accent-secondary)] text-[var(--text-on-accent)]'
+                                          : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
                                 )}
                             >
                                 #{queueNumber}
@@ -156,7 +156,7 @@ export function QueueListPane({
                         <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex min-w-0 items-center gap-1.5">
-                                    <span className="truncate font-mono text-xs font-bold text-[#23262D]">
+                                    <span className="truncate font-mono text-xs font-bold text-[var(--text-primary)]">
                                         {booking.booking_code}
                                     </span>
                                     {!isFifoQueue && (
@@ -170,17 +170,17 @@ export function QueueListPane({
                                 </div>
                                 <span
                                     title={timestampLabel}
-                                    className="shrink-0 text-[11px] font-medium text-[#8A8F98]"
+                                    className="shrink-0 font-mono text-[11px] font-medium text-[var(--text-muted)] tabular-nums"
                                 >
                                     {waitTime}
                                 </span>
                             </div>
 
                             <div className="flex items-center justify-between gap-2 text-xs">
-                                <span className="truncate font-semibold text-[#23262D]">
+                                <span className="truncate font-semibold text-[var(--text-primary)]">
                                     {booking.user.name}
                                 </span>
-                                <span className="shrink-0 font-bold text-[#23262D]">
+                                <span className="shrink-0 font-mono font-bold text-[var(--text-primary)] tabular-nums">
                                     {formatBookingCurrency(
                                         booking.total_amount,
                                         booking.currency,
@@ -188,14 +188,14 @@ export function QueueListPane({
                                 </span>
                             </div>
 
-                            <div className="flex items-center justify-between gap-2 text-[11px] text-[#6B7078]">
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
                                 <span className="truncate">
                                     {booking.showtime
                                         ? `${booking.showtime.movie.title} · ${seatLabel}`
                                         : seatLabel}
                                 </span>
                                 {booking.latest_payment && (
-                                    <span className="shrink-0 rounded-[6px] bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7078]">
+                                    <span className="shrink-0 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                                         {
                                             booking.latest_payment
                                                 .payment_method_snapshot.name
@@ -223,13 +223,13 @@ export function QueuePaginationFooter({
     return (
         <nav
             aria-label="Navigasi halaman verifikasi"
-            className="flex items-center justify-between gap-2"
+            className="flex flex-wrap items-center justify-between gap-2"
         >
-            <span className="text-[11px] text-[#8A8F98]">
+            <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                 Hal {bookings.current_page}/{bookings.last_page} ·{' '}
                 {bookings.total} data
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
                 {bookings.links.map((link, idx) =>
                     link.url ? (
                         <Link
@@ -237,10 +237,10 @@ export function QueuePaginationFooter({
                             href={link.url}
                             preserveScroll
                             className={cn(
-                                'inline-flex h-7 min-w-7 items-center justify-center rounded-[8px] px-2 text-[11px] font-medium focus-ring-blue transition-colors',
+                                'inline-flex h-7 min-w-7 items-center justify-center rounded-[8px] px-2 text-[11px] font-medium tabular-nums focus-ring transition-colors',
                                 link.active
-                                    ? 'bg-[#23262D] font-bold text-white'
-                                    : 'bg-white text-[#6B7078] hover:bg-[#E8E9EC] hover:text-[#23262D]',
+                                    ? 'bg-[var(--accent-secondary)] font-bold text-[var(--text-on-accent)] shadow-[0_4px_12px_var(--accent-secondary-glow)]'
+                                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
                             )}
                         >
                             {link.label
@@ -250,7 +250,7 @@ export function QueuePaginationFooter({
                     ) : (
                         <span
                             key={idx}
-                            className="inline-flex h-7 min-w-7 items-center justify-center rounded-[8px] px-2 text-[11px] text-[#C9CCD2]"
+                            className="inline-flex h-7 min-w-7 items-center justify-center rounded-[8px] px-2 text-[11px] text-[var(--text-faint)] opacity-55"
                         >
                             {link.label
                                 .replace('&laquo;', '«')

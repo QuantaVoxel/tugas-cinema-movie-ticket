@@ -193,14 +193,22 @@ export function ShowtimeFormDrawer({
                 {form.errors.start_time && (
                     <div
                         role="alert"
-                        className="rounded-[14px] border border-[#E8402F]/30 bg-[#FFF5F4] px-4 py-3 text-xs text-[#B83225]"
+                        className="rounded-[14px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-xs text-[var(--status-danger-text)]"
                     >
-                        <p className="font-bold">
+                        <p className="font-display font-bold">
                             Jadwal Bentrok / Anti-Overlap
                         </p>
                         <p className="mt-0.5 leading-5">
                             {form.errors.start_time}
                         </p>
+                    </div>
+                )}
+
+                {(hasStudioLock || hasMovieLock) && (
+                    <div className="rounded-[14px] border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-4 py-2.5 text-xs text-[var(--status-warning-text)]">
+                        {hasMovieLock
+                            ? 'Jadwal ini sudah memiliki kursi terkunci. Film, lokasi, dan studio dikunci demi integritas pesanan.'
+                            : 'Jadwal ini sudah memiliki riwayat pemesanan. Lokasi dan studio dikunci untuk menjaga konsistensi data.'}
                     </div>
                 )}
 
@@ -281,6 +289,7 @@ export function ShowtimeFormDrawer({
                             form.setData('show_date', event.target.value)
                         }
                         error={form.errors.show_date}
+                        className="font-mono tabular-nums"
                         required
                     />
 
@@ -292,6 +301,7 @@ export function ShowtimeFormDrawer({
                             form.setData('start_time', event.target.value)
                         }
                         error={form.errors.start_time}
+                        className="font-mono tabular-nums"
                         required
                     />
 
@@ -312,18 +322,21 @@ export function ShowtimeFormDrawer({
                 </div>
 
                 {estimatedEnd && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] px-4 py-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--status-info-border)] bg-[var(--bg-elevated)] px-4 py-3 text-xs">
                         <div>
-                            <p className="font-semibold text-[#23262D]">
+                            <p className="font-semibold text-[var(--text-primary)]">
                                 Slot Waktu Terpakai (termasuk jeda bersih)
                             </p>
-                            <p className="mt-0.5 text-[11px] text-[#8A8F98]">
+                            <p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                                 {form.data.show_date} · {form.data.start_time} –{' '}
                                 {estimatedEnd} (
                                 {selectedCinema?.timezone ?? 'Lokal'})
                             </p>
                         </div>
-                        <Badge variant="blue">
+                        <Badge
+                            variant="info"
+                            className="font-mono tabular-nums"
+                        >
                             +{cleaningBufferMinutes} mnt jeda
                         </Badge>
                     </div>
@@ -347,6 +360,7 @@ export function ShowtimeFormDrawer({
                             form.data.regular_price || 0,
                             currency,
                         )}
+                        className="font-mono tabular-nums"
                         required
                     />
 
@@ -367,6 +381,7 @@ export function ShowtimeFormDrawer({
                             form.data.vip_price || 0,
                             currency,
                         )}
+                        className="font-mono tabular-nums"
                         required
                     />
                 </div>

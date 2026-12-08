@@ -22,13 +22,15 @@ export function PaymentMethodCard({
     return (
         <article
             className={cn(
-                'flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#EEF0F2] bg-white shadow-[0_4px_14px_rgba(30,40,60,0.04)] transition-colors hover:border-[#D5D8DD]',
-                !method.is_active && 'opacity-75',
+                'flex flex-col justify-between overflow-hidden rounded-[20px] border bg-[var(--bg-surface)] shadow-[var(--shadow-card)] transition-colors',
+                method.is_active
+                    ? 'border-[var(--border-subtle)] hover:border-[var(--border-control)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 opacity-85 hover:border-[var(--border-control)]',
             )}
         >
-            <div className="space-y-3 p-4">
+            <div className="space-y-3.5 p-4">
                 <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 space-y-1">
+                    <div className="min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                             <Badge variant={TYPE_BADGE_VARIANT[method.type]}>
                                 {method.type_label}
@@ -39,22 +41,22 @@ export function PaymentMethodCard({
                                 {method.is_active ? 'Aktif' : 'Nonaktif'}
                             </Badge>
                         </div>
-                        <h3 className="truncate text-sm font-bold text-[#23262D]">
+                        <h3 className="truncate font-display text-sm font-bold text-[var(--text-primary)]">
                             {method.name}
                         </h3>
                     </div>
-                    <span className="shrink-0 rounded-[8px] bg-[#F3F4F6] px-2 py-1 text-[10px] font-semibold text-[#6B7078]">
+                    <span className="shrink-0 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1 font-mono text-[10px] font-semibold text-[var(--text-secondary)] tabular-nums">
                         #{method.sort_order}
                     </span>
                 </div>
 
                 {method.type === 'qris' ? (
-                    <div className="flex items-center gap-3 rounded-[12px] bg-[#F8F8F9] p-2.5">
+                    <div className="flex items-center gap-3 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
                         {method.qr_code_url ? (
                             <button
                                 type="button"
                                 onClick={() => onPreviewQr(method)}
-                                className="h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[10px] border border-[#E6E8EB] bg-white p-1 transition-transform hover:scale-[1.03]"
+                                className="h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-[12px] border border-[var(--border-control)] bg-white p-1.5 shadow-[var(--shadow-card)] focus-ring transition-transform hover:scale-[1.03]"
                                 aria-label={`Perbesar QR Code ${method.name}`}
                             >
                                 <img
@@ -64,31 +66,33 @@ export function PaymentMethodCard({
                                 />
                             </button>
                         ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-[#D5D8DD] bg-white text-[10px] text-[#8A8F98]">
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[12px] border border-dashed border-[var(--border-control)] bg-[var(--bg-subtle)] px-1 text-center text-[10px] font-medium text-[var(--text-muted)]">
                                 Tanpa QR
                             </div>
                         )}
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-semibold text-[#23262D]">
+                        <div className="min-w-0 flex-1 space-y-1">
+                            <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                                 {method.account_holder ?? 'QRIS Merchant'}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-[#8A8F98]">
-                                Klik QR untuk pratinjau penuh
+                            <p className="text-[11px] text-[var(--text-muted)]">
+                                {method.qr_code_url
+                                    ? 'Latar kontras tinggi · klik QR untuk perbesar'
+                                    : 'Belum ada gambar QRIS terunggah'}
                             </p>
                         </div>
                     </div>
                 ) : (
-                    <div className="rounded-[12px] bg-[#F8F8F9] px-3 py-2.5">
-                        <p className="text-[10px] font-medium text-[#8A8F98]">
+                    <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5">
+                        <p className="text-[10px] font-medium text-[var(--text-muted)]">
                             {method.type === 'bank_transfer'
                                 ? 'Nomor Rekening'
                                 : 'Nomor / ID E-Wallet'}
                         </p>
-                        <p className="mt-0.5 truncate font-mono text-xs font-bold tracking-wide text-[#23262D]">
+                        <p className="mt-0.5 truncate font-mono text-sm font-bold tracking-wide text-[var(--text-primary)] tabular-nums">
                             {method.account_number ?? '-'}
                         </p>
                         {method.account_holder && (
-                            <p className="mt-0.5 truncate text-[11px] text-[#6B7078]">
+                            <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
                                 a.n. {method.account_holder}
                             </p>
                         )}
@@ -96,15 +100,15 @@ export function PaymentMethodCard({
                 )}
 
                 {method.instructions && (
-                    <p className="line-clamp-2 text-[11px] leading-4 text-[#6B7078]">
+                    <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                         {method.instructions}
                     </p>
                 )}
 
                 {method.payments_count > 0 && (
-                    <p className="text-[11px] text-[#8A8F98]">
+                    <p className="text-[11px] text-[var(--text-muted)]">
                         Dipakai{' '}
-                        <strong className="text-[#23262D]">
+                        <strong className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
                             {method.payments_count}
                         </strong>{' '}
                         transaksi (terkunci dari hapus)
@@ -112,7 +116,7 @@ export function PaymentMethodCard({
                 )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF0F2] bg-[#F8F8F9]/60 px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-4 py-3">
                 <Button
                     variant={method.is_active ? 'outline' : 'accent'}
                     size="sm"
@@ -142,7 +146,7 @@ export function PaymentMethodCard({
                         onClick={() => onDelete(method)}
                         className={cn(
                             method.can_delete &&
-                                'text-[#C42D1E] hover:bg-[#FFF5F4] hover:text-[#B83225]',
+                                'text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-text)]',
                         )}
                     >
                         Hapus

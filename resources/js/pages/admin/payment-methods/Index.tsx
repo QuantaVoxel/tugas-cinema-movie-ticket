@@ -141,7 +141,7 @@ export default function PaymentMethodsIndex({
                 </Button>
             }
             toolbar={
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <Tabs
                         items={tabItems}
                         value={activeFilter}
@@ -152,8 +152,16 @@ export default function PaymentMethodsIndex({
                     />
 
                     <div className="flex items-center gap-2">
-                        <Badge variant="success">{activeCount} Aktif</Badge>
-                        <Badge variant="muted">
+                        <Badge
+                            variant="success"
+                            className="font-mono tabular-nums"
+                        >
+                            {activeCount} Aktif
+                        </Badge>
+                        <Badge
+                            variant="muted"
+                            className="font-mono tabular-nums"
+                        >
                             {paymentMethods.length - activeCount} Nonaktif
                         </Badge>
                     </div>
@@ -164,11 +172,11 @@ export default function PaymentMethodsIndex({
 
             <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto pr-0.5">
                 {filteredMethods.length === 0 ? (
-                    <div className="flex h-full min-h-[260px] flex-col items-center justify-center rounded-[20px] border border-dashed border-[#E6E8EB] bg-white p-10 text-center">
-                        <p className="text-sm font-bold text-[#23262D]">
+                    <div className="flex h-full min-h-[260px] flex-col items-center justify-center rounded-[20px] border border-dashed border-[var(--border-control)] bg-[var(--bg-surface)] p-10 text-center">
+                        <p className="font-display text-sm font-bold text-[var(--text-primary)]">
                             Belum ada metode pembayaran pada kategori ini
                         </p>
-                        <p className="mt-1 max-w-sm text-xs text-[#8A8F98]">
+                        <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--text-muted)]">
                             Tambahkan rekening bank, e-wallet, atau gambar QRIS
                             agar pembeli bisa mengirim bukti pembayaran.
                         </p>
@@ -226,12 +234,18 @@ export default function PaymentMethodsIndex({
                 }
             >
                 {previewQrMethod?.qr_code_url && (
-                    <div className="flex flex-col items-center gap-3 rounded-[16px] bg-[#F8F8F9] p-6">
-                        <img
-                            src={previewQrMethod.qr_code_url}
-                            alt={`QR Code ${previewQrMethod.name}`}
-                            className="max-h-72 w-full rounded-[12px] bg-white object-contain p-3 shadow-[0_6px_18px_rgba(30,40,60,0.06)]"
-                        />
+                    <div className="flex flex-col items-center gap-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-seatmap)] p-6">
+                        <div className="w-full max-w-[260px] rounded-[16px] border border-[var(--border-control)] bg-white p-4 shadow-[var(--shadow-card)]">
+                            <img
+                                src={previewQrMethod.qr_code_url}
+                                alt={`QR Code ${previewQrMethod.name}`}
+                                className="max-h-72 w-full object-contain"
+                            />
+                        </div>
+                        <p className="text-center text-[11px] text-[var(--text-muted)]">
+                            Bantalan putih kontras tinggi menjaga akurasi
+                            pemindaian di Dark &amp; Light Mode.
+                        </p>
                     </div>
                 )}
             </Modal>
@@ -267,7 +281,7 @@ export default function PaymentMethodsIndex({
                     </>
                 }
             >
-                <p className="text-xs leading-5 text-[#6B7078]">
+                <p className="text-xs leading-5 text-[var(--text-secondary)]">
                     Pastikan metode ini tidak lagi dibutuhkan. Jika suatu saat
                     masih ingin disimpan untuk referensi, sebaiknya gunakan
                     tombol Nonaktifkan.
