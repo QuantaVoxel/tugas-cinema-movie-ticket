@@ -4,6 +4,7 @@ use App\Enums\MovieSource;
 use App\Enums\MovieStatus;
 use App\Models\Movie;
 use App\Models\User;
+use App\Services\KinoCheck\KinoCheckClient;
 use App\Services\Omdb\OmdbClient;
 use App\Services\Storage\MediaStorageService;
 use Illuminate\Http\Client\Request;
@@ -566,4 +567,100 @@ it('stores imdb_id, tmdb_id, downloads remote_poster_url on movie store/update, 
             ->where('movies.data.0.tmdb_id', 693134)
             ->where('movies.data.0.title', 'Dune: Part Two Updated')
         );
+});
+
+it('falls back safely when KinoCheck returns HTTP 429 during smart import and keeps database cache free of PHP objects', function (): void {
+    Http::preventStrayRequests();
+
+    $previousStore = config('cache.default');
+    config()->set('cache.default', 'database');
+    Cache::forgetDriver('database');
+    Cache::store('database')->flush();
+    config()->set('services.omdb.api_key', 'omdb-429-key');
+
+    try {
+        $admin = User::factory()->admin()->create();
+
+        Http::fake([
+            'https://www.omdbapi.com/*s=Interstellar*' => Http::response([
+                'Search' => [
+                    [
+                        'Title' => 'Interstellar',
+                        'Year' => '2014',
+                        'imdbID' => 'tt0816692',
+                        'Type' => 'movie',
+                        'Poster' => 'https://m.media-amazon.com/images/interstellar.jpg',
+                    ],
+                ],
+                'totalResults' => '1',
+                'Response' => 'True',
+            ]),
+            'https://www.omdbapi.com/*i=tt0816692*' => Http::response([
+                'Title' => 'Interstellar',
+                'Year' => '2014',
+                'Released' => '07 Nov 2014',
+                'Runtime' => '169 min',
+                'Genre' => 'Adventure, Drama, Sci-Fi',
+                'Actors' => 'Matthew McConaughey, Anne Hathaway',
+                'Plot' => 'When Earth becomes uninhabitable in the future, a farmer and ex-NASA pilot is tasked to pilot a spacecraft.',
+                'Poster' => 'https://m.media-amazon.com/images/interstellar.jpg',
+                'imdbID' => 'tt0816692',
+                'Response' => 'True',
+            ]),
+            'https://api.kinocheck.com/movies*imdb_id=tt0816692*' => Http::response([
+                'error' => 'Too Many Requests',
+            ], 429),
+            'https://www.omdbapi.com/*i=tt0133093*' => Http::response([
+                'Title' => 'The Matrix',
+                'Year' => '1999',
+                'Released' => '31 Mar 1999',
+                'Runtime' => '136 min',
+                'Genre' => 'Action, Sci-Fi',
+                'Actors' => 'Keanu Reeves, Laurence Fishburne',
+                'Plot' => 'A computer hacker learns from mysterious rebels about the true nature of his reality.',
+                'Poster' => 'https://m.media-amazon.com/images/matrix.jpg',
+                'imdbID' => 'tt0133093',
+                'Response' => 'True',
+            ]),
+        ]);
+
+        // Search populates serialized database cache with plain arrays only
+        $this->actingAs($admin)
+            ->getJson(route('admin.omdb.search', ['query' => 'Interstellar']))
+            ->assertOk()
+            ->assertJsonPath('items.0.imdb_id', 'tt0816692');
+
+        // Smart import tolerates KinoCheck HTTP 429 and activates KinoCheck cooldown
+        $this->actingAs($admin)
+            ->getJson(route('admin.omdb.import', ['imdb_id' => 'tt0816692']))
+            ->assertOk()
+            ->assertJsonPath('movie.source', MovieSource::Manual->value)
+            ->assertJsonPath('movie.kinocheck_found', false)
+            ->assertJsonPath('movie.duration_minutes', 169)
+            ->assertJsonPath('movie.omdb_poster_url', 'https://m.media-amazon.com/images/interstellar.jpg');
+
+        expect(Cache::store('database')->get(KinoCheckClient::RATE_LIMIT_CACHE_KEY))->toBeTrue();
+
+        // Subsequent smart import skips KinoCheck during cooldown and still succeeds with OMDb
+        $this->actingAs($admin)
+            ->getJson(route('admin.omdb.import', ['imdb_id' => 'tt0133093']))
+            ->assertOk()
+            ->assertJsonPath('movie.title', 'The Matrix')
+            ->assertJsonPath('movie.kinocheck_found', false);
+
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'api.kinocheck.com')
+            && str_contains($request->url(), 'tt0133093'));
+
+        // Verify every raw serialized database cache row unserializes safely with allowed_classes=false
+        $rawCacheRows = DB::table('cache')->get(['key', 'value']);
+        expect($rawCacheRows)->not->toBeEmpty();
+
+        foreach ($rawCacheRows as $row) {
+            $unserialized = @unserialize((string) $row->value, ['allowed_classes' => false]);
+            expect($unserialized)->not->toBeInstanceOf(__PHP_Incomplete_Class::class);
+        }
+    } finally {
+        config()->set('cache.default', $previousStore);
+        Cache::forgetDriver('database');
+    }
 });

@@ -125,11 +125,13 @@ export function MovieCastStep({
             label: '3. Poster / Thumbnail API',
             done: readiness.hasPoster,
             detail:
-                readiness.posterSource === 'api_thumbnail'
-                    ? 'Menggunakan Thumbnail API'
-                    : readiness.hasPoster
-                      ? 'Poster kustom tersedia'
-                      : 'Belum diunggah',
+                readiness.posterSource === 'omdb_poster'
+                    ? 'Poster OMDb (unduh otomatis)'
+                    : readiness.posterSource === 'api_thumbnail'
+                      ? 'Menggunakan Thumbnail API'
+                      : readiness.hasPoster
+                        ? 'Poster kustom tersedia'
+                        : 'Belum diunggah',
             requiredForNowPlaying: true,
             onFix: onJumpToDetails,
             fixLabel: 'Lengkapi',
