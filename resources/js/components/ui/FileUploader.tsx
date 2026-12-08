@@ -101,7 +101,7 @@ export function FileUploader({
             {label && (
                 <label
                     htmlFor={inputId}
-                    className="block text-xs font-medium text-[#23262D]"
+                    className="block text-xs font-medium text-[var(--text-primary)]"
                 >
                     {label}
                 </label>
@@ -117,11 +117,12 @@ export function FileUploader({
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
                 className={cn(
-                    'relative flex flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed bg-[#F8F8F9] p-5 text-center transition-colors duration-150',
+                    'relative flex flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed bg-[var(--bg-elevated)] p-5 text-center transition-colors duration-150',
                     isDragging
-                        ? 'border-[#6DBFE6] bg-[#6DBFE6]/8'
-                        : 'border-[#D5D8DD] hover:border-[#6DBFE6]',
-                    displayError && 'border-[#C94132] bg-[#FFF9F8]',
+                        ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)]'
+                        : 'border-[var(--border-control)] hover:border-[var(--accent-secondary-ink)]',
+                    displayError &&
+                        'border-[var(--status-danger-text)] bg-[var(--status-danger-bg)]',
                     disabled && 'cursor-not-allowed opacity-60',
                 )}
             >
@@ -136,18 +137,18 @@ export function FileUploader({
                 />
 
                 {previewUrl ? (
-                    <div className="flex w-full items-center gap-3 rounded-[12px] bg-white p-2.5 shadow-[0_4px_12px_rgba(30,40,60,0.06)]">
+                    <div className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 shadow-[var(--shadow-card)]">
                         <img
                             src={previewUrl}
                             alt="Pratinjau berkas"
                             className="h-14 w-14 shrink-0 rounded-[10px] object-cover"
                         />
                         <div className="min-w-0 flex-1 text-left">
-                            <p className="truncate text-xs font-semibold text-[#23262D]">
+                            <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                                 {value?.name ?? 'Berkas terunggah'}
                             </p>
                             {value && (
-                                <p className="text-[11px] text-[#8A8F98]">
+                                <p className="text-[11px] text-[var(--text-muted)]">
                                     {(value.size / 1024).toFixed(0)} KB
                                 </p>
                             )}
@@ -156,26 +157,26 @@ export function FileUploader({
                             <button
                                 type="button"
                                 onClick={handleClear}
-                                className="cursor-pointer rounded-[8px] bg-[#F3F4F6] px-2.5 py-1.5 text-xs font-medium text-[#6B7078] hover:bg-[#E8E9EC] hover:text-[#23262D]"
+                                className="focus-ring cursor-pointer rounded-[8px] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                             >
                                 Hapus
                             </button>
                         )}
                     </div>
                 ) : value ? (
-                    <div className="flex w-full items-center justify-between gap-3 rounded-[12px] bg-white px-3.5 py-2.5 shadow-[0_4px_12px_rgba(30,40,60,0.06)]">
+                    <div className="flex w-full items-center justify-between gap-3 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-[var(--shadow-card)]">
                         <div className="min-w-0 text-left">
-                            <p className="truncate text-xs font-semibold text-[#23262D]">
+                            <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                                 {value.name}
                             </p>
-                            <p className="text-[11px] text-[#8A8F98]">
+                            <p className="text-[11px] text-[var(--text-muted)]">
                                 {(value.size / 1024).toFixed(0)} KB
                             </p>
                         </div>
                         <button
                             type="button"
                             onClick={handleClear}
-                            className="cursor-pointer rounded-[8px] bg-[#F3F4F6] px-2.5 py-1.5 text-xs font-medium text-[#6B7078] hover:bg-[#E8E9EC] hover:text-[#23262D]"
+                            className="focus-ring cursor-pointer rounded-[8px] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                         >
                             Hapus
                         </button>
@@ -187,24 +188,24 @@ export function FileUploader({
                         type="button"
                         disabled={disabled}
                         onClick={() => inputRef.current?.click()}
-                        className="cursor-pointer rounded-[10px] bg-white px-3.5 py-2 text-xs font-semibold text-[#23262D] shadow-[0_2px_8px_rgba(30,40,60,0.06)] transition-transform hover:-translate-y-px"
+                        className="focus-ring cursor-pointer rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-[var(--shadow-card)] transition-all hover:-translate-y-px hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-elevated)]"
                     >
                         {value || existingPreviewUrl
                             ? 'Ganti Berkas'
                             : 'Pilih Berkas'}
                     </button>
-                    <p className="text-[11px] text-[#8A8F98]">
+                    <p className="text-[11px] text-[var(--text-muted)]">
                         Atau seret dan lepas di sini (maks. {maxSizeMb} MB)
                     </p>
                 </div>
             </div>
 
             {displayError ? (
-                <p className="text-xs font-medium text-[#B83225]">
+                <p className="text-xs font-medium text-[var(--status-danger-text)]">
                     {displayError}
                 </p>
             ) : hint ? (
-                <p className="text-xs text-[#8A8F98]">{hint}</p>
+                <p className="text-xs text-[var(--text-muted)]">{hint}</p>
             ) : null}
         </div>
     );

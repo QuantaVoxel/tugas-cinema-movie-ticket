@@ -53,7 +53,9 @@ export function Stepper({
                         Boolean(onStepClick) &&
                         !step.disabled &&
                         !isCurrent &&
-                        (isCompleted || allowFutureClick || Boolean(step.hasError));
+                        (isCompleted ||
+                            allowFutureClick ||
+                            Boolean(step.hasError));
 
                     const isLast = index === steps.length - 1;
                     const connectorActive = isCompleted;
@@ -67,13 +69,13 @@ export function Stepper({
                                     : 'h-8 w-8 text-xs',
                                 step.hasError
                                     ? isCurrent
-                                        ? 'bg-[#E8402F] text-white shadow-[0_4px_12px_rgba(232,64,47,0.32)] ring-4 ring-[#E8402F]/18'
-                                        : 'border border-[#E8402F]/40 bg-[#FFF5F4] text-[#C42D1E]'
+                                        ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] ring-4 ring-[var(--accent-primary-soft)]'
+                                        : 'border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]'
                                     : isCurrent
-                                      ? 'bg-[#E8402F] text-white shadow-[0_4px_12px_rgba(232,64,47,0.32)]'
+                                      ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)]'
                                       : isCompleted
-                                        ? 'bg-[#3FA9D8] text-white'
-                                        : 'bg-[#F3F4F6] text-[#8A8F98]',
+                                        ? 'bg-[var(--accent-secondary)] text-[var(--text-on-accent)]'
+                                        : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-muted)]',
                             )}
                             aria-hidden="true"
                         >
@@ -122,12 +124,12 @@ export function Stepper({
                                     'block truncate leading-tight transition-colors',
                                     isCompact ? 'text-xs' : 'text-[13px]',
                                     step.hasError
-                                        ? 'font-semibold text-[#C42D1E]'
+                                        ? 'font-semibold text-[var(--status-danger-text)]'
                                         : isCurrent
-                                          ? 'font-bold text-[#23262D]'
+                                          ? 'font-bold text-[var(--text-primary)]'
                                           : isCompleted
-                                            ? 'font-semibold text-[#23262D]'
-                                            : 'font-medium text-[#8A8F98]',
+                                            ? 'font-semibold text-[var(--text-primary)]'
+                                            : 'font-medium text-[var(--text-muted)]',
                                 )}
                             >
                                 {step.label}
@@ -140,8 +142,8 @@ export function Stepper({
                                             ? 'text-[10px]'
                                             : 'text-[11px]',
                                         step.hasError
-                                            ? 'text-[#C42D1E]/85'
-                                            : 'text-[#8A8F98]',
+                                            ? 'text-[var(--status-danger-text)]'
+                                            : 'text-[var(--text-muted)]',
                                     )}
                                 >
                                     {step.hasError && step.errorMessage
@@ -172,13 +174,13 @@ export function Stepper({
                                     type="button"
                                     onClick={() => onStepClick?.(index, step)}
                                     aria-invalid={step.hasError || undefined}
-                                    title={
+                                    aria-label={
                                         step.hasError && step.errorMessage
-                                            ? step.errorMessage
+                                            ? `${step.label}: ${step.errorMessage}`
                                             : `Kembali ke langkah ${index + 1}: ${step.label}`
                                     }
                                     className={cn(
-                                        'focus-ring-blue group inline-flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[12px] px-2 py-1.5 transition-colors hover:bg-[#F3F4F6]',
+                                        'focus-ring group inline-flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[12px] px-2 py-1.5 transition-colors hover:bg-[var(--bg-subtle)]',
                                         isCompact && 'gap-2 px-1.5 py-1',
                                     )}
                                 >
@@ -207,8 +209,8 @@ export function Stepper({
                                     className={cn(
                                         'mx-1.5 h-[2px] min-w-4 flex-1 rounded-full transition-colors duration-200 sm:mx-2.5',
                                         connectorActive
-                                            ? 'bg-[#6DBFE6]'
-                                            : 'bg-[#EEF0F2]',
+                                            ? 'bg-[var(--accent-secondary-ink)]'
+                                            : 'bg-[var(--border-subtle)]',
                                     )}
                                 />
                             )}

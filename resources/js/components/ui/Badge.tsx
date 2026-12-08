@@ -5,6 +5,8 @@ export type BadgeVariant =
     | 'neutral'
     | 'blue'
     | 'red'
+    | 'info'
+    | 'danger'
     | 'success'
     | 'warning'
     | 'muted';
@@ -15,12 +17,17 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-    neutral: 'bg-[#F3F4F6] text-[#23262D]',
-    blue: 'bg-[#6DBFE6]/18 text-[#1D7FA8]',
-    red: 'bg-[#E8402F]/12 text-[#C42D1E]',
-    success: 'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
-    warning: 'bg-amber-50 text-amber-800 border border-amber-200/70',
-    muted: 'bg-[#F8F8F9] text-[#6B7078] border border-[#E6E8EB]',
+    neutral:
+        'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+    blue: 'border border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-text)]',
+    info: 'border border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-text)]',
+    red: 'border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]',
+    danger: 'border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]',
+    success:
+        'border border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]',
+    warning:
+        'border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]',
+    muted: 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
 };
 
 export function Badge({

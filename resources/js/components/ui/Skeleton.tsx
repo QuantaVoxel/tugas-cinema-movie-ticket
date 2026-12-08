@@ -21,7 +21,7 @@ export function Skeleton({
         <div
             aria-hidden="true"
             className={cn(
-                'animate-pulse bg-[#EAECEF]',
+                'animate-pulse bg-[var(--bg-subtle)]',
                 ROUNDED_CLASSES[rounded],
                 className,
             )}

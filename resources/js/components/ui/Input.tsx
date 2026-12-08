@@ -15,7 +15,7 @@ interface BaseFieldProps {
 }
 
 const CONTROL_BASE_CLASSES =
-    'w-full rounded-[12px] border border-[#E6E8EB] bg-white px-3.5 text-sm text-[#23262D] placeholder:text-[#8A8F98] transition-colors duration-150 focus:border-[#6DBFE6] focus:outline-2 focus:outline-[#6DBFE6] focus:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#F3F4F6] disabled:text-[#8A8F98]';
+    'w-full rounded-[12px] border border-[var(--border-control)] bg-[var(--bg-surface)] dark:bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:border-[var(--focus-ring)] focus:outline-2 focus:outline-[var(--focus-ring)] focus:outline-offset-2 disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)]';
 
 export interface InputProps
     extends InputHTMLAttributes<HTMLInputElement>, BaseFieldProps {
@@ -42,14 +42,14 @@ export function Input({
             {label && (
                 <label
                     htmlFor={inputId}
-                    className="block text-xs font-medium text-[#23262D]"
+                    className="block text-xs font-medium text-[var(--text-primary)]"
                 >
                     {label}
                 </label>
             )}
             <div className="relative flex items-center">
                 {leftSlot && (
-                    <span className="pointer-events-none absolute left-3.5 text-[#8A8F98]">
+                    <span className="pointer-events-none absolute left-3.5 text-[var(--text-muted)]">
                         {leftSlot}
                     </span>
                 )}
@@ -62,22 +62,24 @@ export function Input({
                         leftSlot ? 'pl-10' : undefined,
                         rightSlot ? 'pr-10' : undefined,
                         error
-                            ? 'border-[#C94132] bg-[#FFF9F8]'
-                            : 'hover:border-[#D5D8DD]',
+                            ? 'border-[var(--status-danger-text)] bg-[var(--status-danger-bg)]'
+                            : 'hover:border-[var(--border-control-hover)]',
                         className,
                     )}
                     {...props}
                 />
                 {rightSlot && (
-                    <span className="absolute right-3 text-[#8A8F98]">
+                    <span className="absolute right-3 text-[var(--text-muted)]">
                         {rightSlot}
                     </span>
                 )}
             </div>
             {error ? (
-                <p className="text-xs font-medium text-[#B83225]">{error}</p>
+                <p className="text-xs font-medium text-[var(--status-danger-text)]">
+                    {error}
+                </p>
             ) : hint ? (
-                <p className="text-xs text-[#8A8F98]">{hint}</p>
+                <p className="text-xs text-[var(--text-muted)]">{hint}</p>
             ) : null}
         </div>
     );
@@ -103,7 +105,7 @@ export function Textarea({
             {label && (
                 <label
                     htmlFor={inputId}
-                    className="block text-xs font-medium text-[#23262D]"
+                    className="block text-xs font-medium text-[var(--text-primary)]"
                 >
                     {label}
                 </label>
@@ -115,16 +117,18 @@ export function Textarea({
                     CONTROL_BASE_CLASSES,
                     'min-h-[96px] py-2.5 leading-relaxed',
                     error
-                        ? 'border-[#C94132] bg-[#FFF9F8]'
-                        : 'hover:border-[#D5D8DD]',
+                        ? 'border-[var(--status-danger-text)] bg-[var(--status-danger-bg)]'
+                        : 'hover:border-[var(--border-control-hover)]',
                     className,
                 )}
                 {...props}
             />
             {error ? (
-                <p className="text-xs font-medium text-[#B83225]">{error}</p>
+                <p className="text-xs font-medium text-[var(--status-danger-text)]">
+                    {error}
+                </p>
             ) : hint ? (
-                <p className="text-xs text-[#8A8F98]">{hint}</p>
+                <p className="text-xs text-[var(--text-muted)]">{hint}</p>
             ) : null}
         </div>
     );
@@ -151,7 +155,7 @@ export function Select({
             {label && (
                 <label
                     htmlFor={inputId}
-                    className="block text-xs font-medium text-[#23262D]"
+                    className="block text-xs font-medium text-[var(--text-primary)]"
                 >
                     {label}
                 </label>
@@ -163,8 +167,8 @@ export function Select({
                     CONTROL_BASE_CLASSES,
                     'h-11 cursor-pointer pr-8',
                     error
-                        ? 'border-[#C94132] bg-[#FFF9F8]'
-                        : 'hover:border-[#D5D8DD]',
+                        ? 'border-[var(--status-danger-text)] bg-[var(--status-danger-bg)]'
+                        : 'hover:border-[var(--border-control-hover)]',
                     className,
                 )}
                 {...props}
@@ -172,9 +176,11 @@ export function Select({
                 {children}
             </select>
             {error ? (
-                <p className="text-xs font-medium text-[#B83225]">{error}</p>
+                <p className="text-xs font-medium text-[var(--status-danger-text)]">
+                    {error}
+                </p>
             ) : hint ? (
-                <p className="text-xs text-[#8A8F98]">{hint}</p>
+                <p className="text-xs text-[var(--text-muted)]">{hint}</p>
             ) : null}
         </div>
     );

@@ -70,9 +70,9 @@ export function SplitPane({
 
     const paneSurfaceClass =
         surface === 'card'
-            ? 'rounded-[20px] border border-[#EEF0F2] bg-white shadow-[0_4px_16px_rgba(30,40,60,0.04)] overflow-hidden'
+            ? 'rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] overflow-hidden'
             : surface === 'unified'
-              ? 'bg-white overflow-hidden'
+              ? 'bg-[var(--bg-surface)] overflow-hidden'
               : '';
 
     const scrollablePaneClass =
@@ -85,7 +85,7 @@ export function SplitPane({
                 HEIGHT_CLASSES[height],
                 GAP_CLASSES[resolvedGap],
                 surface === 'unified' &&
-                    'overflow-hidden rounded-[20px] border border-[#EEF0F2] bg-white shadow-[0_4px_16px_rgba(30,40,60,0.04)] lg:divide-x lg:divide-[#EEF0F2]',
+                    'overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] lg:divide-x lg:divide-[var(--border-subtle)]',
                 className,
             )}
         >
@@ -96,12 +96,12 @@ export function SplitPane({
                     ratioSpec.left,
                     paneSurfaceClass,
                     surface === 'unified' &&
-                        'border-b border-[#EEF0F2] lg:border-b-0',
+                        'border-b border-[var(--border-subtle)] lg:border-b-0',
                     leftClassName,
                 )}
             >
                 {leftHeader && (
-                    <div className="shrink-0 border-b border-[#EEF0F2] bg-white px-4 py-3.5 sm:px-5">
+                    <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-5">
                         {leftHeader}
                     </div>
                 )}
@@ -115,7 +115,7 @@ export function SplitPane({
                     {left}
                 </div>
                 {leftFooter && (
-                    <div className="shrink-0 border-t border-[#EEF0F2] bg-[#F8F8F9] px-4 py-3 sm:px-5">
+                    <div className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 sm:px-5">
                         {leftFooter}
                     </div>
                 )}
@@ -131,7 +131,7 @@ export function SplitPane({
                 )}
             >
                 {rightHeader && (
-                    <div className="shrink-0 border-b border-[#EEF0F2] bg-white px-4 py-3.5 sm:px-5">
+                    <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-5">
                         {rightHeader}
                     </div>
                 )}
@@ -145,7 +145,7 @@ export function SplitPane({
                     {right}
                 </div>
                 {rightFooter && (
-                    <div className="shrink-0 border-t border-[#EEF0F2] bg-[#F8F8F9] px-4 py-3 sm:px-5">
+                    <div className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 sm:px-5">
                         {rightFooter}
                     </div>
                 )}

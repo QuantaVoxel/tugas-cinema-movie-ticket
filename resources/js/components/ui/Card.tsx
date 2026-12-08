@@ -15,11 +15,13 @@ export function Card({
     return (
         <div
             className={cn(
-                'rounded-[20px] border border-[#EEF0F2] transition-shadow duration-150 ease-out',
-                surface === 'white' ? 'bg-white' : 'bg-[#F8F8F9]',
+                'rounded-[20px] border border-[var(--border-subtle)] text-[var(--text-primary)] transition-shadow duration-150 ease-out',
+                surface === 'white'
+                    ? 'bg-[var(--bg-surface)]'
+                    : 'bg-[var(--bg-elevated)]',
                 elevated
-                    ? 'shadow-[0_18px_45px_rgba(30,40,60,0.08)]'
-                    : 'shadow-[0_4px_16px_rgba(30,40,60,0.04)]',
+                    ? 'shadow-[var(--shadow-elevated)]'
+                    : 'shadow-[var(--shadow-card)]',
                 className,
             )}
             {...props}
@@ -49,7 +51,7 @@ export function CardTitle({
     return (
         <h3
             className={cn(
-                'text-[15px] leading-5 font-bold text-[#23262D]',
+                'font-display text-[15px] leading-5 font-bold text-[var(--text-primary)]',
                 className,
             )}
             {...props}
@@ -63,7 +65,10 @@ export function CardDescription({
 }: HTMLAttributes<HTMLParagraphElement>) {
     return (
         <p
-            className={cn('text-xs leading-5 text-[#8A8F98]', className)}
+            className={cn(
+                'text-xs leading-5 text-[var(--text-muted)]',
+                className,
+            )}
             {...props}
         />
     );
@@ -83,7 +88,7 @@ export function CardFooter({
     return (
         <div
             className={cn(
-                'flex items-center justify-end gap-3 border-t border-[#EEF0F2] px-6 py-4',
+                'flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] px-6 py-4',
                 className,
             )}
             {...props}

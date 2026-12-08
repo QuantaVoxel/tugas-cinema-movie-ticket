@@ -99,10 +99,10 @@ export function Tabs<T extends string = string>({
             className={cn(
                 'scrollbar-subtle max-w-full overflow-x-auto',
                 variant === 'segmented' &&
-                    'inline-flex items-center gap-1 rounded-[14px] border border-[#EEF0F2] bg-[#F3F4F6] p-1',
+                    'inline-flex items-center gap-1 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1',
                 variant === 'pills' && 'inline-flex items-center gap-1.5',
                 variant === 'underline' &&
-                    'flex items-center gap-1 border-b border-[#EEF0F2]',
+                    'flex items-center gap-1 border-b border-[var(--border-subtle)]',
                 fullWidth && 'flex w-full',
                 className,
             )}
@@ -115,17 +115,17 @@ export function Tabs<T extends string = string>({
                 const badgeClass =
                     item.badgeVariant === 'red'
                         ? isSelected && variant === 'pills'
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#E8402F]/12 text-[#C42D1E]'
+                            ? 'bg-white/20 text-[var(--text-on-accent)]'
+                            : 'border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]'
                         : item.badgeVariant === 'blue'
                           ? isSelected && variant === 'pills'
-                              ? 'bg-white/20 text-white'
-                              : 'bg-[#6DBFE6]/20 text-[#1D7FA8]'
+                              ? 'bg-white/20 text-[var(--text-on-accent)]'
+                              : 'border border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-text)]'
                           : isSelected && variant === 'pills'
-                            ? 'bg-white/20 text-white'
+                            ? 'bg-white/20 text-[var(--text-on-accent)]'
                             : isSelected && variant === 'segmented'
-                              ? 'bg-[#F3F4F6] text-[#23262D]'
-                              : 'bg-white/80 text-[#6B7078]';
+                              ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]';
 
                 return (
                     <button
@@ -148,7 +148,7 @@ export function Tabs<T extends string = string>({
                         }}
                         onKeyDown={(event) => handleKeyDown(event, index)}
                         className={cn(
-                            'focus-ring-blue relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap transition-all duration-150 ease-out select-none disabled:pointer-events-none disabled:opacity-45',
+                            'focus-ring relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap transition-all duration-150 ease-out select-none disabled:pointer-events-none disabled:opacity-45',
                             fullWidth && 'flex-1',
                             variant === 'segmented' &&
                                 cn(
@@ -157,8 +157,8 @@ export function Tabs<T extends string = string>({
                                         ? 'px-3 py-1.5 text-xs'
                                         : 'px-3.5 py-2 text-xs sm:text-[13px]',
                                     isSelected
-                                        ? 'bg-white font-semibold text-[#23262D] shadow-[0_2px_8px_rgba(30,40,60,0.08)]'
-                                        : 'font-medium text-[#6B7078] hover:text-[#23262D]',
+                                        ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-[var(--shadow-card)]'
+                                        : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                                 ),
                             variant === 'pills' &&
                                 cn(
@@ -167,8 +167,8 @@ export function Tabs<T extends string = string>({
                                         ? 'px-3 py-1.5 text-xs'
                                         : 'px-4 py-2 text-xs sm:text-[13px]',
                                     isSelected
-                                        ? 'bg-[#23262D] font-semibold text-white shadow-[0_4px_12px_rgba(35,38,45,0.18)]'
-                                        : 'bg-[#F3F4F6] font-medium text-[#6B7078] hover:bg-[#E8E9EC] hover:text-[#23262D]',
+                                        ? 'bg-[var(--accent-secondary)] font-semibold text-[var(--text-on-accent)] shadow-[0_4px_14px_var(--accent-secondary-glow)]'
+                                        : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-medium text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
                                 ),
                             variant === 'underline' &&
                                 cn(
@@ -177,8 +177,8 @@ export function Tabs<T extends string = string>({
                                         ? 'px-3 py-2 text-xs'
                                         : 'px-4 py-2.5 text-xs sm:text-[13px]',
                                     isSelected
-                                        ? 'font-semibold text-[#23262D]'
-                                        : 'font-medium text-[#6B7078] hover:bg-[#F8F8F9] hover:text-[#23262D]',
+                                        ? 'font-semibold text-[var(--text-primary)]'
+                                        : 'font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
                                 ),
                         )}
                     >
@@ -201,7 +201,7 @@ export function Tabs<T extends string = string>({
                         {variant === 'underline' && isSelected && (
                             <span
                                 aria-hidden="true"
-                                className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#E8402F]"
+                                className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[var(--accent-primary)]"
                             />
                         )}
                     </button>
@@ -230,7 +230,7 @@ export function TabPanel({
             aria-labelledby={labelledBy}
             hidden={!active}
             tabIndex={0}
-            className={cn('focus-ring-blue outline-none', className)}
+            className={cn('focus-ring outline-none', className)}
         >
             {children}
         </div>
