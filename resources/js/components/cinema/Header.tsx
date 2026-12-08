@@ -34,9 +34,9 @@ function splitTwoToneDate(label: string): { lead: string; rest: string } {
 export function Header({
     time,
     venue,
-    subtitle = 'buy tickets online',
+    subtitle = 'Pesan tiket bioskop online',
     todayLabel,
-    dateCaption = 'today is',
+    dateCaption = 'Hari ini',
     rightSlot,
     className,
 }: HeaderProps) {
@@ -45,18 +45,22 @@ export function Header({
     return (
         <header
             className={cn(
-                'flex flex-wrap items-start justify-between gap-4 bg-white px-6 pt-5 pb-3 sm:px-9 sm:pt-6 lg:pt-5 lg:pb-2.5',
+                'flex flex-wrap items-start justify-between gap-4 bg-[var(--bg-surface)] px-4 pt-4 pb-3 sm:px-7 sm:pt-5 lg:px-8 lg:pb-2.5',
                 className,
             )}
         >
-            <div>
-                <p className="text-[15px] leading-[20px] text-[#23262D]">
-                    <span className="font-bold">{time}</span>
+            <div className="min-w-0">
+                <p className="text-[15px] leading-[20px] text-[var(--text-primary)]">
+                    <span className="font-mono font-bold tabular-nums">
+                        {time}
+                    </span>
                     {venue ? (
-                        <span className="font-normal">, {venue}</span>
+                        <span className="font-medium text-[var(--text-secondary)]">
+                            , {venue}
+                        </span>
                     ) : null}
                 </p>
-                <p className="mt-0.5 text-[10px] leading-[14px] font-normal text-[#A9ADB5]">
+                <p className="mt-0.5 text-[11px] leading-[15px] font-medium text-[var(--text-muted)]">
                     {subtitle}
                 </p>
             </div>
@@ -64,11 +68,13 @@ export function Header({
             <div className="flex items-start gap-4 text-right">
                 {rightSlot}
                 <div>
-                    <p className="text-[15px] leading-[20px] text-[#23262D]">
+                    <p className="font-display text-[15px] leading-[20px] text-[var(--text-primary)]">
                         <span className="font-bold">{lead}</span>
-                        <span className="font-normal">{rest}</span>
+                        <span className="font-normal text-[var(--text-secondary)]">
+                            {rest}
+                        </span>
                     </p>
-                    <p className="mt-0.5 text-[10px] leading-[14px] font-normal text-[#A9ADB5]">
+                    <p className="mt-0.5 text-[11px] leading-[15px] font-medium text-[var(--text-muted)]">
                         {dateCaption}
                     </p>
                 </div>

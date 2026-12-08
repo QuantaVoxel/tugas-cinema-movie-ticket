@@ -17,9 +17,9 @@ export interface AppShellProps {
 }
 
 const SIZE_CLASSES: Record<AppShellSize, string> = {
-    default: 'max-w-[1040px]',
-    wide: 'max-w-[1180px]',
-    full: 'max-w-[1260px]',
+    default: 'max-w-[1280px]',
+    wide: 'max-w-[1440px]',
+    full: 'max-w-none',
 };
 
 export function AppShell({
@@ -36,19 +36,17 @@ export function AppShell({
     return (
         <div
             className={cn(
-                'min-h-screen px-0 py-0 pb-20 sm:px-5 sm:py-6 sm:pb-24 lg:flex lg:items-center lg:justify-center lg:px-6 lg:pb-6',
+                'min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:flex lg:items-center lg:justify-center lg:px-5',
                 viewportFit
-                    ? 'lg:h-screen lg:overflow-hidden lg:py-5'
-                    : 'lg:py-6',
+                    ? 'lg:h-screen lg:overflow-hidden lg:py-4'
+                    : 'lg:py-5',
             )}
         >
             <div
                 className={cn(
-                    'mx-auto flex w-full flex-col overflow-hidden bg-white shadow-[0_30px_80px_rgba(30,40,60,0.12)] sm:rounded-[28px] lg:flex-row',
+                    'mx-auto flex min-h-screen w-full flex-col bg-[var(--bg-surface)] lg:min-h-[640px] lg:flex-row lg:rounded-[24px] lg:border lg:border-[var(--border-subtle)] lg:shadow-[var(--shadow-shell)]',
                     SIZE_CLASSES[size],
-                    viewportFit
-                        ? 'lg:h-[calc(100vh-2.5rem)] lg:max-h-[820px] lg:min-h-[640px]'
-                        : 'lg:min-h-[680px]',
+                    viewportFit && 'lg:h-[calc(100vh-2rem)] lg:min-h-[600px]',
                     className,
                 )}
             >
@@ -58,7 +56,8 @@ export function AppShell({
 
                 <main
                     className={cn(
-                        'flex min-w-0 flex-1 flex-col bg-white',
+                        'flex min-w-0 flex-1 flex-col overflow-x-clip bg-[var(--bg-surface)]',
+                        !detailPanel && 'lg:rounded-r-[24px]',
                         viewportFit &&
                             'scrollbar-thin lg:min-h-0 lg:overflow-y-auto',
                         mainClassName,
@@ -70,7 +69,7 @@ export function AppShell({
                 {detailPanel && (
                     <aside
                         className={cn(
-                            'w-full shrink-0 border-t border-[#EEF0F2] bg-white lg:w-[278px] lg:border-t-0 lg:border-l',
+                            'w-full shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:w-[292px] lg:rounded-r-[24px] lg:border-t-0 lg:border-l xl:w-[312px]',
                             viewportFit &&
                                 'scrollbar-thin lg:min-h-0 lg:overflow-y-auto',
                             detailPanelClassName,
