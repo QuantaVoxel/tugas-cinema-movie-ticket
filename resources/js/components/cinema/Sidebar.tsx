@@ -300,7 +300,7 @@ export function Sidebar({
         if (url === '/' || url.startsWith('/?')) {
             return 'home';
         }
-        if (url.startsWith('/movies/search')) {
+        if (url.startsWith('/search') || url.startsWith('/movies/search')) {
             return 'search';
         }
         if (url.startsWith('/movies')) {

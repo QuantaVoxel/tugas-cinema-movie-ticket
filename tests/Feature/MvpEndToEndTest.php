@@ -628,22 +628,59 @@ it('rejects customer (403) and redirects guests across every registered /admin/*
     }
 });
 
-it('complies with DESIGN.md palette, typography tokens, and SeatMap accessibility requirements', function (): void {
+it('complies with DESIGN.md v2 dark-default/light tokens, anti-FOUC, typography, and SeatMap accessibility requirements', function (): void {
+    $appBladeSource = file_get_contents(resource_path('views/app.blade.php'));
     $seatMapSource = file_get_contents(resource_path('js/components/cinema/SeatMap.tsx'));
     $appCssSource = file_get_contents(resource_path('css/app.css'));
+    $themeSource = file_get_contents(resource_path('js/lib/theme.tsx'));
+    $sidebarLibSource = file_get_contents(resource_path('js/lib/sidebar.ts'));
+    $clientSidebarSource = file_get_contents(resource_path('js/components/cinema/Sidebar.tsx'));
+    $adminShellSource = file_get_contents(resource_path('js/components/admin/AdminShell.tsx'));
+
+    expect($appBladeSource)->toBeString()
+        ->and($appBladeSource)->toContain('data-theme="dark"')
+        ->and($appBladeSource)->toContain("'cinema-ticket:theme'")
+        ->and($appBladeSource)->toContain('localStorage.getItem(key)')
+        ->and($appBladeSource)->toContain('#0B0E14')
+        ->and($appBladeSource)->toContain('#ECEFF5');
 
     expect($seatMapSource)->toBeString()
         ->and($seatMapSource)->toContain('aria-label={ariaLabel}')
         ->and($seatMapSource)->toContain('aria-pressed={selected}')
-        ->and($seatMapSource)->toContain('isReserved')
+        ->and($seatMapSource)->toContain("state === 'reserved'")
+        ->and($seatMapSource)->toContain("state === 'buyout'")
+        ->and($seatMapSource)->toContain("state === 'selected'")
         ->and($seatMapSource)->toContain('M2.5 2.5 7.5 7.5M7.5 2.5 2.5 7.5')
-        ->and($seatMapSource)->toContain('#E8402F')
-        ->and($seatMapSource)->toContain('#6DBFE6')
-        ->and($seatMapSource)->toContain('#555A5F')
-        ->and($seatMapSource)->toContain('#E8E9EC');
+        ->and($seatMapSource)->toContain('M2.1 5.2 4.1 7.2 7.9 2.9')
+        ->and($seatMapSource)->toContain('var(--seat-available-fill)')
+        ->and($seatMapSource)->toContain('var(--seat-reserved-fill)')
+        ->and($seatMapSource)->toContain('var(--seat-buyout-fill)')
+        ->and($seatMapSource)->toContain('var(--seat-selected-fill)');
 
     expect($appCssSource)->toBeString()
-        ->and($appCssSource)->toContain("'Gilroy', 'Poppins', 'Inter'")
-        ->and(strtolower($appCssSource))->toContain('#e8402f')
-        ->and(strtolower($appCssSource))->toContain('#6dbfe6');
+        ->and($appCssSource)->toContain("[data-theme='dark']")
+        ->and($appCssSource)->toContain("[data-theme='light']")
+        ->and($appCssSource)->toContain("'Plus Jakarta Sans', 'Inter'")
+        ->and($appCssSource)->toContain("'JetBrains Mono'")
+        ->and(strtolower($appCssSource))->toContain('#d43227')
+        ->and(strtolower($appCssSource))->toContain('#0275b2')
+        ->and($appCssSource)->toContain('@media (prefers-reduced-motion: reduce)');
+
+    expect($themeSource)->toBeString()
+        ->and($themeSource)->toContain("THEME_STORAGE_KEY = 'cinema-ticket:theme'")
+        ->and($themeSource)->toContain("DEFAULT_THEME: ThemeMode = 'dark'");
+
+    expect($sidebarLibSource)->toBeString()
+        ->and($sidebarLibSource)->toContain("CLIENT_SIDEBAR_STORAGE_KEY = 'cinema-ticket:sidebar:client'")
+        ->and($sidebarLibSource)->toContain("ADMIN_SIDEBAR_STORAGE_KEY = 'cinema-ticket:sidebar:admin'");
+
+    expect($clientSidebarSource)->toBeString()
+        ->and($clientSidebarSource)->toContain('CLIENT_SIDEBAR_STORAGE_KEY')
+        ->and($clientSidebarSource)->toContain("from '@/routes'")
+        ->and($clientSidebarSource)->not->toContain('axios');
+
+    expect($adminShellSource)->toBeString()
+        ->and($adminShellSource)->toContain('ADMIN_SIDEBAR_STORAGE_KEY')
+        ->and($adminShellSource)->toContain("from '@/routes'")
+        ->and($adminShellSource)->not->toContain('axios');
 });
