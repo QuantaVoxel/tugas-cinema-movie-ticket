@@ -56,29 +56,42 @@ export function PaymentStatusPanel({
     })();
 
     return (
-        <section className="flex flex-col justify-between rounded-[20px] border border-[#EEF0F2] bg-white p-5 shadow-[0_10px_30px_rgba(30,40,60,0.05)] sm:p-6 lg:h-full lg:min-h-0">
-            <div className="scrollbar-thin space-y-4 overflow-y-auto">
+        <section className="flex h-full flex-col justify-between rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <div className="space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h2 className="text-base font-bold text-[#23262D]">
+                    <div className="min-w-0 flex-1">
+                        <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                             {statusCopy.title}
                         </h2>
-                        <p className="mt-1 text-xs leading-relaxed text-[#6B7078]">
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                             {statusCopy.description}
                         </p>
                     </div>
-                    <Badge variant={statusBadge.variant}>
+                    <Badge variant={statusBadge.variant} className="shrink-0">
                         {statusBadge.label}
                     </Badge>
                 </div>
 
+                {booking.status === 'waiting_verification' && (
+                    <div className="rounded-[16px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-4 py-3.5 text-xs">
+                        <p className="font-semibold text-[var(--status-info-text)]">
+                            Dalam Antrean Verifikasi FIFO
+                        </p>
+                        <p className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+                            Hold timer 15 menit dihentikan sementara bukti Anda
+                            diperiksa. E-Ticket akan otomatis diterbitkan begitu
+                            Admin menyetujui pembayaran.
+                        </p>
+                    </div>
+                )}
+
                 {booking.status === 'confirmed' && booking.eticket_code && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-emerald-200 bg-emerald-50 px-4 py-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-4 py-3.5">
                         <div>
-                            <p className="text-[11px] font-medium text-emerald-700">
+                            <p className="text-[11px] font-semibold text-[var(--status-success-text)]">
                                 Kode E-Ticket Resmi
                             </p>
-                            <p className="mt-0.5 font-mono text-lg font-bold tracking-wide text-emerald-900">
+                            <p className="mt-0.5 font-mono text-lg font-bold tracking-wide text-[var(--text-primary)]">
                                 {booking.eticket_code}
                             </p>
                         </div>
@@ -93,17 +106,17 @@ export function PaymentStatusPanel({
                 {booking.status === 'rejected' && (
                     <div
                         data-testid="payment-rejection-reason"
-                        className="rounded-[16px] border border-[#E8402F]/30 bg-[#FFF5F4] px-4 py-3.5"
+                        className="rounded-[16px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3.5"
                     >
-                        <p className="text-[11px] font-semibold text-[#B83225]">
+                        <p className="text-[11px] font-semibold text-[var(--status-danger-text)]">
                             Alasan Penolakan Admin
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed font-medium text-[#23262D]">
+                        <p className="mt-1 text-xs leading-relaxed font-medium text-[var(--text-primary)]">
                             {booking.rejection_reason ??
                                 'Bukti pembayaran tidak dapat diverifikasi oleh Admin.'}
                         </p>
                         {booking.verified_at && (
-                            <p className="mt-1.5 text-[11px] text-[#8A8F98]">
+                            <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
                                 Diputuskan pada{' '}
                                 {formatDateTimeId(booking.verified_at)}
                             </p>
@@ -112,35 +125,39 @@ export function PaymentStatusPanel({
                 )}
 
                 {latestPayment && (
-                    <div className="space-y-2.5 rounded-[16px] bg-[#F8F8F9] p-4 text-xs">
+                    <div className="space-y-2.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#8A8F98]">
+                            <span className="text-[var(--text-muted)]">
                                 Metode Pembayaran
                             </span>
-                            <span className="font-semibold text-[#23262D]">
+                            <span className="font-semibold text-[var(--text-primary)]">
                                 {latestPayment.payment_method_snapshot.name}
                             </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#8A8F98]">Waktu Unggah</span>
-                            <span className="font-medium text-[#23262D]">
+                            <span className="text-[var(--text-muted)]">
+                                Waktu Unggah
+                            </span>
+                            <span className="font-medium text-[var(--text-primary)]">
                                 {formatDateTimeId(latestPayment.uploaded_at)}
                             </span>
                         </div>
                         {latestPayment.sender_name && (
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-[#8A8F98]">
+                                <span className="text-[var(--text-muted)]">
                                     Nama Pengirim
                                 </span>
-                                <span className="font-medium text-[#23262D]">
+                                <span className="font-medium text-[var(--text-primary)]">
                                     {latestPayment.sender_name}
                                 </span>
                             </div>
                         )}
                         {latestPayment.customer_note && (
-                            <div className="border-t border-[#EEF0F2] pt-2">
-                                <span className="text-[#8A8F98]">Catatan:</span>
-                                <p className="mt-0.5 text-[#23262D]">
+                            <div className="border-t border-[var(--border-subtle)] pt-2">
+                                <span className="text-[var(--text-muted)]">
+                                    Catatan:
+                                </span>
+                                <p className="mt-0.5 text-[var(--text-secondary)]">
                                     {latestPayment.customer_note}
                                 </p>
                             </div>
@@ -161,7 +178,7 @@ export function PaymentStatusPanel({
                 )}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF0F2] pt-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
                 <Link href={ticketsIndex.url()}>
                     <Button variant="secondary" size="sm">
                         Lihat Tiket Saya

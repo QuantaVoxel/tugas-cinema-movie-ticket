@@ -39,7 +39,7 @@ export function PaymentProofModal({
                             href={proofUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[#E6E8EB] bg-white px-3.5 text-xs font-semibold text-[#23262D] focus-ring-blue transition-colors hover:bg-[#F3F4F6]"
+                            className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] shadow-[var(--shadow-card)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-elevated)]"
                         >
                             Buka di Tab Baru
                         </a>
@@ -56,39 +56,43 @@ export function PaymentProofModal({
             }
         >
             <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-3 rounded-[16px] bg-[#F8F8F9] p-3.5 text-xs sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-xs sm:grid-cols-3">
                     <div>
-                        <p className="text-[11px] text-[#8A8F98]">Metode</p>
-                        <p className="mt-0.5 font-semibold text-[#23262D]">
+                        <p className="text-[11px] text-[var(--text-muted)]">
+                            Metode
+                        </p>
+                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
                             {payment.payment_method_snapshot.name}
                         </p>
                     </div>
                     <div>
-                        <p className="text-[11px] text-[#8A8F98]">Nominal</p>
-                        <p className="mt-0.5 font-bold text-[#23262D]">
+                        <p className="text-[11px] text-[var(--text-muted)]">
+                            Nominal
+                        </p>
+                        <p className="mt-0.5 font-mono font-bold text-[var(--text-primary)] tabular-nums">
                             {formatCurrency(payment.amount, currency)}
                         </p>
                     </div>
                     <div>
-                        <p className="text-[11px] text-[#8A8F98]">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                             Waktu Unggah
                         </p>
-                        <p className="mt-0.5 font-medium text-[#23262D]">
+                        <p className="mt-0.5 font-medium text-[var(--text-primary)]">
                             {formatDateTimeId(payment.uploaded_at)}
                         </p>
                     </div>
                     {payment.sender_name && (
                         <div>
-                            <p className="text-[11px] text-[#8A8F98]">
+                            <p className="text-[11px] text-[var(--text-muted)]">
                                 Nama Pengirim
                             </p>
-                            <p className="mt-0.5 font-medium text-[#23262D]">
+                            <p className="mt-0.5 font-medium text-[var(--text-primary)]">
                                 {payment.sender_name}
                             </p>
                         </div>
                     )}
                     <div>
-                        <p className="text-[11px] text-[#8A8F98]">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                             Status Verifikasi
                         </p>
                         <div className="mt-1">
@@ -97,8 +101,8 @@ export function PaymentProofModal({
                                     payment.status === 'approved'
                                         ? 'success'
                                         : payment.status === 'rejected'
-                                          ? 'red'
-                                          : 'blue'
+                                          ? 'danger'
+                                          : 'info'
                                 }
                             >
                                 {payment.status === 'approved'
@@ -111,10 +115,10 @@ export function PaymentProofModal({
                     </div>
                     {payment.customer_note && (
                         <div className="sm:col-span-3">
-                            <p className="text-[11px] text-[#8A8F98]">
+                            <p className="text-[11px] text-[var(--text-muted)]">
                                 Catatan Pembeli
                             </p>
-                            <p className="mt-0.5 text-[#23262D]">
+                            <p className="mt-0.5 text-[var(--text-secondary)]">
                                 {payment.customer_note}
                             </p>
                         </div>
@@ -123,7 +127,7 @@ export function PaymentProofModal({
 
                 {proofUrl ? (
                     isPdf ? (
-                        <div className="overflow-hidden rounded-[16px] border border-[#EEF0F2] bg-[#F8F8F9]">
+                        <div className="overflow-hidden rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-seatmap)]">
                             <iframe
                                 src={proofUrl}
                                 title={`Bukti pembayaran ${bookingCode}`}
@@ -131,16 +135,16 @@ export function PaymentProofModal({
                             />
                         </div>
                     ) : (
-                        <div className="flex items-center justify-center overflow-hidden rounded-[16px] border border-[#EEF0F2] bg-[#F8F8F9] p-3">
+                        <div className="flex items-center justify-center overflow-hidden rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-seatmap)] p-3">
                             <img
                                 src={proofUrl}
                                 alt={`Bukti pembayaran ${bookingCode}`}
-                                className="max-h-[420px] w-auto rounded-[12px] object-contain shadow-[0_4px_16px_rgba(30,40,60,0.08)]"
+                                className="max-h-[420px] w-auto rounded-[12px] object-contain shadow-[var(--shadow-card)]"
                             />
                         </div>
                     )
                 ) : (
-                    <div className="rounded-[16px] border border-dashed border-[#D5D8DD] bg-[#F8F8F9] p-6 text-center text-xs text-[#8A8F98]">
+                    <div className="rounded-[16px] border border-dashed border-[var(--border-control)] bg-[var(--bg-elevated)] p-6 text-center text-xs text-[var(--text-muted)]">
                         Pratinjau berkas bukti pembayaran tidak tersedia.
                     </div>
                 )}

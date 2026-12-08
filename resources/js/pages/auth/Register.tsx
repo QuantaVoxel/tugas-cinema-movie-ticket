@@ -1,36 +1,9 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/Auth/RegisterController';
-import { Button, Input } from '@/components/ui';
+import { BrandShieldMark } from '@/components/navigation/SidebarPrimitives';
+import { Button, Input, ThemeToggle } from '@/components/ui';
 import { home, login } from '@/routes';
-
-function ShieldBrandLogo() {
-    return (
-        <svg
-            width="36"
-            height="36"
-            viewBox="0 0 36 36"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-        >
-            <path
-                d="M18 3.5L6.5 8v8.4c0 7.2 4.8 13.7 11.5 15.6 6.7-1.9 11.5-8.4 11.5-15.6V8L18 3.5Z"
-                stroke="#E8402F"
-                strokeOpacity="0.3"
-                strokeWidth="1.25"
-            />
-            <path
-                d="M18 6.2L9 9.7v6.6c0 5.6 3.7 10.7 9 12.2 5.3-1.5 9-6.6 9-12.2V9.7L18 6.2Z"
-                fill="#E8402F"
-            />
-            <path
-                d="M13.5 21V13.8h1.9l2.6 4.2 2.6-4.2h1.9V21h-1.7v-4.3l-2.1 3.3h-1.4l-2.1-3.3V21h-1.7Z"
-                fill="#FFFFFF"
-            />
-        </svg>
-    );
-}
 
 export default function Register() {
     const [showPassword, setShowPassword] = useState(false);
@@ -39,41 +12,44 @@ export default function Register() {
         <>
             <Head title="Daftar Akun" />
 
-            <div className="flex min-h-screen items-center justify-center bg-[#EEF0F3] px-4 py-4 sm:px-6 sm:py-6">
-                <div className="w-full max-w-[520px] overflow-hidden rounded-[28px] border border-[#EEF0F2] bg-white shadow-[0_30px_80px_rgba(30,40,60,0.12)]">
-                    <div className="flex items-center justify-between border-b border-[#EEF0F2] px-7 py-4 sm:px-8">
+            <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-4 text-[var(--text-primary)] sm:px-6 sm:py-6">
+                <div className="w-full max-w-[520px] overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-shell)]">
+                    <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-4 sm:px-7">
                         <Link
                             href={home.url()}
-                            className="inline-flex items-center gap-3 rounded-[12px]"
+                            className="inline-flex items-center gap-3 rounded-[12px] focus-ring"
                         >
-                            <ShieldBrandLogo />
+                            <BrandShieldMark size="md" />
                             <div>
-                                <p className="text-sm leading-tight font-bold text-[#23262D]">
+                                <p className="font-display text-sm leading-tight font-bold text-[var(--text-primary)]">
                                     Cinema Ticket
                                 </p>
-                                <p className="text-[11px] text-[#8A8F98]">
-                                    buy tickets online
+                                <p className="text-[11px] text-[var(--text-muted)]">
+                                    Pesan tiket bioskop online
                                 </p>
                             </div>
                         </Link>
 
-                        <Link
-                            href={home.url()}
-                            className="rounded-[10px] bg-[#F3F4F6] px-3 py-1.5 text-xs font-medium text-[#6B7078] transition-colors hover:bg-[#E8E9EC] hover:text-[#23262D]"
-                        >
-                            Beranda
-                        </Link>
+                        <div className="flex items-center gap-2">
+                            <ThemeToggle variant="compact" size="sm" />
+                            <Link
+                                href={home.url()}
+                                className="inline-flex h-9 items-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-secondary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                            >
+                                Beranda
+                            </Link>
+                        </div>
                     </div>
 
-                    <div className="space-y-4 px-7 py-5 sm:px-8 sm:py-6">
+                    <div className="space-y-4 px-6 py-5 sm:px-7 sm:py-6">
                         <div className="space-y-1">
-                            <h1 className="text-[22px] leading-7 text-[#23262D]">
+                            <h1 className="font-display text-[22px] leading-7 tracking-[-0.02em] text-[var(--text-primary)]">
                                 <span className="font-bold">Daftar</span>{' '}
-                                <span className="font-normal text-[#6B7078]">
+                                <span className="font-normal text-[var(--text-secondary)]">
                                     Akun Pembeli
                                 </span>
                             </h1>
-                            <p className="text-xs leading-5 text-[#6B7078]">
+                            <p className="text-xs leading-5 text-[var(--text-secondary)]">
                                 Buat akun pelanggan untuk memilih kursi favorit,
                                 mengunggah bukti bayar, dan menyimpan e-ticket.
                             </p>
@@ -148,7 +124,7 @@ export default function Register() {
                                         />
                                     </div>
 
-                                    <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs text-[#6B7078]">
+                                    <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs text-[var(--text-secondary)]">
                                         <input
                                             type="checkbox"
                                             checked={showPassword}
@@ -157,7 +133,7 @@ export default function Register() {
                                                     e.target.checked,
                                                 )
                                             }
-                                            className="h-4 w-4 rounded-[4px] border-[#E6E8EB] text-[#E8402F] accent-[#E8402F]"
+                                            className="h-4 w-4 rounded-[4px] border-[var(--border-control)] bg-[var(--bg-surface)] accent-[var(--accent-primary)]"
                                         />
                                         <span>Tampilkan kata sandi</span>
                                     </label>
@@ -176,11 +152,11 @@ export default function Register() {
                         </Form>
                     </div>
 
-                    <div className="border-t border-[#EEF0F2] bg-[#F8F8F9] px-7 py-3.5 text-center text-xs text-[#6B7078] sm:px-8">
+                    <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-6 py-3.5 text-center text-xs text-[var(--text-secondary)] sm:px-7">
                         Sudah mempunyai akun?{' '}
                         <Link
                             href={login.url()}
-                            className="font-semibold text-[#3FA9D8] transition-colors hover:text-[#23262D]"
+                            className="rounded-[6px] font-semibold text-[var(--accent-secondary-ink)] focus-ring transition-colors hover:text-[var(--text-primary)] hover:underline"
                         >
                             Masuk di sini
                         </Link>

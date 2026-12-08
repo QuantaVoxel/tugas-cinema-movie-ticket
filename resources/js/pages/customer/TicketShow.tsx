@@ -8,6 +8,7 @@ import {
     PaymentProofModal,
     formatDateTimeId,
 } from '@/components/customer/payment';
+import { BrandShieldMark } from '@/components/navigation/SidebarPrimitives';
 import { Badge, Button } from '@/components/ui';
 import { formatCurrency } from '@/lib/format';
 import { home } from '@/routes';
@@ -47,6 +48,7 @@ interface TicketShowProps {
 /**
  * Deterministic 11x11 verification matrix SVG generated locally from the ticket code
  * so E-Tickets work offline without external QR API requests.
+ * Keeps an explicit crisp #FFFFFF pad even in Dark Mode for optical scanner reliability.
  */
 function LocalVerificationMatrix({ seed }: { seed: string }) {
     const size = 11;
@@ -83,34 +85,36 @@ function LocalVerificationMatrix({ seed }: { seed: string }) {
     }, [seed]);
 
     return (
-        <svg
-            width="144"
-            height="144"
-            viewBox={`0 0 ${size * 10} ${size * 10}`}
-            role="img"
-            aria-label={`Kode verifikasi ${seed}`}
-            className="shrink-0 rounded-[14px] border border-[#EEF0F2] bg-white p-2 shadow-[0_6px_18px_rgba(30,40,60,0.06)]"
-        >
-            {cells.map((filled, index) => {
-                if (!filled) {
-                    return null;
-                }
-                const row = Math.floor(index / size);
-                const col = index % size;
+        <div className="inline-flex shrink-0 rounded-[14px] border border-[var(--border-subtle)] bg-white p-3 shadow-[var(--shadow-card)]">
+            <svg
+                width="144"
+                height="144"
+                viewBox={`0 0 ${size * 10} ${size * 10}`}
+                role="img"
+                aria-label={`Kode verifikasi ${seed}`}
+                className="block"
+            >
+                {cells.map((filled, index) => {
+                    if (!filled) {
+                        return null;
+                    }
+                    const row = Math.floor(index / size);
+                    const col = index % size;
 
-                return (
-                    <rect
-                        key={index}
-                        x={col * 10 + 1}
-                        y={row * 10 + 1}
-                        width="8"
-                        height="8"
-                        rx="2"
-                        fill="#23262D"
-                    />
-                );
-            })}
-        </svg>
+                    return (
+                        <rect
+                            key={index}
+                            x={col * 10 + 1}
+                            y={row * 10 + 1}
+                            width="8"
+                            height="8"
+                            rx="2"
+                            fill="#141821"
+                        />
+                    );
+                })}
+            </svg>
+        </div>
     );
 }
 
@@ -143,12 +147,7 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
     };
 
     return (
-        <AppShell
-            activeNav="tickets"
-            size="wide"
-            viewportFit
-            mainClassName="lg:overflow-hidden"
-        >
+        <AppShell activeNav="tickets" size="wide">
             <Head
                 title={
                     eTicket
@@ -157,22 +156,22 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                 }
             />
 
-            <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex flex-1 flex-col">
                 {/* Compact Header */}
-                <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#EEF0F2] bg-white px-5 py-3.5 sm:px-7 print:hidden">
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-7 print:hidden">
                     <div className="flex min-w-0 flex-wrap items-center gap-3">
                         <Link
                             href={ticketsIndex.url()}
-                            className="inline-flex items-center gap-1 rounded-[10px] bg-[#F3F4F6] px-2.5 py-1.5 text-xs font-medium text-[#6B7078] transition-colors hover:bg-[#E8E9EC] hover:text-[#23262D]"
+                            className="inline-flex min-h-9 items-center gap-1 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                         >
                             &larr; Tiket Saya
                         </Link>
                         <div className="flex min-w-0 flex-wrap items-center gap-2">
-                            <h1 className="text-lg leading-6 text-[#23262D]">
+                            <h1 className="font-display text-lg leading-6 tracking-[-0.015em] text-[var(--text-primary)]">
                                 <span className="font-bold">
                                     {eTicket ? 'E-Ticket' : 'Detail Pesanan'}
                                 </span>{' '}
-                                <span className="font-mono text-base font-normal text-[#6B7078]">
+                                <span className="font-mono text-base font-medium text-[var(--text-secondary)]">
                                     {eTicket?.eticket_code ??
                                         booking.booking_code}
                                 </span>
@@ -180,7 +179,7 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                             <Badge
                                 variant={
                                     booking.status === 'confirmed'
-                                        ? 'blue'
+                                        ? 'info'
                                         : statusBadge.variant
                                 }
                             >
@@ -213,34 +212,32 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                     </div>
                 </header>
 
-                {/* Viewport-Fit Body */}
-                <div className="flex scrollbar-thin min-h-0 flex-1 items-center justify-center overflow-y-auto bg-[#F8F8F9] p-4 sm:p-6 print:block print:bg-white print:p-0">
+                {/* Boarding Pass / Detail Body */}
+                <div className="flex flex-1 items-center justify-center bg-[var(--bg-seatmap)] p-4 sm:p-6 print:block print:bg-white print:p-0">
                     {booking.status === 'confirmed' && eTicket ? (
                         <div
                             data-testid="eticket-card"
-                            className="grid w-full max-w-[940px] grid-cols-1 overflow-hidden rounded-[24px] border border-[#EEF0F2] bg-white shadow-[0_20px_55px_rgba(30,40,60,0.10)] lg:grid-cols-12 print:grid-cols-12 print:shadow-none"
+                            className="grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-elevated)] lg:grid-cols-12 print:grid-cols-12 print:border-slate-300 print:shadow-none"
                         >
                             {/* Left Column: Movie, Venue, Schedule, Seats & Payment Info */}
-                            <div className="flex flex-col justify-between gap-5 p-5 sm:p-6 lg:col-span-7 print:col-span-7">
+                            <div className="flex flex-col justify-between gap-5 p-5 sm:p-7 lg:col-span-7 print:col-span-7">
                                 <div className="space-y-5">
                                     {/* Brand Strip */}
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0F2] pb-4">
-                                        <div className="flex items-center gap-2.5">
-                                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#E8402F] text-xs font-bold text-white shadow-[0_6px_16px_rgba(232,64,47,0.30)]">
-                                                M
-                                            </span>
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
+                                        <div className="flex items-center gap-3">
+                                            <BrandShieldMark size="sm" />
                                             <div>
-                                                <p className="text-xs font-bold text-[#23262D]">
+                                                <p className="font-display text-xs font-bold text-[var(--text-primary)]">
                                                     Cinema Ticket E-Ticket
                                                 </p>
-                                                <p className="text-[11px] text-[#8A8F98]">
+                                                <p className="text-[11px] text-[var(--text-muted)]">
                                                     Tiket masuk resmi
                                                     terverifikasi
                                                 </p>
                                             </div>
                                         </div>
 
-                                        <span className="inline-flex items-center rounded-[10px] bg-[#6DBFE6] px-2.5 py-1 text-[10px] font-bold tracking-wider text-white uppercase">
+                                        <span className="inline-flex items-center rounded-[10px] bg-[var(--accent-secondary)] px-3 py-1 text-[10px] font-bold tracking-wider text-[var(--text-on-accent)] uppercase shadow-[0_4px_12px_var(--accent-secondary-glow)]">
                                             LUNAS / BUYOUT
                                         </span>
                                     </div>
@@ -251,10 +248,10 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                             <img
                                                 src={showtime.movie.poster_url}
                                                 alt={eTicket.movie_title}
-                                                className="h-28 w-20 shrink-0 rounded-[12px] object-cover shadow-[0_6px_18px_rgba(30,40,60,0.12)]"
+                                                className="h-28 w-20 shrink-0 rounded-[12px] border border-[var(--border-subtle)] object-cover shadow-[var(--shadow-card)]"
                                             />
                                         ) : (
-                                            <div className="flex h-28 w-20 shrink-0 items-center justify-center rounded-[12px] bg-[#EDEEF0] text-sm font-bold text-[#6B7078]">
+                                            <div className="flex h-28 w-20 shrink-0 items-center justify-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-display text-sm font-bold text-[var(--text-secondary)]">
                                                 {eTicket.movie_title
                                                     .slice(0, 2)
                                                     .toUpperCase()}
@@ -262,35 +259,35 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                         )}
 
                                         <div className="min-w-0 flex-1 space-y-1.5">
-                                            <h2 className="text-lg leading-snug font-bold text-[#23262D] sm:text-xl">
+                                            <h2 className="font-display text-lg leading-snug font-bold text-[var(--text-primary)] sm:text-xl">
                                                 {eTicket.movie_title}
                                             </h2>
                                             {showtime?.movie.genres &&
                                                 showtime.movie.genres.length >
                                                     0 && (
-                                                    <p className="text-xs text-[#8A8F98]">
+                                                    <p className="text-xs text-[var(--text-muted)]">
                                                         {showtime.movie.genres.join(
                                                             ', ',
                                                         )}
                                                         {showtime.movie
                                                             .duration_minutes
-                                                            ? ` · ${showtime.movie.duration_minutes} min`
+                                                            ? ` · ${showtime.movie.duration_minutes} mnt`
                                                             : ''}
                                                     </p>
                                                 )}
 
-                                            <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2">
+                                            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
                                                 <div>
-                                                    <p className="text-[10px] font-medium tracking-wider text-[#8A8F98] uppercase">
+                                                    <p className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                                                         Bioskop &amp; Studio
                                                     </p>
-                                                    <p className="mt-0.5 text-xs font-bold text-[#23262D]">
+                                                    <p className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
                                                         {eTicket.cinema_name} ·{' '}
                                                         {eTicket.studio_name}
                                                     </p>
                                                     {showtime?.studio.cinema
                                                         .city && (
-                                                        <p className="text-[11px] text-[#6B7078]">
+                                                        <p className="text-[11px] text-[var(--text-secondary)]">
                                                             {
                                                                 showtime.studio
                                                                     .cinema.city
@@ -300,15 +297,15 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                                 </div>
 
                                                 <div>
-                                                    <p className="text-[10px] font-medium tracking-wider text-[#8A8F98] uppercase">
+                                                    <p className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                                                         Jadwal Tayang
                                                     </p>
-                                                    <p className="mt-0.5 text-xs font-bold text-[#23262D]">
+                                                    <p className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
                                                         {
                                                             eTicket.show_date_formatted
                                                         }
                                                     </p>
-                                                    <p className="text-xs font-semibold text-[#1D7FA8]">
+                                                    <p className="font-mono text-xs font-semibold text-[var(--accent-secondary-ink)] tabular-nums">
                                                         Pukul{' '}
                                                         {eTicket.starts_at_time}
                                                         {showtime?.ends_at_time
@@ -321,9 +318,9 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                     </div>
 
                                     {/* Seats & Payment Summary Box */}
-                                    <div className="grid grid-cols-1 gap-3.5 rounded-[16px] bg-[#F8F8F9] p-4 sm:grid-cols-3">
+                                    <div className="grid grid-cols-1 gap-4 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-3">
                                         <div className="sm:col-span-2">
-                                            <p className="text-[10px] font-medium tracking-wider text-[#8A8F98] uppercase">
+                                            <p className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                                                 Kursi Terkonfirmasi (
                                                 {seats.length})
                                             </p>
@@ -331,13 +328,13 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                                 {seats.map((seat) => (
                                                     <span
                                                         key={seat.id}
-                                                        className="inline-flex items-center gap-1.5 rounded-[9px] bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#23262D] shadow-[0_2px_6px_rgba(30,40,60,0.05)]"
+                                                        className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-card)]"
                                                     >
-                                                        <span className="h-2 w-2 rounded-full bg-[#6DBFE6]" />
+                                                        <span className="h-2 w-2 rounded-full bg-[var(--accent-secondary-ink)]" />
                                                         <span>
                                                             {seat.seat_code}
                                                         </span>
-                                                        <span className="font-sans text-[10px] font-medium text-[#8A8F98]">
+                                                        <span className="font-sans text-[10px] font-semibold text-[var(--text-muted)]">
                                                             {seat.seat_type ===
                                                             'vip'
                                                                 ? 'VIP'
@@ -349,16 +346,16 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                         </div>
 
                                         <div className="sm:text-right">
-                                            <p className="text-[10px] font-medium tracking-wider text-[#8A8F98] uppercase">
+                                            <p className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                                                 Total Dibayar
                                             </p>
-                                            <p className="mt-1 text-base font-bold text-[#23262D] tabular-nums">
+                                            <p className="mt-1 font-mono text-base font-bold text-[var(--text-primary)] tabular-nums">
                                                 {formatCurrency(
                                                     eTicket.total_amount,
                                                     props.currency,
                                                 )}
                                             </p>
-                                            <p className="text-[11px] text-[#8A8F98]">
+                                            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                                                 a.n. {eTicket.holder_name}
                                             </p>
                                         </div>
@@ -366,10 +363,10 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                 </div>
 
                                 {/* Bottom Utility Links */}
-                                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF0F2] pt-3.5 text-xs print:hidden">
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3.5 text-xs print:hidden">
                                     <Link
                                         href={bookingShow.url(booking.id)}
-                                        className="font-medium text-[#6B7078] transition-colors hover:text-[#23262D]"
+                                        className="rounded-[8px] font-medium text-[var(--text-secondary)] focus-ring transition-colors hover:text-[var(--text-primary)]"
                                     >
                                         Lihat Rincian Pembayaran &rarr;
                                     </Link>
@@ -380,7 +377,7 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                             onClick={() =>
                                                 setProofModalOpen(true)
                                             }
-                                            className="cursor-pointer font-semibold text-[#1D7FA8] focus-ring-blue hover:underline"
+                                            className="cursor-pointer rounded-[8px] font-semibold text-[var(--accent-secondary-ink)] focus-ring hover:underline"
                                         >
                                             Pratinjau Bukti Bayar
                                         </button>
@@ -389,25 +386,25 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                             </div>
 
                             {/* Right Column: Prominent E-Ticket Code + Scannable Matrix + Actions */}
-                            <div className="relative flex flex-col items-center justify-between gap-4 border-t-2 border-dashed border-[#E6E8EB] bg-[#F8F8F9]/75 p-5 text-center sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l-2 print:col-span-5 print:border-t-0 print:border-l-2">
+                            <div className="relative flex flex-col items-center justify-between gap-4 border-t-2 border-dashed border-[var(--border-control)]/50 bg-[var(--bg-elevated)] p-5 text-center sm:p-7 lg:col-span-5 lg:border-t-0 lg:border-l-2 print:col-span-5 print:border-t-0 print:border-l-2">
                                 {/* Ticket Perforation Notches */}
                                 <span
                                     aria-hidden="true"
-                                    className="hidden lg:absolute lg:-top-3 lg:-left-3 lg:block lg:h-6 lg:w-6 lg:rounded-full lg:border lg:border-[#EEF0F2] lg:bg-[#F8F8F9] print:hidden"
+                                    className="hidden lg:absolute lg:-top-3 lg:-left-3 lg:block lg:h-6 lg:w-6 lg:rounded-full lg:border lg:border-[var(--border-subtle)] lg:bg-[var(--bg-seatmap)] print:hidden"
                                 />
                                 <span
                                     aria-hidden="true"
-                                    className="hidden lg:absolute lg:-bottom-3 lg:-left-3 lg:block lg:h-6 lg:w-6 lg:rounded-full lg:border lg:border-[#EEF0F2] lg:bg-[#F8F8F9] print:hidden"
+                                    className="hidden lg:absolute lg:-bottom-3 lg:-left-3 lg:block lg:h-6 lg:w-6 lg:rounded-full lg:border lg:border-[var(--border-subtle)] lg:bg-[var(--bg-seatmap)] print:hidden"
                                 />
 
                                 <div className="space-y-1">
-                                    <p className="text-[10px] font-semibold tracking-wider text-[#8A8F98] uppercase">
+                                    <p className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                                         Kode E-Ticket
                                     </p>
-                                    <p className="font-mono text-xl font-bold tracking-wider text-[#23262D]">
+                                    <p className="font-mono text-xl font-bold tracking-wider text-[var(--text-primary)] tabular-nums">
                                         {eTicket.eticket_code}
                                     </p>
-                                    <p className="font-mono text-[11px] text-[#6B7078]">
+                                    <p className="font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                                         Booking: {eTicket.booking_code}
                                     </p>
                                 </div>
@@ -417,16 +414,16 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                 />
 
                                 <div className="w-full space-y-3">
-                                    <div className="space-y-0.5 text-[11px] text-[#6B7078]">
+                                    <div className="space-y-1 text-[11px] text-[var(--text-secondary)]">
                                         <p>
                                             Disetujui:{' '}
-                                            <strong className="font-semibold text-[#23262D]">
+                                            <strong className="font-semibold text-[var(--text-primary)]">
                                                 {formatDateTimeId(
                                                     eTicket.confirmed_at,
                                                 )}
                                             </strong>
                                         </p>
-                                        <p className="text-[#8A8F98]">
+                                        <p className="text-[var(--text-muted)]">
                                             Tunjukkan kode ini kepada petugas
                                             pintu studio saat masuk.
                                         </p>
@@ -461,12 +458,12 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                         </div>
                     ) : (
                         /* Non-confirmed states (rejected, pending_payment, waiting_verification, expired, cancelled) */
-                        <div className="grid w-full max-w-[880px] grid-cols-1 overflow-hidden rounded-[24px] border border-[#EEF0F2] bg-white shadow-[0_16px_45px_rgba(30,40,60,0.08)] lg:grid-cols-12">
+                        <div className="grid w-full max-w-[880px] grid-cols-1 overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-elevated)] lg:grid-cols-12">
                             {/* Left Summary */}
-                            <div className="flex flex-col justify-between gap-4 border-b border-[#EEF0F2] bg-[#F8F8F9]/60 p-5 sm:p-6 lg:col-span-5 lg:border-r lg:border-b-0">
+                            <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 sm:p-6 lg:col-span-5 lg:border-r lg:border-b-0">
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="font-mono text-xs font-semibold text-[#6B7078]">
+                                        <span className="font-mono text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                                             {booking.booking_code}
                                         </span>
                                         <Badge variant={statusBadge.variant}>
@@ -483,10 +480,10 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                                             .poster_url
                                                     }
                                                     alt={showtime.movie.title}
-                                                    className="h-24 w-16 shrink-0 rounded-[10px] object-cover shadow-[0_4px_12px_rgba(30,40,60,0.08)]"
+                                                    className="h-24 w-16 shrink-0 rounded-[10px] border border-[var(--border-subtle)] object-cover shadow-[var(--shadow-card)]"
                                                 />
                                             ) : (
-                                                <div className="flex h-24 w-16 shrink-0 items-center justify-center rounded-[10px] bg-[#E8E9EC] text-xs font-bold text-[#6B7078]">
+                                                <div className="flex h-24 w-16 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-display text-xs font-bold text-[var(--text-secondary)]">
                                                     {showtime.movie.title
                                                         .slice(0, 2)
                                                         .toUpperCase()}
@@ -494,17 +491,17 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                             )}
 
                                             <div className="min-w-0 space-y-1">
-                                                <h2 className="text-sm leading-snug font-bold text-[#23262D]">
+                                                <h2 className="font-display text-sm leading-snug font-bold text-[var(--text-primary)]">
                                                     {showtime.movie.title}
                                                 </h2>
-                                                <p className="text-xs text-[#6B7078]">
+                                                <p className="text-xs text-[var(--text-secondary)]">
                                                     {
                                                         showtime.studio.cinema
                                                             .name
                                                     }{' '}
                                                     · {showtime.studio.name}
                                                 </p>
-                                                <p className="text-xs font-semibold text-[#23262D]">
+                                                <p className="font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
                                                     {showtime.formatted_date ??
                                                         showtime.show_date}{' '}
                                                     · {showtime.starts_at_time}
@@ -514,14 +511,14 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                     )}
 
                                     <div className="space-y-1.5">
-                                        <p className="text-[11px] font-medium text-[#8A8F98]">
+                                        <p className="text-[11px] font-medium text-[var(--text-muted)]">
                                             Kursi ({seats.length})
                                         </p>
                                         <div className="flex flex-wrap gap-1.5">
                                             {seats.map((seat) => (
                                                 <span
                                                     key={seat.id}
-                                                    className="rounded-[8px] bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#23262D] shadow-[0_1px_4px_rgba(30,40,60,0.05)]"
+                                                    className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-card)]"
                                                 >
                                                     {seat.seat_code}
                                                 </span>
@@ -530,11 +527,11 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                     </div>
                                 </div>
 
-                                <div className="border-t border-[#EEF0F2] pt-3">
-                                    <p className="text-[11px] text-[#8A8F98]">
+                                <div className="border-t border-[var(--border-subtle)] pt-3">
+                                    <p className="text-[11px] text-[var(--text-muted)]">
                                         Total Tagihan
                                     </p>
-                                    <p className="text-lg font-bold text-[#23262D] tabular-nums">
+                                    <p className="font-mono text-lg font-bold text-[var(--text-primary)] tabular-nums">
                                         {formatCurrency(
                                             booking.total_amount,
                                             props.currency,
@@ -547,7 +544,7 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                             <div className="flex flex-col justify-between gap-5 p-5 sm:p-6 lg:col-span-7">
                                 <div className="space-y-4">
                                     <div>
-                                        <h2 className="text-base font-bold text-[#23262D]">
+                                        <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                                             {booking.status === 'rejected'
                                                 ? 'Pembayaran Ditolak Admin'
                                                 : booking.status ===
@@ -561,7 +558,7 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                                       ? 'Pesanan Kedaluwarsa'
                                                       : 'Pesanan Dibatalkan'}
                                         </h2>
-                                        <p className="mt-1 text-xs leading-relaxed text-[#6B7078]">
+                                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                                             {booking.status === 'rejected'
                                                 ? `Pesanan ${booking.booking_code} tidak dapat dikonfirmasi dan kursi telah dilepas kembali ke peta kursi.`
                                                 : booking.status ===
@@ -577,17 +574,17 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                     {booking.status === 'rejected' && (
                                         <div
                                             data-testid="rejection-reason-box"
-                                            className="rounded-[16px] border border-[#E8402F]/25 bg-[#FFF5F4] p-4"
+                                            className="rounded-[16px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-4"
                                         >
-                                            <p className="text-[11px] font-semibold tracking-wider text-[#B83225] uppercase">
+                                            <p className="text-[11px] font-semibold tracking-wider text-[var(--status-danger-text)] uppercase">
                                                 Alasan Penolakan Admin
                                             </p>
-                                            <p className="mt-1.5 text-sm leading-relaxed font-medium text-[#23262D]">
+                                            <p className="mt-1.5 text-sm leading-relaxed font-medium text-[var(--text-primary)]">
                                                 {booking.rejection_reason ??
                                                     'Bukti pembayaran tidak dapat diverifikasi.'}
                                             </p>
                                             {booking.verified_at && (
-                                                <p className="mt-2 text-[11px] text-[#8A8F98]">
+                                                <p className="mt-2 text-[11px] text-[var(--text-muted)]">
                                                     Diputuskan pada{' '}
                                                     {formatDateTimeId(
                                                         booking.verified_at,
@@ -598,12 +595,12 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                     )}
 
                                     {hasProof && (
-                                        <div className="flex items-center justify-between gap-3 rounded-[14px] bg-[#F8F8F9] px-4 py-3 text-xs">
+                                        <div className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-xs">
                                             <div className="min-w-0">
-                                                <p className="font-semibold text-[#23262D]">
+                                                <p className="font-semibold text-[var(--text-primary)]">
                                                     Bukti Pembayaran Tersedia
                                                 </p>
-                                                <p className="truncate text-[11px] text-[#8A8F98]">
+                                                <p className="truncate text-[11px] text-[var(--text-muted)]">
                                                     {
                                                         booking.latest_payment
                                                             ?.payment_method_snapshot
@@ -625,7 +622,7 @@ export default function TicketShow({ booking, eTicket }: TicketShowProps) {
                                     )}
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-2.5 border-t border-[#EEF0F2] pt-4">
+                                <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--border-subtle)] pt-4">
                                     {booking.status === 'pending_payment' ||
                                     booking.status ===
                                         'waiting_verification' ? (

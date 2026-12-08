@@ -23,6 +23,43 @@ const ORDERED_TYPES: readonly PaymentMethodType[] = [
     'qris',
 ];
 
+function CopyIcon({ copied }: { copied: boolean }) {
+    if (copied) {
+        return (
+            <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+                <polyline points="20 6 9 17 4 12" />
+            </svg>
+        );
+    }
+
+    return (
+        <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <rect width="14" height="14" x="8" y="8" rx="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </svg>
+    );
+}
+
 export function PaymentMethodPicker({
     paymentMethods,
     selectedMethodId,
@@ -78,23 +115,27 @@ export function PaymentMethodPicker({
 
     if (paymentMethods.length === 0) {
         return (
-            <div className="rounded-[16px] border border-dashed border-[#D5D8DD] bg-[#F8F8F9] p-5 text-center">
-                <p className="text-xs font-semibold text-[#23262D]">
+            <div className="rounded-[16px] border border-dashed border-[var(--border-control)] bg-[var(--bg-elevated)] p-6 text-center">
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
                     Belum ada metode pembayaran manual yang aktif.
                 </p>
-                <p className="mt-1 text-[11px] text-[#8A8F98]">
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
                     Silakan hubungi Admin bioskop untuk informasi pembayaran.
                 </p>
             </div>
         );
     }
 
+    const isMethodAmountCopied = copiedKey === 'method-amount';
+    const isAccountCopied =
+        selectedMethod !== null && copiedKey === `method-${selectedMethod.id}`;
+
     return (
-        <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm text-[#23262D]">
+        <div className="space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <h2 className="font-display text-sm text-[var(--text-primary)]">
                     <span className="font-bold">1. Pilih</span>{' '}
-                    <span className="font-normal text-[#6B7078]">
+                    <span className="font-normal text-[var(--text-secondary)]">
                         Metode &amp; Instruksi Bayar
                     </span>
                 </h2>
@@ -114,7 +155,7 @@ export function PaymentMethodPicker({
                 <div
                     role="radiogroup"
                     aria-label="Pilih penyedia pembayaran"
-                    className="flex flex-wrap items-center gap-1.5"
+                    className="flex flex-wrap items-center gap-2"
                 >
                     {methodsInCategory.map((method) => {
                         const isSelected = selectedMethod?.id === method.id;
@@ -127,21 +168,25 @@ export function PaymentMethodPicker({
                                 aria-checked={isSelected}
                                 onClick={() => onSelectMethod(method.id)}
                                 className={cn(
-                                    'inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-semibold focus-ring-blue transition-all duration-150',
+                                    'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[10px] border px-3.5 py-1.5 text-xs font-semibold focus-ring transition-all duration-150',
                                     isSelected
-                                        ? 'border-[#3FA9D8] bg-[#6DBFE6]/12 text-[#1D7FA8]'
-                                        : 'border-[#EEF0F2] bg-[#F8F8F9] text-[#6B7078] hover:border-[#D5D8DD] hover:text-[#23262D]',
+                                        ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] text-[var(--text-primary)] shadow-[var(--shadow-card)]'
+                                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:text-[var(--text-primary)]',
                                 )}
                             >
                                 <span
                                     className={cn(
-                                        'h-2 w-2 rounded-full',
+                                        'flex h-3.5 w-3.5 items-center justify-center rounded-full border',
                                         isSelected
-                                            ? 'bg-[#3FA9D8]'
-                                            : 'bg-[#C9CCD2]',
+                                            ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary)]'
+                                            : 'border-[var(--border-control)] bg-[var(--bg-surface)]',
                                     )}
                                     aria-hidden="true"
-                                />
+                                >
+                                    {isSelected && (
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-on-accent)]" />
+                                    )}
+                                </span>
                                 <span>{method.name}</span>
                             </button>
                         );
@@ -151,10 +196,10 @@ export function PaymentMethodPicker({
 
             {/* Focused Selected Method Instruction Card */}
             {selectedMethod && (
-                <div className="rounded-[16px] border border-[#6DBFE6]/40 bg-[#F8F8F9] p-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#23262D]">
+                <div className="rounded-[16px] border border-[var(--status-info-border)] bg-[var(--bg-elevated)] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-display text-sm font-bold text-[var(--text-primary)]">
                                 {selectedMethod.name}
                             </span>
                             <Badge
@@ -176,21 +221,29 @@ export function PaymentMethodPicker({
                             onClick={() =>
                                 onCopy('method-amount', String(totalAmount))
                             }
-                            className="cursor-pointer rounded-[8px] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1D7FA8] shadow-[0_1px_4px_rgba(30,40,60,0.06)] focus-ring-blue transition-colors hover:bg-[#6DBFE6]/10"
+                            className={cn(
+                                'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold focus-ring transition-colors',
+                                isMethodAmountCopied
+                                    ? 'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]'
+                                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent-secondary-ink)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)]',
+                            )}
                         >
-                            {copiedKey === 'method-amount'
-                                ? 'Nominal Tersalin!'
-                                : `Salin ${formatCurrency(totalAmount, currency)}`}
+                            <CopyIcon copied={isMethodAmountCopied} />
+                            <span className="font-mono tabular-nums">
+                                {isMethodAmountCopied
+                                    ? 'Nominal Tersalin!'
+                                    : `Salin ${formatCurrency(totalAmount, currency)}`}
+                            </span>
                         </button>
                     </div>
 
                     {selectedMethod.type === 'qris' ? (
-                        <div className="mt-2.5 flex flex-wrap items-center gap-3.5 rounded-[12px] bg-white p-3">
+                        <div className="mt-3 flex flex-wrap items-center gap-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
                             {selectedMethod.qr_code_url ? (
                                 <button
                                     type="button"
                                     onClick={() => onPreviewQr(selectedMethod)}
-                                    className="h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-[10px] border border-[#E6E8EB] bg-white p-1 focus-ring-blue transition-transform hover:scale-105"
+                                    className="h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-white p-1.5 shadow-[var(--shadow-card)] focus-ring transition-transform hover:scale-105"
                                     aria-label={`Perbesar QRIS ${selectedMethod.name}`}
                                 >
                                     <img
@@ -200,52 +253,56 @@ export function PaymentMethodPicker({
                                     />
                                 </button>
                             ) : (
-                                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-[#D5D8DD] text-[10px] text-[#8A8F98]">
+                                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[12px] border border-dashed border-[var(--border-control)] bg-[var(--bg-subtle)] text-[10px] font-medium text-[var(--text-muted)]">
                                     Tanpa QR
                                 </div>
                             )}
 
-                            <div className="min-w-0 flex-1 space-y-1.5">
-                                <p className="truncate text-xs font-semibold text-[#23262D]">
-                                    {selectedMethod.account_holder ??
-                                        'QRIS Merchant'}
-                                </p>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    {selectedMethod.qr_code_url && (
-                                        <>
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() =>
-                                                    onPreviewQr(selectedMethod)
-                                                }
-                                            >
-                                                Perbesar QRIS
-                                            </Button>
-                                            <a
-                                                href={
-                                                    selectedMethod.qr_code_url
-                                                }
-                                                download
-                                                className="inline-flex h-9 items-center rounded-[10px] bg-[#F3F4F6] px-3 text-xs font-medium text-[#23262D] focus-ring-blue transition-colors hover:bg-[#E8E9EC]"
-                                            >
-                                                Unduh QR
-                                            </a>
-                                        </>
-                                    )}
+                            <div className="min-w-0 flex-1 space-y-2">
+                                <div>
+                                    <p className="text-[11px] text-[var(--text-muted)]">
+                                        Nama Merchant QRIS
+                                    </p>
+                                    <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                                        {selectedMethod.account_holder ??
+                                            'QRIS Merchant'}
+                                    </p>
                                 </div>
+                                {selectedMethod.qr_code_url && (
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() =>
+                                                onPreviewQr(selectedMethod)
+                                            }
+                                        >
+                                            Perbesar QRIS
+                                        </Button>
+                                        <a
+                                            href={selectedMethod.qr_code_url}
+                                            download
+                                            className="inline-flex h-9 items-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)]"
+                                        >
+                                            Unduh QR
+                                        </a>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ) : (
-                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-white px-3.5 py-2.5">
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
                             <div className="min-w-0">
-                                <p className="font-mono text-base leading-tight font-bold tracking-wide text-[#23262D]">
+                                <p className="font-mono text-base leading-tight font-bold tracking-wide text-[var(--text-primary)] tabular-nums sm:text-lg">
                                     {selectedMethod.account_number ?? '-'}
                                 </p>
                                 {selectedMethod.account_holder && (
-                                    <p className="mt-0.5 text-[11px] text-[#6B7078]">
-                                        a.n. {selectedMethod.account_holder}
+                                    <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                                        a.n.{' '}
+                                        <span className="font-semibold text-[var(--text-primary)]">
+                                            {selectedMethod.account_holder}
+                                        </span>
                                     </p>
                                 )}
                             </div>
@@ -253,16 +310,27 @@ export function PaymentMethodPicker({
                             {selectedMethod.account_number && (
                                 <Button
                                     type="button"
-                                    variant="secondary"
+                                    variant={
+                                        isAccountCopied
+                                            ? 'outline'
+                                            : 'secondary'
+                                    }
                                     size="sm"
+                                    leftIcon={
+                                        <CopyIcon copied={isAccountCopied} />
+                                    }
                                     onClick={() =>
                                         onCopy(
                                             `method-${selectedMethod.id}`,
                                             selectedMethod.account_number ?? '',
                                         )
                                     }
+                                    className={cn(
+                                        isAccountCopied &&
+                                            'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]',
+                                    )}
                                 >
-                                    {copiedKey === `method-${selectedMethod.id}`
+                                    {isAccountCopied
                                         ? 'Tersalin!'
                                         : 'Salin Nomor'}
                                 </Button>
@@ -271,7 +339,7 @@ export function PaymentMethodPicker({
                     )}
 
                     {selectedMethod.instructions && (
-                        <p className="mt-2 text-[11px] leading-relaxed text-[#6B7078]">
+                        <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                             {selectedMethod.instructions}
                         </p>
                     )}
@@ -279,7 +347,9 @@ export function PaymentMethodPicker({
             )}
 
             {error && (
-                <p className="text-xs font-medium text-[#B83225]">{error}</p>
+                <p className="text-xs font-medium text-[var(--status-danger-text)]">
+                    {error}
+                </p>
             )}
         </div>
     );

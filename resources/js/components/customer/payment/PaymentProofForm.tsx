@@ -44,22 +44,22 @@ export function PaymentProofForm({
     return (
         <form
             onSubmit={onSubmit}
-            className="flex flex-col rounded-[20px] border border-[#EEF0F2] bg-white shadow-[0_10px_30px_rgba(30,40,60,0.05)] lg:h-full lg:min-h-0"
+            className="flex flex-col overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]"
         >
-            <div className="scrollbar-thin flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+            <div className="space-y-5 p-4 sm:p-5">
                 {/* Payment Method Picker slot */}
                 {children}
 
                 {/* Upload Proof Section */}
-                <div className="space-y-3 border-t border-[#EEF0F2] pt-3.5">
+                <div className="space-y-3.5 border-t border-[var(--border-subtle)] pt-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-sm text-[#23262D]">
+                        <h2 className="font-display text-sm text-[var(--text-primary)]">
                             <span className="font-bold">2. Unggah</span>{' '}
-                            <span className="font-normal text-[#6B7078]">
+                            <span className="font-normal text-[var(--text-secondary)]">
                                 Bukti Pembayaran
                             </span>
                         </h2>
-                        <span className="text-[11px] text-[#8A8F98]">
+                        <span className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)]">
                             JPG, PNG, WebP, PDF · maks. 5 MB
                         </span>
                     </div>
@@ -73,7 +73,7 @@ export function PaymentProofForm({
                         error={errors.proof}
                     />
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                         <Input
                             name="sender_name"
                             label="Nama Pengirim (Opsional)"
@@ -98,15 +98,15 @@ export function PaymentProofForm({
                 </div>
             </div>
 
-            {/* Sticky Submit Bar */}
-            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-b-[20px] border-t border-[#EEF0F2] bg-white px-4 py-3 sm:px-5">
+            {/* Grounded / Sticky Bottom Submit Bar */}
+            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3.5 sm:px-5">
                 <div className="min-w-0">
-                    <p className="truncate text-[11px] text-[#8A8F98]">
+                    <p className="truncate text-[11px] font-medium text-[var(--text-muted)]">
                         {selectedMethod
                             ? `Via ${selectedMethod.name}`
                             : 'Pilih metode pembayaran'}
                     </p>
-                    <p className="text-sm font-bold text-[#23262D] tabular-nums">
+                    <p className="font-display text-base font-bold text-[var(--text-primary)] tabular-nums">
                         {formatCurrency(totalAmount, currency)}
                     </p>
                 </div>

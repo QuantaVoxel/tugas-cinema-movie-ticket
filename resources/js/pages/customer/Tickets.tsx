@@ -97,24 +97,19 @@ export default function Tickets({
     const showHistory = sectionFilter === 'all' || sectionFilter === 'history';
 
     return (
-        <AppShell
-            activeNav="tickets"
-            size="wide"
-            viewportFit
-            mainClassName="lg:overflow-hidden"
-        >
+        <AppShell activeNav="tickets" size="wide">
             <Head title="Tiket Saya" />
 
-            <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex flex-1 flex-col">
                 {/* Compact Header */}
-                <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#EEF0F2] bg-white px-5 py-3.5 sm:px-7">
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 sm:px-7">
                     <div>
-                        <p className="text-[11px] text-[#8A8F98]">
-                            e-ticket &amp; riwayat pemesanan
+                        <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                            E-Ticket &amp; riwayat pemesanan
                         </p>
-                        <h1 className="text-lg leading-6 text-[#23262D]">
+                        <h1 className="font-display text-xl leading-7 tracking-[-0.02em] text-[var(--text-primary)]">
                             <span className="font-bold">Tiket</span>{' '}
-                            <span className="font-normal text-[#6B7078]">
+                            <span className="font-normal text-[var(--text-secondary)]">
                                 Saya
                             </span>
                         </h1>
@@ -127,8 +122,8 @@ export default function Tickets({
                     </Link>
                 </header>
 
-                {/* Pinned Filter Tabs Bar */}
-                <div className="shrink-0 border-b border-[#EEF0F2] bg-white px-5 py-2.5 sm:px-7">
+                {/* Filter Tabs Bar */}
+                <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:px-7">
                     <Tabs
                         items={filterTabs}
                         value={sectionFilter}
@@ -139,15 +134,15 @@ export default function Tickets({
                     />
                 </div>
 
-                {/* Scrollable Ticket List Region */}
-                <div className="scrollbar-thin min-h-0 flex-1 space-y-5 overflow-y-auto bg-[#F8F8F9] p-4 sm:p-6">
+                {/* Ticket List Region */}
+                <div className="flex-1 space-y-6 bg-[var(--bg-seatmap)] p-4 sm:p-6">
                     {counts.total === 0 ? (
                         <Card elevated>
                             <CardContent className="py-12 text-center">
-                                <p className="text-base font-bold text-[#23262D]">
+                                <p className="font-display text-base font-bold text-[var(--text-primary)]">
                                     Belum ada tiket atau pesanan
                                 </p>
-                                <p className="mt-1.5 text-xs text-[#8A8F98]">
+                                <p className="mt-1.5 text-xs text-[var(--text-muted)]">
                                     Pilih film, lokasi bioskop, jadwal tayang,
                                     dan kursi favorit Anda untuk mulai memesan.
                                 </p>
@@ -168,26 +163,26 @@ export default function Tickets({
                                     aria-labelledby="section-active-tickets"
                                     className="space-y-3"
                                 >
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex items-center justify-between gap-2">
                                         <h2
                                             id="section-active-tickets"
-                                            className="text-sm text-[#23262D]"
+                                            className="font-display text-sm text-[var(--text-primary)]"
                                         >
                                             <span className="font-bold">
                                                 Tiket Aktif
                                             </span>{' '}
-                                            <span className="font-normal text-[#6B7078]">
+                                            <span className="font-normal text-[var(--text-secondary)]">
                                                 &amp; E-Ticket
                                             </span>
                                         </h2>
-                                        <Badge variant="blue">
+                                        <Badge variant="info">
                                             {activeTickets.length} aktif
                                         </Badge>
                                     </div>
 
                                     {activeTickets.length === 0 ? (
                                         <Card>
-                                            <CardContent className="py-6 text-center text-xs text-[#8A8F98]">
+                                            <CardContent className="py-6 text-center text-xs text-[var(--text-muted)]">
                                                 Belum ada E-Ticket aktif yang
                                                 terkonfirmasi.
                                             </CardContent>
@@ -213,15 +208,15 @@ export default function Tickets({
                                     aria-labelledby="section-pending-tickets"
                                     className="space-y-3"
                                 >
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex items-center justify-between gap-2">
                                         <h2
                                             id="section-pending-tickets"
-                                            className="text-sm text-[#23262D]"
+                                            className="font-display text-sm text-[var(--text-primary)]"
                                         >
                                             <span className="font-bold">
                                                 Menunggu
                                             </span>{' '}
-                                            <span className="font-normal text-[#6B7078]">
+                                            <span className="font-normal text-[var(--text-secondary)]">
                                                 Pembayaran &amp; Verifikasi
                                             </span>
                                         </h2>
@@ -232,7 +227,7 @@ export default function Tickets({
 
                                     {pendingTickets.length === 0 ? (
                                         <Card>
-                                            <CardContent className="py-6 text-center text-xs text-[#8A8F98]">
+                                            <CardContent className="py-6 text-center text-xs text-[var(--text-muted)]">
                                                 Tidak ada pesanan yang menunggu
                                                 pembayaran atau verifikasi.
                                             </CardContent>
@@ -268,15 +263,15 @@ export default function Tickets({
                                     aria-labelledby="section-history-tickets"
                                     className="space-y-3"
                                 >
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex items-center justify-between gap-2">
                                         <h2
                                             id="section-history-tickets"
-                                            className="text-sm text-[#23262D]"
+                                            className="font-display text-sm text-[var(--text-primary)]"
                                         >
                                             <span className="font-bold">
                                                 Riwayat
                                             </span>{' '}
-                                            <span className="font-normal text-[#6B7078]">
+                                            <span className="font-normal text-[var(--text-secondary)]">
                                                 &amp; Ditolak
                                             </span>
                                         </h2>
@@ -287,7 +282,7 @@ export default function Tickets({
 
                                     {historyTickets.length === 0 ? (
                                         <Card>
-                                            <CardContent className="py-6 text-center text-xs text-[#8A8F98]">
+                                            <CardContent className="py-6 text-center text-xs text-[var(--text-muted)]">
                                                 Belum ada riwayat pesanan yang
                                                 ditolak, kedaluwarsa, atau
                                                 dibatalkan.

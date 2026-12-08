@@ -148,21 +148,16 @@ export default function BookingPayment({
     const statusBadge = BOOKING_STATUS_BADGE_MAP[booking.status];
 
     return (
-        <AppShell
-            activeNav="tickets"
-            size="wide"
-            viewportFit
-            mainClassName="lg:overflow-hidden"
-        >
+        <AppShell activeNav="tickets" size="wide">
             <Head title={`Pembayaran ${booking.booking_code}`} />
 
-            <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex flex-1 flex-col">
                 {/* Compact Header */}
-                <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#EEF0F2] bg-white px-5 py-3.5 sm:px-7">
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-7">
                     <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                        <h1 className="text-lg leading-6 text-[#23262D]">
+                        <h1 className="font-display text-lg leading-6 tracking-[-0.015em] text-[var(--text-primary)]">
                             <span className="font-bold">Pembayaran</span>{' '}
-                            <span className="font-mono text-base font-normal text-[#6B7078]">
+                            <span className="font-mono text-base font-medium text-[var(--text-secondary)]">
                                 {booking.booking_code}
                             </span>
                         </h1>
@@ -173,18 +168,18 @@ export default function BookingPayment({
 
                     <Link
                         href={ticketsIndex.url()}
-                        className="text-xs font-medium text-[#6B7078] transition-colors hover:text-[#23262D]"
+                        className="inline-flex min-h-9 items-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:text-[var(--text-primary)]"
                     >
                         Daftar Tiket Saya &rarr;
                     </Link>
                 </header>
 
-                {/* Viewport-fit 2-Column Body */}
-                <div className="flex min-h-0 flex-1 flex-col gap-3 bg-[#F8F8F9] p-4 sm:p-5 lg:overflow-hidden">
+                {/* Responsive 2-Column Body (no rigid overflow-hidden clipping) */}
+                <div className="flex flex-1 flex-col gap-4 bg-[var(--bg-seatmap)] p-4 sm:p-6">
                     {props.flash?.success && (
                         <div
                             role="status"
-                            className="shrink-0 rounded-[12px] border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800"
+                            className="rounded-[12px] border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-4 py-2.5 text-xs font-medium text-[var(--status-success-text)]"
                         >
                             {props.flash.success}
                         </div>
@@ -193,7 +188,7 @@ export default function BookingPayment({
                     {props.flash?.error && (
                         <div
                             role="alert"
-                            className="shrink-0 rounded-[12px] border border-[#E8402F]/25 bg-[#FFF5F4] px-3.5 py-2 text-xs font-medium text-[#B83225]"
+                            className="rounded-[12px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-2.5 text-xs font-medium text-[var(--status-danger-text)]"
                         >
                             {props.flash.error}
                         </div>
@@ -202,7 +197,7 @@ export default function BookingPayment({
                     {isHoldExpired && (
                         <div
                             role="alert"
-                            className="shrink-0 rounded-[12px] border border-[#E8402F]/30 bg-[#FFF5F4] px-3.5 py-2 text-xs font-medium text-[#B83225]"
+                            className="rounded-[12px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-2.5 text-xs font-medium text-[var(--status-danger-text)]"
                         >
                             Batas waktu hold 15 menit telah berakhir. Unggah
                             bukti tidak tersedia dan kursi akan dilepas
@@ -210,9 +205,9 @@ export default function BookingPayment({
                         </div>
                     )}
 
-                    <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
+                    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-5">
                         {/* Left Column: Summary & Hold Timer */}
-                        <div className="min-h-0 lg:col-span-5">
+                        <div className="lg:sticky lg:top-6 lg:col-span-5">
                             <BookingSummaryColumn
                                 booking={booking}
                                 currency={props.currency}
@@ -228,7 +223,7 @@ export default function BookingPayment({
                         </div>
 
                         {/* Right Column: Payment Instructions + Proof Upload OR Status Panel */}
-                        <div className="min-h-0 lg:col-span-7">
+                        <div className="lg:col-span-7">
                             {isPendingPayment ? (
                                 <PaymentProofForm
                                     selectedMethod={selectedMethod}
@@ -295,13 +290,15 @@ export default function BookingPayment({
                 }
             >
                 {qrPreviewMethod?.qr_code_url && (
-                    <div className="flex flex-col items-center gap-4 rounded-[16px] bg-[#F8F8F9] p-6">
-                        <img
-                            src={qrPreviewMethod.qr_code_url}
-                            alt={`QR Code ${qrPreviewMethod.name}`}
-                            className="max-h-72 w-full rounded-[12px] bg-white object-contain p-3 shadow-[0_6px_18px_rgba(30,40,60,0.06)]"
-                        />
-                        <p className="text-xs font-semibold text-[#23262D]">
+                    <div className="flex flex-col items-center gap-4 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+                        <div className="rounded-[14px] bg-white p-3 shadow-[var(--shadow-card)]">
+                            <img
+                                src={qrPreviewMethod.qr_code_url}
+                                alt={`QR Code ${qrPreviewMethod.name}`}
+                                className="max-h-72 w-full object-contain"
+                            />
+                        </div>
+                        <p className="font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
                             Nominal:{' '}
                             {formatCurrency(
                                 booking.total_amount,
@@ -355,7 +352,7 @@ export default function BookingPayment({
                     </>
                 }
             >
-                <p className="text-xs leading-relaxed text-[#6B7078]">
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                     Setelah dibatalkan, Anda dapat memilih kursi kembali dari
                     layar pemesanan utama selama kursi masih tersedia.
                 </p>

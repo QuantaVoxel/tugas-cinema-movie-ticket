@@ -53,37 +53,39 @@ export function TicketBoardingCard({
         <article
             data-testid={testId}
             className={cn(
-                'relative flex flex-col overflow-hidden rounded-[18px] border bg-white shadow-[0_8px_24px_rgba(30,40,60,0.05)] transition-shadow hover:shadow-[0_12px_28px_rgba(30,40,60,0.08)] sm:flex-row',
-                isConfirmed ? 'border-[#6DBFE6]/45' : 'border-[#EEF0F2]',
+                'relative flex flex-col overflow-hidden rounded-[20px] border bg-[var(--bg-surface)] shadow-[var(--shadow-card)] transition-all duration-150 hover:border-[var(--border-control)] hover:shadow-[var(--shadow-elevated)] sm:flex-row',
+                isConfirmed
+                    ? 'border-[var(--status-info-border)]'
+                    : 'border-[var(--border-subtle)]',
             )}
         >
-            {/* Left Accent Bar */}
+            {/* Left / Top Status Accent Bar */}
             <div
                 aria-hidden="true"
                 className={cn(
                     'h-1.5 w-full shrink-0 sm:h-auto sm:w-1.5',
                     isConfirmed
-                        ? 'bg-[#6DBFE6]'
+                        ? 'bg-[var(--accent-secondary)]'
                         : isPendingPayment
-                          ? 'bg-amber-400'
+                          ? 'bg-[var(--status-warning-text)]'
                           : isWaitingVerification
-                            ? 'bg-[#3FA9D8]'
+                            ? 'bg-[var(--accent-secondary-ink)]'
                             : isRejected
-                              ? 'bg-[#E8402F]'
-                              : 'bg-[#D5D8DD]',
+                              ? 'bg-[var(--accent-primary)]'
+                              : 'bg-[var(--border-control)]',
                 )}
             />
 
             {/* Main Boarding Pass Body */}
-            <div className="flex min-w-0 flex-1 items-start gap-3.5 p-4">
+            <div className="flex min-w-0 flex-1 items-start gap-3.5 p-4 sm:p-5">
                 {showtime?.movie.poster_url ? (
                     <img
                         src={showtime.movie.poster_url}
                         alt={showtime.movie.title}
-                        className="h-20 w-14 shrink-0 rounded-[10px] object-cover shadow-[0_4px_12px_rgba(30,40,60,0.08)]"
+                        className="h-20 w-14 shrink-0 rounded-[10px] border border-[var(--border-subtle)] object-cover shadow-[var(--shadow-card)]"
                     />
                 ) : (
-                    <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-[10px] bg-[#EDEEF0] text-xs font-bold text-[#6B7078]">
+                    <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-display text-xs font-bold text-[var(--text-secondary)]">
                         {(showtime?.movie.title ?? 'CT')
                             .slice(0, 2)
                             .toUpperCase()}
@@ -91,26 +93,26 @@ export function TicketBoardingCard({
                 )}
 
                 <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant={isConfirmed ? 'blue' : badge.variant}>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant={isConfirmed ? 'info' : badge.variant}>
                             {badge.label}
                         </Badge>
                         {isConfirmed && ticket.eticket_code ? (
-                            <span className="font-mono text-xs font-bold text-[#1D7FA8]">
+                            <span className="font-mono text-xs font-bold text-[var(--accent-secondary-ink)] tabular-nums">
                                 {ticket.eticket_code}
                             </span>
                         ) : (
-                            <span className="font-mono text-xs font-semibold text-[#6B7078]">
+                            <span className="font-mono text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                                 {ticket.booking_code}
                             </span>
                         )}
                         {isPendingPayment && (
                             <span
                                 className={cn(
-                                    'rounded-[8px] px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums',
+                                    'rounded-[8px] border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums',
                                     remainingSeconds > 0
-                                        ? 'bg-amber-50 text-amber-800'
-                                        : 'bg-[#FFF5F4] text-[#C42D1E]',
+                                        ? 'border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]'
+                                        : 'border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]',
                                 )}
                             >
                                 {remainingSeconds > 0
@@ -120,17 +122,19 @@ export function TicketBoardingCard({
                         )}
                     </div>
 
-                    <h3 className="truncate text-sm font-bold text-[#23262D] sm:text-[15px]">
+                    <h3 className="truncate font-display text-sm font-bold text-[var(--text-primary)] sm:text-[15px]">
                         {showtime?.movie.title ?? ticket.booking_code}
                     </h3>
 
                     {showtime && (
-                        <p className="truncate text-xs text-[#6B7078]">
+                        <p className="truncate text-xs text-[var(--text-secondary)]">
                             {showtime.studio.cinema.name} ·{' '}
                             {showtime.studio.name} ·{' '}
-                            <strong className="font-semibold text-[#23262D]">
+                            <strong className="font-semibold text-[var(--text-primary)]">
                                 {showtime.formatted_date ?? showtime.show_date}{' '}
-                                {showtime.starts_at_time}
+                                <span className="font-mono tabular-nums">
+                                    {showtime.starts_at_time}
+                                </span>
                             </strong>
                         </p>
                     )}
@@ -140,24 +144,24 @@ export function TicketBoardingCard({
                             <span
                                 key={code}
                                 className={cn(
-                                    'rounded-[7px] px-2 py-0.5 font-mono text-[11px] font-bold',
+                                    'rounded-[7px] border px-2 py-0.5 font-mono text-[11px] font-bold',
                                     isConfirmed
-                                        ? 'bg-[#6DBFE6]/15 text-[#1D7FA8]'
-                                        : 'bg-[#F3F4F6] text-[#23262D]',
+                                        ? 'border-[var(--status-info-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary-ink)]'
+                                        : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
                                 )}
                             >
                                 {code}
                             </span>
                         ))}
                         {isWaitingVerification && ticket.submitted_at && (
-                            <span className="text-[11px] text-[#8A8F98]">
+                            <span className="text-[11px] text-[var(--text-muted)]">
                                 Diunggah {formatDateTimeId(ticket.submitted_at)}
                             </span>
                         )}
                     </div>
 
                     {isRejected && ticket.rejection_reason && (
-                        <p className="line-clamp-1 rounded-[8px] bg-[#FFF5F4] px-2.5 py-1 text-[11px] font-medium text-[#B83225]">
+                        <p className="line-clamp-1 rounded-[8px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--status-danger-text)]">
                             Alasan tolak: {ticket.rejection_reason}
                         </p>
                     )}
@@ -165,20 +169,22 @@ export function TicketBoardingCard({
             </div>
 
             {/* Perforated Boarding-Pass Stub */}
-            <div className="relative flex items-center justify-between gap-3 border-t border-dashed border-[#E6E8EB] bg-[#F8F8F9]/60 px-4 py-3 sm:w-48 sm:shrink-0 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:border-l sm:px-4 sm:py-4">
-                {/* Circular Ticket Notches on Desktop */}
+            <div className="relative flex items-center justify-between gap-3 border-t border-dashed border-[var(--border-control)]/50 bg-[var(--bg-elevated)] px-4 py-3.5 sm:w-52 sm:shrink-0 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:border-l sm:px-5 sm:py-4">
+                {/* Circular Ticket Notches on Desktop (match parent --bg-seatmap) */}
                 <span
                     aria-hidden="true"
-                    className="hidden sm:absolute sm:-top-2.5 sm:-left-2.5 sm:block sm:h-5 sm:w-5 sm:rounded-full sm:border sm:border-[#EEF0F2] sm:bg-[#F8F8F9]"
+                    className="hidden sm:absolute sm:-top-2.5 sm:-left-2.5 sm:block sm:h-5 sm:w-5 sm:rounded-full sm:border sm:border-[var(--border-subtle)] sm:bg-[var(--bg-seatmap)]"
                 />
                 <span
                     aria-hidden="true"
-                    className="hidden sm:absolute sm:-bottom-2.5 sm:-left-2.5 sm:block sm:h-5 sm:w-5 sm:rounded-full sm:border sm:border-[#EEF0F2] sm:bg-[#F8F8F9]"
+                    className="hidden sm:absolute sm:-bottom-2.5 sm:-left-2.5 sm:block sm:h-5 sm:w-5 sm:rounded-full sm:border sm:border-[var(--border-subtle)] sm:bg-[var(--bg-seatmap)]"
                 />
 
                 <div className="sm:text-right">
-                    <p className="text-[10px] text-[#8A8F98]">Total</p>
-                    <p className="text-sm font-bold text-[#23262D] tabular-nums">
+                    <p className="text-[10px] font-medium text-[var(--text-muted)]">
+                        Total
+                    </p>
+                    <p className="font-mono text-sm font-bold text-[var(--text-primary)] tabular-nums">
                         {formatCurrency(ticket.total_amount, currency)}
                     </p>
                 </div>

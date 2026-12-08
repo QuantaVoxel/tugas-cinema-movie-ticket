@@ -19,6 +19,7 @@ import {
     Select,
     TabPanel,
     Tabs,
+    ThemeToggle,
 } from '@/components/ui';
 import { logout } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
@@ -98,32 +99,34 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
         : profile.avatar_url;
 
     return (
-        <AppShell activeNav="settings" size="wide" viewportFit>
+        <AppShell activeNav="settings" size="wide">
             <Head title="Pengaturan Akun" />
 
             <div className="flex flex-1 flex-col">
-                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-4 sm:px-8">
+                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 sm:px-8">
                     <div>
-                        <p className="text-[11px] text-[#8A8F98]">
-                            akun & preferensi
+                        <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                            Akun &amp; preferensi
                         </p>
-                        <h1 className="text-xl leading-7 text-[#23262D]">
+                        <h1 className="font-display text-xl leading-7 tracking-[-0.02em] text-[var(--text-primary)]">
                             <span className="font-bold">Pengaturan</span>{' '}
-                            <span className="font-normal text-[#6B7078]">
+                            <span className="font-normal text-[var(--text-secondary)]">
                                 Profil
                             </span>
                         </h1>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <Badge variant={isAdmin ? 'red' : 'blue'}>
+                        <ThemeToggle variant="compact" size="sm" />
+
+                        <Badge variant={isAdmin ? 'red' : 'info'}>
                             {isAdmin ? 'Admin' : 'Customer'}
                         </Badge>
 
                         {isAdmin && (
                             <Link
                                 href={adminDashboard.url()}
-                                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#E8402F] px-3.5 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626]"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)]"
                             >
                                 Buka Panel Admin
                             </Link>
@@ -133,18 +136,18 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                             href={logout.url()}
                             method="post"
                             as="button"
-                            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#E6E8EB] bg-white px-3.5 text-xs font-medium text-[#23262D] shadow-[0_2px_8px_rgba(30,40,60,0.04)] transition-colors hover:border-[#D5D8DD] hover:bg-[#F8F8F9]"
+                            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-card)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-elevated)]"
                         >
                             Keluar
                         </Link>
                     </div>
                 </header>
 
-                <div className="flex-1 space-y-4 bg-[#F8F8F9] px-6 py-5 sm:px-8">
+                <div className="flex-1 space-y-4 bg-[var(--bg-seatmap)] px-4 py-5 sm:px-8">
                     {props.flash?.success && (
                         <div
                             role="status"
-                            className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800"
+                            className="rounded-[14px] border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-4 py-2.5 text-xs font-medium text-[var(--status-success-text)]"
                         >
                             {props.flash.success}
                         </div>
@@ -153,22 +156,28 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                     {props.flash?.error && (
                         <div
                             role="alert"
-                            className="rounded-[14px] border border-[#E8402F]/25 bg-[#FFF5F4] px-4 py-2.5 text-xs font-medium text-[#B83225]"
+                            className="rounded-[14px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-2.5 text-xs font-medium text-[var(--status-danger-text)]"
                         >
                             {props.flash.error}
                         </div>
                     )}
 
                     {isAdmin && (
-                        <Card elevated className="border-[#E8402F]/20 bg-white">
+                        <Card
+                            elevated
+                            className="border-[var(--status-danger-border)] bg-[var(--bg-surface)]"
+                        >
                             <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                                 <div className="flex items-center gap-3">
-                                    <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[#E8402F]" />
+                                    <span
+                                        aria-hidden="true"
+                                        className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent-primary)]"
+                                    />
                                     <div>
-                                        <p className="text-xs font-bold text-[#23262D]">
+                                        <p className="text-xs font-bold text-[var(--text-primary)]">
                                             Pintu Masuk Backoffice Admin
                                         </p>
-                                        <p className="text-[11px] text-[#6B7078]">
+                                        <p className="text-[11px] text-[var(--text-secondary)]">
                                             Kelola film, lokasi, jadwal tayang,
                                             metode bayar, dan verifikasi
                                             pembayaran.
@@ -178,7 +187,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
 
                                 <Link
                                     href={adminDashboard.url()}
-                                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-[10px] bg-[#E8402F] px-4 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(232,64,47,0.32)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626]"
+                                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)]"
                                 >
                                     Buka Panel Admin
                                 </Link>
@@ -203,7 +212,8 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                 <CardHeader className="pb-3">
                                     <div>
                                         <CardTitle>
-                                            Informasi Profil & Bioskop Default
+                                            Informasi Profil &amp; Bioskop
+                                            Default
                                         </CardTitle>
                                         <CardDescription>
                                             Perbarui data diri, foto avatar, dan
@@ -214,8 +224,8 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
 
                                 <CardContent className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                                     <div className="space-y-4 lg:col-span-5">
-                                        <div className="flex items-center gap-3.5 rounded-[14px] bg-[#F8F8F9] p-3">
-                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[#E8E9EC] text-sm font-bold text-[#23262D]">
+                                        <div className="flex items-center gap-3.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-display text-sm font-bold text-[var(--text-primary)]">
                                                 {existingPreviewUrl ? (
                                                     <img
                                                         src={existingPreviewUrl}
@@ -230,10 +240,10 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                             </div>
 
                                             <div className="min-w-0 flex-1">
-                                                <p className="truncate text-sm font-bold text-[#23262D]">
+                                                <p className="truncate text-sm font-bold text-[var(--text-primary)]">
                                                     {profile.name}
                                                 </p>
-                                                <p className="truncate text-xs text-[#8A8F98]">
+                                                <p className="truncate text-xs text-[var(--text-muted)]">
                                                     {profile.email}
                                                 </p>
                                             </div>
@@ -443,7 +453,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                                 </div>
 
                                                 {recentlySuccessful && (
-                                                    <p className="text-xs font-medium text-emerald-700">
+                                                    <p className="text-xs font-medium text-[var(--status-success-text)]">
                                                         Kata sandi berhasil
                                                         diperbarui.
                                                     </p>
@@ -467,7 +477,9 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                             <Card surface="soft" className="lg:col-span-5">
                                 <CardHeader>
                                     <div>
-                                        <CardTitle>Sesi & Keamanan</CardTitle>
+                                        <CardTitle>
+                                            Sesi &amp; Keamanan
+                                        </CardTitle>
                                         <CardDescription>
                                             Akhiri sesi aktif jika Anda memakai
                                             perangkat bersama.
@@ -477,10 +489,10 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
 
                                 <CardContent className="flex items-center justify-between gap-3">
                                     <div className="min-w-0">
-                                        <p className="truncate text-xs font-semibold text-[#23262D]">
+                                        <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                                             {profile.email}
                                         </p>
-                                        <p className="text-[11px] text-[#8A8F98]">
+                                        <p className="text-[11px] text-[var(--text-muted)]">
                                             Role aktif: {profile.role}
                                         </p>
                                     </div>
@@ -489,7 +501,7 @@ export default function Settings({ profile, cinemas }: SettingsPageProps) {
                                         href={logout.url()}
                                         method="post"
                                         as="button"
-                                        className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#E6E8EB] bg-white px-3.5 text-xs font-semibold text-[#23262D] shadow-[0_2px_8px_rgba(30,40,60,0.04)] transition-colors hover:border-[#D5D8DD] hover:bg-[#F3F4F6]"
+                                        className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] shadow-[var(--shadow-card)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-elevated)]"
                                     >
                                         Keluar Akun
                                     </Link>
