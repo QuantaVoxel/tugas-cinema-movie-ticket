@@ -10,7 +10,9 @@ class StoreBookingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() instanceof User;
+        $user = $this->user();
+
+        return $user instanceof User && $user->isCustomer();
     }
 
     protected function prepareForValidation(): void

@@ -9,17 +9,17 @@ class BookingPolicy
 {
     public function view(User $user, Booking $booking): bool
     {
-        return $booking->user_id === $user->id;
+        return $user->isCustomer() && $booking->user_id === $user->id;
     }
 
     public function uploadProof(User $user, Booking $booking): bool
     {
-        return $booking->user_id === $user->id;
+        return $user->isCustomer() && $booking->user_id === $user->id;
     }
 
     public function cancel(User $user, Booking $booking): bool
     {
-        return $booking->user_id === $user->id;
+        return $user->isCustomer() && $booking->user_id === $user->id;
     }
 
     public function viewProofFile(User $user, Booking $booking): bool

@@ -176,7 +176,9 @@ export function Seat({
                 'group inline-flex shrink-0 items-center justify-center rounded-[5px] p-[2.5px] focus-ring transition-transform duration-150 ease-out sm:p-[3px]',
                 isInteractive
                     ? 'cursor-pointer hover:scale-[1.08] active:scale-100'
-                    : 'cursor-not-allowed',
+                    : readOnly
+                      ? 'cursor-default'
+                      : 'cursor-not-allowed',
                 visualState === 'selected' && 'scale-[1.08]',
             )}
         >

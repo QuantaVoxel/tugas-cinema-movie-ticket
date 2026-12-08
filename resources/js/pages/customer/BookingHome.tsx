@@ -2,6 +2,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import { store as storeBooking } from '@/actions/App/Http/Controllers/Customer/BookingController';
 import {
+    AdminPreviewBanner,
     AppShell,
     DatePicker,
     Header,
@@ -84,6 +85,7 @@ export default function BookingHome({
 }: BookingHomeProps) {
     const { props } = usePage<SharedProps>();
     const authUser = props.auth?.user ?? null;
+    const isAdminPreview = authUser?.role === 'admin';
     const currency = props.currency;
     const flashError = props.flash?.error ?? null;
     const flashSuccess = props.flash?.success ?? null;
@@ -122,7 +124,7 @@ export default function BookingHome({
     // Restore guest's pending seat codes once after login for the same showtime,
     // and clear invalid/non-available seats whenever showtime or seatMap updates.
     useEffect(() => {
-        if (!activeShowtime) {
+        if (!activeShowtime || isAdminPreview) {
             setSelectedSeatCodes([]);
             return;
         }
@@ -140,7 +142,7 @@ export default function BookingHome({
         setSelectedSeatCodes((prev) =>
             prev.filter((code) => seatLookup.get(code)?.state === 'available'),
         );
-    }, [activeShowtime?.id]);
+    }, [activeShowtime?.id, isAdminPreview]);
 
     useEffect(() => {
         setSelectedSeatCodes((prev) => {
@@ -264,7 +266,7 @@ export default function BookingHome({
     }, [dateChips, activeDateIndex]);
 
     const handleToggleSeat = (seat: SeatItem) => {
-        if (seat.state !== 'available' || !activeShowtime) {
+        if (isAdminPreview || seat.state !== 'available' || !activeShowtime) {
             return;
         }
 
@@ -287,7 +289,7 @@ export default function BookingHome({
     };
 
     const handleCheckout = () => {
-        if (!activeShowtime || selectedSeats.length === 0) {
+        if (isAdminPreview || !activeShowtime || selectedSeats.length === 0) {
             return;
         }
 
@@ -354,7 +356,7 @@ export default function BookingHome({
     );
 
     const showMobileCheckoutBar =
-        Boolean(activeShowtime) && selectedSeats.length > 0;
+        !isAdminPreview && Boolean(activeShowtime) && selectedSeats.length > 0;
 
     const mobileSeatSummary = useMemo(() => {
         if (selectedSeats.length === 0) {
@@ -395,10 +397,11 @@ export default function BookingHome({
                     <MovieDetailPanel
                         movie={activeMovie}
                         activeShowtime={activeShowtime}
-                        selectedSeats={selectedSeats}
+                        selectedSeats={isAdminPreview ? [] : selectedSeats}
                         currency={currency}
                         onPlayTrailer={() => setTrailerOpen(true)}
                         onCheckout={handleCheckout}
+                        readOnly={isAdminPreview}
                         isProcessing={checkoutForm.processing}
                     />
                 }
@@ -406,7 +409,17 @@ export default function BookingHome({
                 <Header
                     time={activeShowtime?.starts_at_time ?? '--:--'}
                     venue={activeCinema?.name ?? 'Belum ada lokasi'}
+                    subtitle={
+                        isAdminPreview
+                            ? 'Pratinjau situs pembeli (mode baca saja)'
+                            : undefined
+                    }
                     todayLabel={todayLabel}
+                />
+
+                <AdminPreviewBanner
+                    compact
+                    className="mx-4 mb-2.5 sm:mx-7 lg:mx-8"
                 />
 
                 {/* Compact Location & Movie Switchers */}
@@ -565,10 +578,10 @@ export default function BookingHome({
 
                 <SeatMap
                     rows={seatMap}
-                    selectedSeatIds={selectedSeatCodes}
+                    selectedSeatIds={isAdminPreview ? [] : selectedSeatCodes}
                     onToggleSeat={handleToggleSeat}
                     maxSeatsPerBooking={maxSeatsPerBooking}
-                    readOnly={!activeShowtime}
+                    readOnly={!activeShowtime || isAdminPreview}
                     isTransitioning={isTransitioning}
                     emptyMessage={emptySeatMapMessage}
                 />

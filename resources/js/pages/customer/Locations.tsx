@@ -4,7 +4,7 @@ import {
     index as locationsIndex,
     select as selectLocation,
 } from '@/actions/App/Http/Controllers/Customer/LocationController';
-import { AppShell } from '@/components/cinema';
+import { AdminPreviewBanner, AppShell } from '@/components/cinema';
 import { Badge, Button, Card, CardContent } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -35,6 +35,7 @@ export default function Locations({
 }: LocationsPageProps) {
     const { props } = usePage<SharedProps>();
     const activeCinema = props.activeCinema ?? null;
+    const isAdminPreview = props.auth?.user?.role === 'admin';
     const [selectedCity, setSelectedCity] = useState(filters.city);
 
     const handleCityFilter = (city: string) => {
@@ -83,6 +84,8 @@ export default function Locations({
                 </header>
 
                 <div className="flex-1 space-y-5 bg-[var(--bg-seatmap)] px-4 py-5 sm:px-8">
+                    <AdminPreviewBanner />
+
                     {cities.length > 1 && (
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-[11px] font-medium text-[var(--text-muted)]">
@@ -250,9 +253,13 @@ export default function Locations({
                                                             }
                                                             className="w-full"
                                                         >
-                                                            {isCurrent
-                                                                ? 'Lanjutkan ke Jadwal'
-                                                                : 'Pilih Lokasi Ini'}
+                                                            {isAdminPreview
+                                                                ? isCurrent
+                                                                    ? 'Lihat Pratinjau Jadwal'
+                                                                    : 'Pratinjau Lokasi Ini'
+                                                                : isCurrent
+                                                                  ? 'Lanjutkan ke Jadwal'
+                                                                  : 'Pilih Lokasi Ini'}
                                                         </Button>
                                                         {errors.cinema_id && (
                                                             <p className="text-xs font-medium text-[var(--status-danger-text)]">

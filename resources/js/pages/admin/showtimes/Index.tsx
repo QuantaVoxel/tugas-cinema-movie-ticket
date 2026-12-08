@@ -15,6 +15,7 @@ import {
 import { Badge, Button, Modal } from '@/components/ui';
 import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { home } from '@/routes';
 import type { SharedProps } from '@/types';
 
 function SeatAvailabilityMeter({
@@ -161,14 +162,22 @@ export default function ShowtimesIndex({
             maxWidth="wide"
             pendingVerificationsCount={pendingVerificationsCount}
             actions={
-                <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={openCreateDrawer}
-                    disabled={!canCreate}
-                >
-                    + Tambah Jadwal
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                        href={home.url()}
+                        className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-elevated)]"
+                    >
+                        Pratinjau Situs Pembeli
+                    </Link>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={openCreateDrawer}
+                        disabled={!canCreate}
+                    >
+                        + Tambah Jadwal
+                    </Button>
+                </div>
             }
             toolbar={
                 <ShowtimeFilterBar

@@ -279,6 +279,7 @@ export function Sidebar({
     }, [collapsed]);
 
     const user = props.auth?.user ?? null;
+    const isAdmin = user?.role === 'admin';
     const activeCinema = props.activeCinema ?? null;
 
     const resolvedLinks = {
@@ -323,7 +324,7 @@ export function Sidebar({
     const mainNavItems: ClientNavItem[] = [
         {
             key: 'home',
-            label: 'Pesan Tiket',
+            label: isAdmin ? 'Pratinjau Jadwal' : 'Pesan Tiket',
             href: resolvedLinks.home,
             icon: <HomeSeatIcon />,
         },
@@ -346,12 +347,16 @@ export function Sidebar({
             tone: 'secondary',
             icon: <LocationPinIcon />,
         },
-        {
-            key: 'tickets',
-            label: 'Tiket Saya',
-            href: resolvedLinks.tickets,
-            icon: <TicketIcon />,
-        },
+        ...(!isAdmin
+            ? [
+                  {
+                      key: 'tickets' as const,
+                      label: 'Tiket Saya',
+                      href: resolvedLinks.tickets,
+                      icon: <TicketIcon />,
+                  },
+              ]
+            : []),
     ];
 
     return (
@@ -395,16 +400,29 @@ export function Sidebar({
                     <ThemeToggle variant="icon" size="sm" />
 
                     {user ? (
-                        <Link
-                            href={resolvedLinks.tickets}
-                            aria-label="Tiket Saya"
-                            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-xs font-semibold text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)]"
-                        >
-                            <TicketIcon />
-                            <span className="xs:inline hidden sm:inline">
-                                Tiket
-                            </span>
-                        </Link>
+                        isAdmin ? (
+                            <Link
+                                href={resolvedLinks.admin}
+                                aria-label="Panel Admin"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--status-danger-border)] bg-[var(--accent-primary-soft)] px-2.5 text-xs font-semibold text-[var(--accent-primary-ink)] focus-ring transition-colors hover:bg-[var(--bg-elevated)]"
+                            >
+                                <AdminShieldIcon />
+                                <span className="xs:inline hidden sm:inline">
+                                    Admin
+                                </span>
+                            </Link>
+                        ) : (
+                            <Link
+                                href={resolvedLinks.tickets}
+                                aria-label="Tiket Saya"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-xs font-semibold text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)]"
+                            >
+                                <TicketIcon />
+                                <span className="xs:inline hidden sm:inline">
+                                    Tiket
+                                </span>
+                            </Link>
+                        )
                     ) : (
                         <Link
                             href={resolvedLinks.login}
@@ -682,15 +700,17 @@ export function Sidebar({
                                             </p>
                                         </div>
                                         <div className="mt-1.5 space-y-0.5">
-                                            <Link
-                                                href={resolvedLinks.tickets}
-                                                onClick={() =>
-                                                    setProfileOpen(false)
-                                                }
-                                                className="block rounded-[10px] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:bg-[var(--bg-subtle)]"
-                                            >
-                                                Tiket Saya
-                                            </Link>
+                                            {!isAdmin && (
+                                                <Link
+                                                    href={resolvedLinks.tickets}
+                                                    onClick={() =>
+                                                        setProfileOpen(false)
+                                                    }
+                                                    className="block rounded-[10px] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:bg-[var(--bg-subtle)]"
+                                                >
+                                                    Tiket Saya
+                                                </Link>
+                                            )}
                                             <Link
                                                 href={resolvedLinks.settings}
                                                 onClick={() =>

@@ -214,6 +214,7 @@ export interface CheckoutBarProps {
     currency?: CurrencyConfig;
     onCheckout?: () => void;
     disabled?: boolean;
+    readOnly?: boolean;
     isProcessing?: boolean;
     className?: string;
 }
@@ -224,22 +225,31 @@ export function CheckoutBar({
     currency,
     onCheckout,
     disabled = false,
+    readOnly = false,
     isProcessing = false,
     className,
 }: CheckoutBarProps) {
-    const hasSeats = selectedSeats.length > 0;
+    const hasSeats = !readOnly && selectedSeats.length > 0;
     const totalPrice = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
 
-    const seatLabel = hasSeats
-        ? selectedSeats.length <= 2
-            ? selectedSeats.map((s) => s.id).join(', ')
-            : `${selectedSeats[0]?.id} +${selectedSeats.length - 1}`
-        : 'Pilih kursi';
+    const seatLabel = readOnly
+        ? 'Checkout Dinonaktifkan'
+        : hasSeats
+          ? selectedSeats.length <= 2
+              ? selectedSeats.map((s) => s.id).join(', ')
+              : `${selectedSeats[0]?.id} +${selectedSeats.length - 1}`
+          : 'Pilih kursi';
 
-    const leftText = shortDate ? `${shortDate} / ${seatLabel}` : seatLabel;
-    const rightText = hasSeats
-        ? formatCurrency(totalPrice, currency)
-        : formatCurrency(0, currency);
+    const leftText = readOnly
+        ? seatLabel
+        : shortDate
+          ? `${shortDate} / ${seatLabel}`
+          : seatLabel;
+    const rightText = readOnly
+        ? 'Read-Only'
+        : hasSeats
+          ? formatCurrency(totalPrice, currency)
+          : formatCurrency(0, currency);
 
     return (
         <section aria-label="Ringkasan checkout" className={className}>
@@ -247,7 +257,11 @@ export function CheckoutBar({
                 lead="Ringkasan"
                 rest="Checkout"
                 rightSlot={
-                    hasSeats ? (
+                    readOnly ? (
+                        <span className="rounded-[8px] border border-[var(--status-info-border)] bg-[var(--accent-secondary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-secondary-ink)]">
+                            Pratinjau Admin
+                        </span>
+                    ) : hasSeats ? (
                         <span className="rounded-[8px] bg-[var(--accent-primary-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-primary-ink)] tabular-nums">
                             {selectedSeats.length} kursi
                         </span>
@@ -276,8 +290,8 @@ export function CheckoutBar({
 
             <button
                 type="button"
-                disabled={disabled || !hasSeats || isProcessing}
-                onClick={onCheckout}
+                disabled={readOnly || disabled || !hasSeats || isProcessing}
+                onClick={readOnly ? undefined : onCheckout}
                 className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-[var(--accent-primary)] px-4 py-2.5 text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)] active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
             >
                 <span className="truncate font-mono text-xs leading-[16px] font-medium tabular-nums">
@@ -287,6 +301,13 @@ export function CheckoutBar({
                     {rightText}
                 </span>
             </button>
+
+            {readOnly && (
+                <p className="mt-2 text-[11px] leading-snug text-[var(--text-muted)]">
+                    Akun Admin hanya dapat meninjau jadwal dan ketersediaan
+                    kursi tanpa melakukan transaksi.
+                </p>
+            )}
         </section>
     );
 }
@@ -298,6 +319,7 @@ export interface MovieDetailPanelProps {
     currency?: CurrencyConfig;
     onPlayTrailer?: () => void;
     onCheckout?: () => void;
+    readOnly?: boolean;
     isProcessing?: boolean;
     className?: string;
 }
@@ -309,6 +331,7 @@ export function MovieDetailPanel({
     currency,
     onPlayTrailer,
     onCheckout,
+    readOnly = false,
     isProcessing = false,
     className,
 }: MovieDetailPanelProps) {
@@ -421,6 +444,7 @@ export function MovieDetailPanel({
                     currency={currency}
                     onCheckout={onCheckout}
                     disabled={!activeShowtime}
+                    readOnly={readOnly}
                     isProcessing={isProcessing}
                 />
             </div>

@@ -5,7 +5,12 @@ import {
     index as moviesIndex,
     search as moviesSearch,
 } from '@/actions/App/Http/Controllers/Customer/MovieCatalogController';
-import { AppShell, DurationBadge, TrailerModal } from '@/components/cinema';
+import {
+    AdminPreviewBanner,
+    AppShell,
+    DurationBadge,
+    TrailerModal,
+} from '@/components/cinema';
 import {
     Badge,
     Button,
@@ -129,12 +134,14 @@ function MoviePosterFallback({
 
 function MoviesGrid({
     movies,
+    isAdminPreview = false,
     onPlayTrailer,
     onPreviewMovie,
     onResetFilters,
     hasActiveFilter,
 }: {
     movies: CatalogMovie[];
+    isAdminPreview?: boolean;
     onPlayTrailer: (movie: CatalogMovie) => void;
     onPreviewMovie: (movie: CatalogMovie) => void;
     onResetFilters: () => void;
@@ -297,9 +304,16 @@ function MoviesGrid({
                                         href={home.url({
                                             query: { movie: movie.id },
                                         })}
-                                        className="inline-flex h-9 flex-1 items-center justify-center rounded-[10px] bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)] active:translate-y-0"
+                                        className={cn(
+                                            'inline-flex h-9 flex-1 items-center justify-center rounded-[10px] px-3.5 text-xs font-semibold focus-ring transition-all duration-150 ease-out',
+                                            isAdminPreview
+                                                ? 'border border-[var(--status-info-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary-ink)] hover:bg-[var(--bg-elevated)]'
+                                                : 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] hover:-translate-y-px hover:bg-[var(--accent-primary-hover)] active:translate-y-0',
+                                        )}
                                     >
-                                        Pesan Tiket
+                                        {isAdminPreview
+                                            ? 'Pratinjau Jadwal'
+                                            : 'Pesan Tiket'}
                                     </Link>
                                 ) : (
                                     <span className="inline-flex h-9 flex-1 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-xs font-medium text-[var(--text-muted)]">
@@ -333,6 +347,7 @@ export default function Movies({
 }: MoviesPageProps) {
     const { props } = usePage<SharedProps>();
     const activeCinema = props.activeCinema ?? null;
+    const isAdminPreview = props.auth?.user?.role === 'admin';
 
     const [status, setStatus] = useState(filters.status);
     const [genre, setGenre] = useState(filters.genre);
@@ -439,6 +454,8 @@ export default function Movies({
                 </header>
 
                 <div className="flex-1 space-y-5 bg-[var(--bg-seatmap)] px-4 py-5 sm:px-8">
+                    <AdminPreviewBanner />
+
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <Tabs
                             items={statusTabs}
@@ -495,6 +512,7 @@ export default function Movies({
                     <Deferred data="movies" fallback={<MoviesGridSkeleton />}>
                         <MoviesGrid
                             movies={movies ?? []}
+                            isAdminPreview={isAdminPreview}
                             onPlayTrailer={setTrailerMovie}
                             onPreviewMovie={setPreviewMovie}
                             onResetFilters={handleResetFilters}
@@ -535,9 +553,16 @@ export default function Movies({
                                     href={home.url({
                                         query: { movie: previewMovie.id },
                                     })}
-                                    className="inline-flex h-10 items-center justify-center rounded-[12px] bg-[var(--accent-primary)] px-5 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all hover:bg-[var(--accent-primary-hover)]"
+                                    className={cn(
+                                        'inline-flex h-10 items-center justify-center rounded-[12px] px-5 text-xs font-semibold focus-ring transition-all',
+                                        isAdminPreview
+                                            ? 'border border-[var(--status-info-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary-ink)] hover:bg-[var(--bg-elevated)]'
+                                            : 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] hover:bg-[var(--accent-primary-hover)]',
+                                    )}
                                 >
-                                    Pesan Tiket
+                                    {isAdminPreview
+                                        ? 'Pratinjau Jadwal'
+                                        : 'Pesan Tiket'}
                                 </Link>
                             ) : (
                                 <Button

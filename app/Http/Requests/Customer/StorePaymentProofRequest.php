@@ -17,6 +17,7 @@ class StorePaymentProofRequest extends FormRequest
         $booking = $this->route('booking');
 
         return $user instanceof User
+            && $user->isCustomer()
             && $booking instanceof Booking
             && $user->can('uploadProof', $booking);
     }
