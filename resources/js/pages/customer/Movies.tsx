@@ -70,7 +70,7 @@ function MoviesGridSkeleton() {
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
             {Array.from({ length: 6 }).map((_, index) => (
-                <Card key={index} className="overflow-hidden bg-white">
+                <Card key={index} className="overflow-hidden">
                     <Skeleton
                         rounded="sm"
                         className="aspect-[3/4] w-full rounded-none"
@@ -95,8 +95,8 @@ function MoviePosterFallback({
     releaseYear: number | null;
 }) {
     return (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-[#EDEEF0] px-5 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-[14px] bg-white text-[#8A8F98] shadow-[0_4px_12px_rgba(30,40,60,0.08)]">
+        <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--bg-elevated)] px-5 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] shadow-[var(--shadow-card)]">
                 <svg
                     width="22"
                     height="22"
@@ -115,11 +115,13 @@ function MoviePosterFallback({
                     <circle cx="7.5" cy="12" r="1.2" />
                 </svg>
             </div>
-            <p className="line-clamp-2 text-sm font-bold text-[#23262D]">
+            <p className="line-clamp-2 font-display text-sm font-bold text-[var(--text-primary)]">
                 {title}
             </p>
             {releaseYear !== null && (
-                <p className="mt-1 text-[11px] text-[#8A8F98]">{releaseYear}</p>
+                <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                    {releaseYear}
+                </p>
             )}
         </div>
     );
@@ -140,9 +142,9 @@ function MoviesGrid({
 }) {
     if (movies.length === 0) {
         return (
-            <Card className="bg-white">
+            <Card>
                 <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#F3F4F6] text-[#8A8F98]">
+                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-[14px] bg-[var(--bg-subtle)] text-[var(--text-muted)]">
                         <svg
                             width="22"
                             height="22"
@@ -158,21 +160,23 @@ function MoviesGrid({
                             <path d="M8.5 12h7" />
                         </svg>
                     </div>
-                    <h2 className="text-sm font-bold text-[#23262D]">
+                    <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
                         Belum ada film pada kategori ini
                     </h2>
-                    <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#8A8F98]">
+                    <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--text-muted)]">
                         Film yang tersedia di database lokal akan tampil di sini
                         setelah dipublikasikan oleh Admin.
                     </p>
                     {hasActiveFilter && (
-                        <button
+                        <Button
                             type="button"
+                            variant="secondary"
+                            size="sm"
                             onClick={onResetFilters}
-                            className="mt-4 inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] bg-[#F3F4F6] px-4 text-xs font-semibold text-[#23262D] transition-colors hover:bg-[#E8E9EC]"
+                            className="mt-4"
                         >
                             Tampilkan Semua Film
-                        </button>
+                        </Button>
                     )}
                 </CardContent>
             </Card>
@@ -190,14 +194,14 @@ function MoviesGrid({
                 return (
                     <article
                         key={movie.id}
-                        className="group flex flex-col overflow-hidden rounded-[20px] border border-[#EEF0F2] bg-white shadow-[0_4px_16px_rgba(30,40,60,0.04)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(30,40,60,0.09)]"
+                        className="group flex flex-col overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--border-control)] hover:shadow-[var(--shadow-elevated)]"
                     >
-                        <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F3F4F6]">
+                        <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--bg-subtle)]">
                             <button
                                 type="button"
                                 onClick={() => onPreviewMovie(movie)}
                                 aria-label={`Lihat detail ${movie.title}`}
-                                className="block h-full w-full cursor-pointer text-left focus-visible:outline-none"
+                                className="block h-full w-full cursor-pointer text-left focus-ring"
                             >
                                 {movie.poster_url ? (
                                     <img
@@ -215,13 +219,13 @@ function MoviesGrid({
 
                             <div
                                 aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(to_bottom,transparent_0%,rgba(255,255,255,0.75)_62%,#FFFFFF_98%)]"
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(to_bottom,transparent_0%,var(--bg-surface)_98%)]"
                             />
 
                             <div className="absolute top-3 left-3 z-10">
                                 <Badge
                                     variant={isNowPlaying ? 'blue' : 'warning'}
-                                    className="shadow-[0_4px_12px_rgba(30,40,60,0.08)]"
+                                    className="shadow-[var(--shadow-card)]"
                                 >
                                     {movie.status_label}
                                 </Badge>
@@ -243,7 +247,7 @@ function MoviesGrid({
                                         onClick={() => onPlayTrailer(movie)}
                                         aria-label={`Putar trailer ${movie.title}`}
                                         title="Putar Trailer"
-                                        className="inline-flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-[10px] bg-[#E8402F] text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626] active:translate-y-0"
+                                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] bg-[var(--accent-primary)] text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)] active:translate-y-0"
                                     >
                                         <svg
                                             width="12"
@@ -251,6 +255,7 @@ function MoviesGrid({
                                             viewBox="0 0 16 16"
                                             fill="currentColor"
                                             aria-hidden="true"
+                                            className="ml-0.5"
                                         >
                                             <path d="M4.5 3.2a.8.8 0 0 1 1.2-.69l7.6 4.8a.8.8 0 0 1 0 1.38l-7.6 4.8a.8.8 0 0 1-1.2-.69V3.2Z" />
                                         </svg>
@@ -263,25 +268,25 @@ function MoviesGrid({
                             <button
                                 type="button"
                                 onClick={() => onPreviewMovie(movie)}
-                                className="cursor-pointer text-left"
+                                className="cursor-pointer rounded-[6px] text-left focus-ring"
                             >
-                                <h2 className="line-clamp-1 text-[15px] leading-snug font-bold text-[#23262D] transition-colors group-hover:text-[#E8402F]">
+                                <h2 className="line-clamp-1 font-display text-[15px] leading-snug font-bold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary-ink)]">
                                     {movie.title}
                                 </h2>
                             </button>
 
-                            <p className="mt-0.5 line-clamp-1 text-[11px] text-[#8A8F98]">
+                            <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-muted)]">
                                 {movie.genres.length > 0
                                     ? movie.genres.join(', ')
                                     : 'Genre belum ditentukan'}
                             </p>
 
                             {movie.synopsis ? (
-                                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#6B7078]">
+                                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                                     {movie.synopsis}
                                 </p>
                             ) : (
-                                <p className="mt-2 text-xs text-[#A9ADB5]">
+                                <p className="mt-2 text-xs text-[var(--text-muted)]">
                                     Sinopsis belum tersedia.
                                 </p>
                             )}
@@ -292,12 +297,12 @@ function MoviesGrid({
                                         href={home.url({
                                             query: { movie: movie.id },
                                         })}
-                                        className="inline-flex h-9 flex-1 items-center justify-center rounded-[11px] bg-[#E8402F] px-3.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(232,64,47,0.32)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626] hover:shadow-[0_10px_24px_rgba(232,64,47,0.42)] active:translate-y-0"
+                                        className="inline-flex h-9 flex-1 items-center justify-center rounded-[10px] bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)] active:translate-y-0"
                                     >
                                         Pesan Tiket
                                     </Link>
                                 ) : (
-                                    <span className="inline-flex h-9 flex-1 items-center justify-center rounded-[11px] bg-[#F3F4F6] px-3.5 text-xs font-medium text-[#6B7078]">
+                                    <span className="inline-flex h-9 flex-1 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-xs font-medium text-[var(--text-muted)]">
                                         {movie.release_date
                                             ? `Rilis ${movie.release_date}`
                                             : 'Segera Tayang'}
@@ -307,7 +312,7 @@ function MoviesGrid({
                                 <button
                                     type="button"
                                     onClick={() => onPreviewMovie(movie)}
-                                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[11px] border border-[#E6E8EB] bg-white px-3 text-xs font-medium text-[#23262D] transition-colors hover:bg-[#F3F4F6]"
+                                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)]"
                                 >
                                     Detail
                                 </button>
@@ -380,14 +385,14 @@ export default function Movies({
             <Head title="Katalog Film" />
 
             <div className="flex flex-1 flex-col">
-                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-4 sm:px-8">
+                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 sm:px-8">
                     <div>
-                        <p className="text-[11px] text-[#8A8F98]">
-                            katalog film lokal
+                        <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                            Katalog film lokal
                         </p>
-                        <h1 className="text-xl leading-7 text-[#23262D]">
+                        <h1 className="font-display text-xl leading-7 tracking-[-0.02em] text-[var(--text-primary)]">
                             <span className="font-bold">Katalog</span>{' '}
-                            <span className="font-normal text-[#6B7078]">
+                            <span className="font-normal text-[var(--text-secondary)]">
                                 Film
                             </span>
                         </h1>
@@ -397,14 +402,14 @@ export default function Movies({
                         {activeCinema && (
                             <Link
                                 href={locationsIndex.url()}
-                                className="inline-flex h-9 items-center gap-2 rounded-[12px] bg-[#F3F4F6] px-3.5 text-xs font-medium text-[#23262D] transition-colors hover:bg-[#E8E9EC]"
+                                className="inline-flex h-9 items-center gap-2 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)]"
                             >
                                 <span
                                     aria-hidden="true"
-                                    className="h-2 w-2 rounded-full bg-[#6DBFE6]"
+                                    className="h-2 w-2 rounded-full bg-[var(--accent-secondary-ink)]"
                                 />
                                 <span>{activeCinema.name}</span>
-                                <span className="text-[#8A8F98]">
+                                <span className="text-[var(--text-muted)]">
                                     · {activeCinema.city}
                                 </span>
                             </Link>
@@ -412,7 +417,7 @@ export default function Movies({
 
                         <Link
                             href={moviesSearch.url()}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-[12px] border border-[#E6E8EB] bg-white px-3.5 text-xs font-medium text-[#23262D] shadow-[0_2px_8px_rgba(30,40,60,0.04)] transition-colors hover:bg-[#F8F8F9]"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-[12px] border border-[var(--border-control)] bg-[var(--bg-elevated)] px-3.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-card)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)]"
                         >
                             <svg
                                 width="14"
@@ -433,7 +438,7 @@ export default function Movies({
                     </div>
                 </header>
 
-                <div className="flex-1 space-y-5 bg-[#F8F8F9] px-6 py-5 sm:px-8">
+                <div className="flex-1 space-y-5 bg-[var(--bg-seatmap)] px-4 py-5 sm:px-8">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <Tabs
                             items={statusTabs}
@@ -452,10 +457,10 @@ export default function Movies({
                                     type="button"
                                     onClick={() => applyFilters({ genre: '' })}
                                     className={cn(
-                                        'h-8 cursor-pointer rounded-[10px] px-3 text-[11px] font-medium transition-colors',
+                                        'h-8 cursor-pointer rounded-[10px] px-3 text-xs font-medium focus-ring transition-colors',
                                         genre === ''
-                                            ? 'bg-[#23262D] text-white'
-                                            : 'bg-white text-[#6B7078] hover:bg-[#F3F4F6]',
+                                            ? 'bg-[var(--text-primary)] font-semibold text-[var(--bg-surface)] shadow-[var(--shadow-card)]'
+                                            : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
                                     )}
                                 >
                                     Semua Genre
@@ -473,10 +478,10 @@ export default function Movies({
                                                 })
                                             }
                                             className={cn(
-                                                'h-8 cursor-pointer rounded-[10px] px-3 text-[11px] font-medium transition-colors',
+                                                'h-8 cursor-pointer rounded-[10px] px-3 text-xs font-medium focus-ring transition-colors',
                                                 active
-                                                    ? 'bg-[#3FA9D8] text-white'
-                                                    : 'bg-white text-[#6B7078] hover:bg-[#F3F4F6]',
+                                                    ? 'bg-[var(--accent-secondary)] font-semibold text-[var(--text-on-accent)] shadow-[0_4px_12px_var(--accent-secondary-glow)]'
+                                                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
                                             )}
                                         >
                                             {item}
@@ -530,7 +535,7 @@ export default function Movies({
                                     href={home.url({
                                         query: { movie: previewMovie.id },
                                     })}
-                                    className="inline-flex h-10 items-center justify-center rounded-[12px] bg-[#E8402F] px-5 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all hover:bg-[#DC3626]"
+                                    className="inline-flex h-10 items-center justify-center rounded-[12px] bg-[var(--accent-primary)] px-5 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all hover:bg-[var(--accent-primary-hover)]"
                                 >
                                     Pesan Tiket
                                 </Link>
@@ -549,7 +554,7 @@ export default function Movies({
             >
                 {previewMovie && (
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-[170px_1fr]">
-                        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[14px] bg-[#EDEEF0]">
+                        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                             {previewMovie.poster_url ? (
                                 <img
                                     src={previewMovie.poster_url}
@@ -576,25 +581,31 @@ export default function Movies({
                                     {previewMovie.status_label}
                                 </Badge>
                                 {previewMovie.duration_minutes && (
-                                    <Badge variant="neutral">
+                                    <Badge
+                                        variant="neutral"
+                                        className="font-mono tabular-nums"
+                                    >
                                         {previewMovie.duration_minutes} min
                                     </Badge>
                                 )}
                                 {previewMovie.release_year && (
-                                    <Badge variant="muted">
+                                    <Badge
+                                        variant="muted"
+                                        className="font-mono tabular-nums"
+                                    >
                                         {previewMovie.release_year}
                                     </Badge>
                                 )}
                             </div>
 
-                            <p className="text-xs leading-relaxed text-[#6B7078]">
+                            <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
                                 {previewMovie.synopsis ??
                                     'Sinopsis lengkap belum tersedia untuk film ini.'}
                             </p>
 
                             {previewMovie.casts.length > 0 && (
                                 <div className="space-y-1.5">
-                                    <p className="text-[11px] font-semibold text-[#23262D]">
+                                    <p className="font-display text-xs font-semibold text-[var(--text-primary)]">
                                         Pemeran
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">
@@ -612,7 +623,7 @@ export default function Movies({
 
                             {previewMovie.cinemas.length > 0 && (
                                 <div className="space-y-1.5">
-                                    <p className="text-[11px] font-semibold text-[#23262D]">
+                                    <p className="font-display text-xs font-semibold text-[var(--text-primary)]">
                                         Tayang di Bioskop
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">

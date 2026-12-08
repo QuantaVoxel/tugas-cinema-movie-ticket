@@ -30,30 +30,33 @@ export function SectionTitle({
         <div
             className={cn('flex items-center justify-between gap-2', className)}
         >
-            <h3 className="text-[12px] leading-[16px] text-[#23262D]">
+            <h3 className="font-display text-[13px] leading-[18px] text-[var(--text-primary)]">
                 <span className="font-semibold">{lead}</span>{' '}
-                <span className="font-normal">{rest}</span>
+                <span className="font-normal text-[var(--text-secondary)]">
+                    {rest}
+                </span>
             </h3>
-            {rightSlot ?? (
-                <button
-                    type="button"
-                    onClick={onMoreClick}
-                    aria-label={moreLabel ?? `${lead} ${rest}`}
-                    className="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[#A9ADB5] transition-colors hover:bg-[#F3F4F6] hover:text-[#6B7078]"
-                >
-                    <svg
-                        width="14"
-                        height="4"
-                        viewBox="0 0 16 4"
-                        fill="currentColor"
-                        aria-hidden="true"
+            {rightSlot ??
+                (onMoreClick ? (
+                    <button
+                        type="button"
+                        onClick={onMoreClick}
+                        aria-label={moreLabel ?? `${lead} ${rest}`}
+                        className="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[var(--text-muted)] focus-ring transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                     >
-                        <circle cx="2" cy="2" r="1.5" />
-                        <circle cx="8" cy="2" r="1.5" />
-                        <circle cx="14" cy="2" r="1.5" />
-                    </svg>
-                </button>
-            )}
+                        <svg
+                            width="14"
+                            height="4"
+                            viewBox="0 0 16 4"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+                            <circle cx="2" cy="2" r="1.5" />
+                            <circle cx="8" cy="2" r="1.5" />
+                            <circle cx="14" cy="2" r="1.5" />
+                        </svg>
+                    </button>
+                ) : null)}
         </div>
     );
 }
@@ -67,7 +70,7 @@ export function DurationBadge({ minutes, className }: DurationBadgeProps) {
     return (
         <span
             className={cn(
-                'inline-flex items-center gap-1.5 rounded-[8px] bg-white px-2.5 py-1 text-[10px] leading-none font-medium text-[#23262D] shadow-[0_4px_12px_rgba(30,40,60,0.10)]',
+                'inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[10px] leading-none font-semibold text-[var(--text-primary)] tabular-nums shadow-[var(--shadow-card)]',
                 className,
             )}
         >
@@ -76,8 +79,8 @@ export function DurationBadge({ minutes, className }: DurationBadgeProps) {
                 height="11"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#E8402F"
-                strokeWidth="2"
+                stroke="var(--accent-primary-ink)"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -107,7 +110,7 @@ export function MovieHero({
     return (
         <div
             className={cn(
-                'relative h-[240px] w-full shrink-0 overflow-hidden bg-[#F3F4F6] lg:h-[215px]',
+                'relative h-[240px] w-full shrink-0 overflow-hidden bg-[var(--bg-subtle)] lg:h-[215px]',
                 className,
             )}
         >
@@ -118,18 +121,18 @@ export function MovieHero({
                     className="h-full w-full object-cover object-top"
                 />
             ) : (
-                <div className="flex h-full w-full items-center justify-center bg-[#EDEEF0] px-6 text-center text-xs font-medium text-[#8A8F98]">
+                <div className="flex h-full w-full items-center justify-center bg-[var(--bg-elevated)] px-6 text-center text-xs font-medium text-[var(--text-muted)]">
                     {title}
                 </div>
             )}
 
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(to_bottom,transparent_0%,rgba(255,255,255,0.72)_58%,#FFFFFF_96%)]"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(to_bottom,transparent_0%,var(--bg-surface)_96%)]"
             />
 
             {typeof durationMinutes === 'number' && durationMinutes > 0 && (
-                <div className="absolute bottom-3 left-7 z-10">
+                <div className="absolute bottom-3 left-6 z-10">
                     <DurationBadge minutes={durationMinutes} />
                 </div>
             )}
@@ -153,7 +156,7 @@ export function CastCard({ cast, className }: CastCardProps) {
     return (
         <div
             className={cn(
-                'flex w-[56px] shrink-0 flex-col items-center gap-2 rounded-[12px] bg-[#F3F4F6] px-1.5 py-2.5 text-center',
+                'flex w-[68px] shrink-0 flex-col items-center gap-2 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2.5 text-center',
                 className,
             )}
             title={
@@ -162,7 +165,7 @@ export function CastCard({ cast, className }: CastCardProps) {
                     : cast.actor_name
             }
         >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#E8E9EC] text-[10px] font-bold text-[#23262D]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-subtle)] text-[10px] font-bold text-[var(--text-primary)]">
                 {cast.avatar_url ? (
                     <img
                         src={cast.avatar_url}
@@ -173,7 +176,7 @@ export function CastCard({ cast, className }: CastCardProps) {
                     initials
                 )}
             </div>
-            <p className="line-clamp-2 text-[8.5px] leading-[11px] font-bold text-[#23262D]">
+            <p className="line-clamp-2 text-[10px] leading-[13px] font-semibold text-[var(--text-primary)]">
                 {cast.actor_name}
             </p>
         </div>
@@ -188,19 +191,14 @@ export interface CastListProps {
 export function CastList({ casts, className }: CastListProps) {
     return (
         <section aria-label="Pemeran film" className={className}>
-            <SectionTitle
-                lead="Full"
-                rest="Cast"
-                moreLabel="Daftar lengkap pemeran"
-                className="mb-2.5"
-            />
+            <SectionTitle lead="Pemeran" rest="Film" className="mb-2.5" />
 
             {casts.length === 0 ? (
-                <p className="rounded-[12px] bg-[#F8F8F9] px-3 py-4 text-center text-[11px] text-[#8A8F98]">
+                <p className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-4 text-center text-xs text-[var(--text-muted)]">
                     Data pemeran belum tersedia.
                 </p>
             ) : (
-                <div className="-mr-7 scrollbar-subtle flex gap-2.5 overflow-x-auto pr-7 pb-1">
+                <div className="-mr-6 scrollbar-subtle flex gap-2.5 overflow-x-auto pr-6 pb-1">
                     {casts.map((cast) => (
                         <CastCard key={cast.id} cast={cast} />
                     ))}
@@ -246,22 +244,46 @@ export function CheckoutBar({
     return (
         <section aria-label="Ringkasan checkout" className={className}>
             <SectionTitle
-                lead="Total"
+                lead="Ringkasan"
                 rest="Checkout"
-                moreLabel="Detail rincian checkout"
+                rightSlot={
+                    hasSeats ? (
+                        <span className="rounded-[8px] bg-[var(--accent-primary-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-primary-ink)] tabular-nums">
+                            {selectedSeats.length} kursi
+                        </span>
+                    ) : undefined
+                }
                 className="mb-2.5"
             />
+
+            {hasSeats && (
+                <div className="mb-2.5 flex flex-wrap gap-1.5">
+                    {selectedSeats.map((seat) => (
+                        <span
+                            key={seat.id}
+                            className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--text-primary)] tabular-nums"
+                        >
+                            <span>{seat.id}</span>
+                            {seat.vip && (
+                                <span className="text-[9px] font-bold text-[var(--accent-primary-ink)]">
+                                    VIP
+                                </span>
+                            )}
+                        </span>
+                    ))}
+                </div>
+            )}
 
             <button
                 type="button"
                 disabled={disabled || !hasSeats || isProcessing}
                 onClick={onCheckout}
-                className="flex min-h-[42px] w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-[#E8402F] px-4 py-2.5 text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626] hover:shadow-[0_10px_24px_rgba(232,64,47,0.42)] focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+                className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] bg-[var(--accent-primary)] px-4 py-2.5 text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)] active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
             >
-                <span className="truncate text-[12px] leading-[16px] font-medium">
+                <span className="truncate font-mono text-xs leading-[16px] font-medium tabular-nums">
                     {isProcessing ? 'Memproses...' : leftText}
                 </span>
-                <span className="shrink-0 text-[14px] leading-[18px] font-bold">
+                <span className="shrink-0 font-mono text-sm leading-[18px] font-bold tabular-nums">
                     {rightText}
                 </span>
             </button>
@@ -294,14 +316,33 @@ export function MovieDetailPanel({
         return (
             <div
                 className={cn(
-                    'flex h-full min-h-[360px] flex-col items-center justify-center p-7 text-center',
+                    'flex h-full min-h-[360px] flex-col items-center justify-center bg-[var(--bg-surface)] p-7 text-center',
                     className,
                 )}
             >
-                <p className="text-sm font-bold text-[#23262D]">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-[14px] bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="12" r="8.5" />
+                        <circle cx="12" cy="7.5" r="1.2" />
+                        <circle cx="16.5" cy="12" r="1.2" />
+                        <circle cx="12" cy="16.5" r="1.2" />
+                        <circle cx="7.5" cy="12" r="1.2" />
+                    </svg>
+                </div>
+                <p className="font-display text-sm font-bold text-[var(--text-primary)]">
                     Belum Ada Film Dipilih
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#8A8F98]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
                     Pilih film dan jadwal tayang yang tersedia untuk melihat
                     sinopsis serta melakukan checkout kursi.
                 </p>
@@ -312,23 +353,28 @@ export function MovieDetailPanel({
     const canPlayTrailer = Boolean(movie.trailer_youtube_id);
 
     return (
-        <div className={cn('flex h-full flex-col bg-white', className)}>
+        <div
+            className={cn(
+                'flex h-full flex-col bg-[var(--bg-surface)]',
+                className,
+            )}
+        >
             <MovieHero
                 title={movie.title}
                 posterUrl={movie.poster_url}
                 durationMinutes={movie.duration_minutes}
             />
 
-            <div className="flex flex-1 flex-col justify-between gap-3.5 px-6 pt-1 pb-5 lg:gap-3">
+            <div className="flex flex-1 flex-col justify-between gap-4 px-6 pt-1 pb-5 lg:gap-3.5">
                 <div className="space-y-3">
                     {/* Title + Play Button */}
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                            <h2 className="text-[20px] leading-[26px] font-bold text-[#23262D]">
+                            <h2 className="font-display text-[20px] leading-[26px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
                                 {movie.title}
                             </h2>
                             {movie.genres.length > 0 && (
-                                <p className="mt-0.5 text-[11px] leading-[16px] text-[#8A8F98]">
+                                <p className="mt-1 text-xs leading-[16px] font-medium text-[var(--text-muted)]">
                                     {movie.genres.join(', ')}
                                 </p>
                             )}
@@ -344,7 +390,7 @@ export function MovieDetailPanel({
                                     ? 'Putar trailer'
                                     : 'Trailer belum tersedia'
                             }
-                            className="inline-flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-[#E8402F] text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626] active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-[#E8E9EC] disabled:text-[#8A8F98] disabled:shadow-none"
+                            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-[var(--accent-primary)] text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)] active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] disabled:shadow-none"
                         >
                             <svg
                                 width="12"
@@ -360,7 +406,7 @@ export function MovieDetailPanel({
                     </div>
 
                     {/* Synopsis (4 lines) */}
-                    <p className="line-clamp-4 text-[12px] leading-[19px] font-normal text-[#6B7078]">
+                    <p className="line-clamp-4 text-[13px] leading-[20px] font-normal text-[var(--text-secondary)]">
                         {movie.synopsis}
                     </p>
 

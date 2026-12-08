@@ -11,32 +11,79 @@ export interface SeatProps {
     readOnly?: boolean;
 }
 
-interface SeatPalette {
-    body: string;
-    base: string;
-    hoverBody?: string;
-}
-
-const SEAT_PALETTES: Record<SeatState, SeatPalette> = {
-    available: {
-        body: '#E8E9EC',
-        base: '#D2D5DB',
-        hoverBody: '#D8DBE0',
-    },
-    reserved: {
-        body: '#555A5F',
-        base: '#3D4145',
-    },
-    buyout: {
-        body: '#6DBFE6',
-        base: '#4BA7D4',
-    },
-    selected: {
-        body: '#E8402F',
-        base: '#C42E1F',
-        hoverBody: '#D93727',
-    },
+const SEAT_BODY_CLASSES: Record<SeatState, string> = {
+    available:
+        'border-[1.5px] border-[var(--seat-available-border)] bg-[var(--seat-available-fill)] group-hover:bg-[var(--seat-available-hover)]',
+    reserved:
+        'border border-[var(--seat-reserved-border)] bg-[var(--seat-reserved-fill)]',
+    buyout: 'bg-[var(--seat-buyout-fill)]',
+    selected:
+        'bg-[var(--seat-selected-fill)] ring-2 ring-[var(--seat-selected-ring)]',
 };
+
+const SEAT_BASE_CLASSES: Record<SeatState, string> = {
+    available: 'bg-[var(--seat-available-base)]',
+    reserved: 'bg-[var(--seat-reserved-base)]',
+    buyout: 'bg-[var(--seat-buyout-base)]',
+    selected: 'bg-[var(--seat-selected-base)]',
+};
+
+function SeatStateSymbol({ state, size }: { state: SeatState; size: number }) {
+    if (state === 'reserved') {
+        return (
+            <svg
+                width={size}
+                height={size}
+                viewBox="0 0 10 10"
+                fill="none"
+                aria-hidden="true"
+            >
+                <path
+                    d="M2.5 2.5 7.5 7.5M7.5 2.5 2.5 7.5"
+                    stroke="var(--seat-reserved-icon)"
+                    strokeWidth="1.55"
+                    strokeLinecap="round"
+                />
+            </svg>
+        );
+    }
+
+    if (state === 'buyout') {
+        return (
+            <svg
+                width={size}
+                height={size}
+                viewBox="0 0 10 10"
+                fill="none"
+                aria-hidden="true"
+            >
+                <circle cx="5" cy="5" r="2" fill="var(--seat-buyout-icon)" />
+            </svg>
+        );
+    }
+
+    if (state === 'selected') {
+        return (
+            <svg
+                width={size}
+                height={size}
+                viewBox="0 0 10 10"
+                fill="none"
+                aria-hidden="true"
+            >
+                <path
+                    d="M2.1 5.2 4.1 7.2 7.9 2.9"
+                    stroke="var(--seat-selected-icon)"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                />
+            </svg>
+        );
+    }
+
+    return null;
+}
 
 function SeatGlyph({
     state,
@@ -47,40 +94,25 @@ function SeatGlyph({
     vip?: boolean;
     size?: 'normal' | 'legend';
 }) {
-    const palette = SEAT_PALETTES[state];
-    const isReserved = state === 'reserved';
-
     if (size === 'legend') {
         return (
             <span
                 aria-hidden="true"
-                className="relative inline-flex w-[15px] flex-col items-center"
+                className="relative inline-flex w-[18px] flex-col items-center"
             >
                 <span
-                    className="relative flex h-[11px] w-full items-center justify-center rounded-t-[4px] rounded-b-[2px]"
-                    style={{ backgroundColor: palette.body }}
-                >
-                    {isReserved && (
-                        <svg
-                            width="8"
-                            height="8"
-                            viewBox="0 0 10 10"
-                            fill="none"
-                            aria-hidden="true"
-                        >
-                            <path
-                                d="M2.5 2.5 7.5 7.5M7.5 2.5 2.5 7.5"
-                                stroke="#FFFFFF"
-                                strokeOpacity="0.8"
-                                strokeWidth="1.35"
-                                strokeLinecap="round"
-                            />
-                        </svg>
+                    className={cn(
+                        'relative flex h-[12px] w-full items-center justify-center rounded-t-[4px] rounded-b-[2px]',
+                        SEAT_BODY_CLASSES[state],
                     )}
+                >
+                    <SeatStateSymbol state={state} size={8} />
                 </span>
                 <span
-                    className="mt-[1.5px] h-[2.5px] w-full rounded-full"
-                    style={{ backgroundColor: palette.base }}
+                    className={cn(
+                        'mt-[2px] h-[2.5px] w-full rounded-full',
+                        SEAT_BASE_CLASSES[state],
+                    )}
                 />
             </span>
         );
@@ -91,37 +123,23 @@ function SeatGlyph({
             aria-hidden="true"
             className={cn(
                 'relative inline-flex flex-col items-center',
-                vip ? 'w-[30px] sm:w-[35px]' : 'w-[13px] sm:w-[15px]',
+                vip ? 'w-[34px] sm:w-[38px]' : 'w-[16px] sm:w-[17px]',
             )}
         >
             <span
                 className={cn(
                     'relative flex w-full items-center justify-center rounded-t-[4px] rounded-b-[2px] transition-colors duration-150',
-                    vip ? 'h-[11px] sm:h-[12px]' : 'h-[9px] sm:h-[10px]',
+                    vip ? 'h-[13px] sm:h-[14px]' : 'h-[11px] sm:h-[12px]',
+                    SEAT_BODY_CLASSES[state],
                 )}
-                style={{ backgroundColor: palette.body }}
             >
-                {isReserved && (
-                    <svg
-                        width={vip ? 10 : 7}
-                        height={vip ? 10 : 7}
-                        viewBox="0 0 10 10"
-                        fill="none"
-                        aria-hidden="true"
-                    >
-                        <path
-                            d="M2.5 2.5 7.5 7.5M7.5 2.5 2.5 7.5"
-                            stroke="#FFFFFF"
-                            strokeOpacity="0.75"
-                            strokeWidth="1.4"
-                            strokeLinecap="round"
-                        />
-                    </svg>
-                )}
+                <SeatStateSymbol state={state} size={vip ? 9 : 7} />
             </span>
             <span
-                className="mt-[1.5px] h-[2px] w-full rounded-full transition-colors duration-150"
-                style={{ backgroundColor: palette.base }}
+                className={cn(
+                    'mt-[2px] h-[2.5px] w-full rounded-full transition-colors duration-150',
+                    SEAT_BASE_CLASSES[state],
+                )}
             />
         </span>
     );
@@ -139,7 +157,7 @@ export function Seat({
     const isInteractive = !readOnly && seat.state === 'available';
 
     const readableRow = rowLabel.startsWith('R') ? rowLabel.slice(1) : rowLabel;
-    const ariaLabel = `Row ${readableRow}, Seat ${seat.number}, ${visualState}`;
+    const ariaLabel = `Baris ${readableRow}, Kursi ${seat.number}, ${visualState}`;
 
     return (
         <button
@@ -155,11 +173,11 @@ export function Seat({
                 }
             }}
             className={cn(
-                'group inline-flex shrink-0 items-center justify-center rounded-[4px] p-0.5 transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:ring-offset-1 focus-visible:outline-none',
+                'group inline-flex shrink-0 items-center justify-center rounded-[5px] p-[2.5px] focus-ring transition-transform duration-150 ease-out sm:p-[3px]',
                 isInteractive
-                    ? 'cursor-pointer hover:scale-110 active:scale-100'
+                    ? 'cursor-pointer hover:scale-[1.08] active:scale-100'
                     : 'cursor-not-allowed',
-                visualState === 'selected' && 'scale-110',
+                visualState === 'selected' && 'scale-[1.08]',
             )}
         >
             <SeatGlyph state={visualState} vip={seat.vip} />
@@ -184,24 +202,24 @@ export function SeatRow({
         <div
             className={cn(
                 'flex w-full items-center justify-between gap-2 sm:gap-3',
-                row.has_walkway_after ? 'mb-3.5 sm:mb-4' : 'mb-1.5',
-                row.is_vip && 'mt-2',
+                row.has_walkway_after ? 'mb-3.5 sm:mb-4' : 'mb-1',
+                row.is_vip && 'mt-2.5',
             )}
         >
             <span
                 aria-hidden="true"
-                className="w-6 shrink-0 text-left text-[8px] leading-[10px] font-medium text-[#C9CCD2] sm:text-[9px]"
+                className="w-7 shrink-0 text-left font-mono text-[10px] leading-[12px] font-semibold tracking-[0.02em] text-[var(--text-faint)]"
             >
                 {row.label}
             </span>
 
             <div
                 className={cn(
-                    'flex flex-1 items-center justify-center gap-4 sm:gap-7',
+                    'flex flex-1 items-center justify-center gap-5 sm:gap-7',
                     row.is_inset && 'px-2 sm:px-4',
                 )}
             >
-                <div className="flex items-center gap-[3px] sm:gap-[5px]">
+                <div className="flex items-center gap-[2px] sm:gap-[3px]">
                     {row.left.map((seat) => (
                         <Seat
                             key={seat.id}
@@ -214,7 +232,7 @@ export function SeatRow({
                     ))}
                 </div>
 
-                <div className="flex items-center gap-[3px] sm:gap-[5px]">
+                <div className="flex items-center gap-[2px] sm:gap-[3px]">
                     {row.right.map((seat) => (
                         <Seat
                             key={seat.id}
@@ -230,7 +248,7 @@ export function SeatRow({
 
             <span
                 aria-hidden="true"
-                className="w-6 shrink-0 text-right text-[8px] leading-[10px] font-medium text-[#C9CCD2] sm:text-[9px]"
+                className="w-7 shrink-0 text-right font-mono text-[10px] leading-[12px] font-semibold tracking-[0.02em] text-[var(--text-faint)]"
             >
                 {row.label}
             </span>
@@ -258,13 +276,18 @@ export function SeatLegend({
 
     return (
         <section
-            aria-label="Informasi status kursi"
-            className={cn('bg-white px-6 py-4 sm:px-9 lg:py-3.5', className)}
+            aria-label="Keterangan status kursi"
+            className={cn(
+                'bg-[var(--bg-surface)] px-4 py-3.5 sm:px-7 lg:px-8',
+                className,
+            )}
         >
             <div className="relative mb-2 flex items-center justify-between">
-                <h2 className="text-[12px] leading-[16px] text-[#23262D]">
-                    <span className="font-semibold">Seats</span>{' '}
-                    <span className="font-normal">Info</span>
+                <h2 className="font-display text-[13px] leading-[18px] text-[var(--text-primary)]">
+                    <span className="font-semibold">Keterangan</span>{' '}
+                    <span className="font-normal text-[var(--text-secondary)]">
+                        Kursi
+                    </span>
                 </h2>
 
                 <button
@@ -272,7 +295,7 @@ export function SeatLegend({
                     onClick={() => setInfoOpen((prev) => !prev)}
                     aria-expanded={infoOpen}
                     aria-label="Detail keterangan status kursi"
-                    className="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[#A9ADB5] transition-colors hover:bg-[#F3F4F6] hover:text-[#6B7078] focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:outline-none"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[var(--text-muted)] focus-ring transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                 >
                     <svg
                         width="14"
@@ -288,32 +311,32 @@ export function SeatLegend({
                 </button>
 
                 {infoOpen && (
-                    <div className="absolute top-7 right-0 z-20 w-64 rounded-[14px] border border-[#EEF0F2] bg-white p-3 text-[11px] leading-relaxed text-[#6B7078] shadow-[0_12px_32px_rgba(30,40,60,0.12)]">
-                        <p className="font-semibold text-[#23262D]">
-                            Keterangan Kursi
+                    <div className="absolute top-8 right-0 z-20 w-72 rounded-[16px] border border-[var(--border-control)] bg-[var(--bg-elevated)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)] shadow-[var(--shadow-elevated)]">
+                        <p className="font-display font-semibold text-[var(--text-primary)]">
+                            Panduan Status Kursi
                         </p>
                         <p className="mt-1">
                             Maksimal {maxSeatsPerBooking} kursi per transaksi.
-                            Kursi dengan tanda silang sedang ditahan atau sudah
-                            dipesan.
+                            Kursi dengan tanda silang sedang ditahan, dan kursi
+                            bertitik biru sudah lunas terjual.
                         </p>
                     </div>
                 )}
             </div>
 
-            <div className="flex min-h-[42px] flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#E6E8EB] bg-white px-4 py-2 sm:px-6">
+            <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 sm:px-6">
                 {LEGEND_ITEMS.map((item, index) => (
                     <div key={item.state} className="contents">
                         <div className="inline-flex items-center gap-2">
                             <SeatGlyph state={item.state} size="legend" />
-                            <span className="text-[8.5px] leading-[10px] font-medium tracking-[0.04em] text-[#6B7078] uppercase">
+                            <span className="text-[10px] leading-[12px] font-semibold tracking-[0.05em] text-[var(--text-secondary)] uppercase">
                                 {item.label}
                             </span>
                         </div>
                         {index < LEGEND_ITEMS.length - 1 && (
                             <span
                                 aria-hidden="true"
-                                className="hidden h-1 w-1 rotate-45 bg-[#D8DCE2] sm:inline-block"
+                                className="hidden h-1 w-1 rotate-45 bg-[var(--border-control)] sm:inline-block"
                             />
                         )}
                     </div>
@@ -346,32 +369,42 @@ export function SeatMap({
 }: SeatMapProps) {
     return (
         <div className={cn('flex flex-1 flex-col', className)}>
-            <div className="flex flex-1 flex-col justify-center bg-[#F8F8F9] px-4 py-4 sm:px-9 sm:py-5 lg:py-4">
-                <ScreenGraphic className="mb-5 lg:mb-4" />
+            <div className="flex flex-1 flex-col justify-center border-y border-[var(--border-subtle)] bg-[var(--bg-seatmap)] px-3 py-4 sm:px-7 sm:py-5 lg:px-8 lg:py-4">
+                <ScreenGraphic className="mb-4 lg:mb-4" />
 
                 {rows.length === 0 ? (
-                    <div className="flex min-h-[220px] items-center justify-center rounded-[16px] border border-dashed border-[#E6E8EB] bg-white/60 p-6 text-center text-xs text-[#8A8F98]">
+                    <div className="flex min-h-[220px] items-center justify-center rounded-[16px] border border-dashed border-[var(--border-control)] bg-[var(--bg-surface)]/70 p-6 text-center text-xs text-[var(--text-muted)]">
                         {emptyMessage}
                     </div>
                 ) : (
-                    <div
-                        role="group"
-                        aria-label="Peta pemilihan kursi bioskop"
-                        className={cn(
-                            'mx-auto w-full max-w-[520px] transition-opacity duration-150 ease-out',
-                            isTransitioning ? 'opacity-60' : 'opacity-100',
-                        )}
-                    >
-                        {rows.map((row) => (
-                            <SeatRow
-                                key={row.row_code}
-                                row={row}
-                                selectedSeatIds={selectedSeatIds}
-                                onToggleSeat={onToggleSeat}
-                                readOnly={readOnly}
-                            />
-                        ))}
-                    </div>
+                    <>
+                        <div className="scrollbar-thin w-full overflow-x-auto pb-1">
+                            <div
+                                role="group"
+                                aria-label="Peta pemilihan kursi bioskop"
+                                className={cn(
+                                    'mx-auto max-w-[540px] min-w-[436px] px-1 transition-opacity duration-150 ease-out',
+                                    isTransitioning
+                                        ? 'opacity-60'
+                                        : 'opacity-100',
+                                )}
+                            >
+                                {rows.map((row) => (
+                                    <SeatRow
+                                        key={row.row_code}
+                                        row={row}
+                                        selectedSeatIds={selectedSeatIds}
+                                        onToggleSeat={onToggleSeat}
+                                        readOnly={readOnly}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                        <p className="mt-2 text-center text-[11px] text-[var(--text-muted)] sm:hidden">
+                            Geser area kursi ke kiri/kanan untuk melihat seluruh
+                            baris.
+                        </p>
+                    </>
                 )}
             </div>
 

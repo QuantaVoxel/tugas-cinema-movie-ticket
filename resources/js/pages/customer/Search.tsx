@@ -59,7 +59,7 @@ function SearchResultsSkeleton() {
             className="grid grid-cols-1 gap-4 md:grid-cols-2"
         >
             {Array.from({ length: 4 }).map((_, index) => (
-                <Card key={index} className="bg-white">
+                <Card key={index}>
                     <CardContent className="flex gap-4 pt-5">
                         <Skeleton className="h-36 w-24 shrink-0" />
                         <div className="flex-1 space-y-2.5">
@@ -185,15 +185,15 @@ export default function Search({
             <Head title="Cari Film" />
 
             <div className="flex flex-1 flex-col">
-                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EEF0F2] bg-white px-6 py-4 sm:px-8">
+                <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 sm:px-8">
                     <div>
-                        <p className="text-[11px] text-[#8A8F98]">
-                            pencarian katalog lokal
+                        <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                            Pencarian katalog lokal
                         </p>
-                        <h1 className="text-xl leading-7 text-[#23262D]">
+                        <h1 className="font-display text-xl leading-7 tracking-[-0.02em] text-[var(--text-primary)]">
                             <span className="font-bold">Cari</span>{' '}
-                            <span className="font-normal text-[#6B7078]">
-                                Film & Jadwal
+                            <span className="font-normal text-[var(--text-secondary)]">
+                                Film &amp; Jadwal
                             </span>
                         </h1>
                     </div>
@@ -201,22 +201,22 @@ export default function Search({
                     {activeCinema && (
                         <Link
                             href={locationsIndex.url()}
-                            className="inline-flex h-9 items-center gap-2 rounded-[12px] bg-[#F3F4F6] px-3.5 text-xs font-medium text-[#23262D] transition-colors hover:bg-[#E8E9EC]"
+                            className="inline-flex h-9 items-center gap-2 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)]"
                         >
                             <span
                                 aria-hidden="true"
-                                className="h-2 w-2 rounded-full bg-[#6DBFE6]"
+                                className="h-2 w-2 rounded-full bg-[var(--accent-secondary-ink)]"
                             />
                             <span>{activeCinema.name}</span>
-                            <span className="text-[#8A8F98]">
+                            <span className="text-[var(--text-muted)]">
                                 · {activeCinema.city}
                             </span>
                         </Link>
                     )}
                 </header>
 
-                <div className="flex-1 space-y-5 bg-[#F8F8F9] px-6 py-5 sm:px-8">
-                    <Card className="bg-white">
+                <div className="flex-1 space-y-5 bg-[var(--bg-seatmap)] px-4 py-5 sm:px-8">
+                    <Card>
                         <CardContent className="space-y-3 pt-4 pb-4">
                             <form
                                 onSubmit={handleFormSubmit}
@@ -255,7 +255,7 @@ export default function Search({
                                                     executeSearch({ q: '' });
                                                 }}
                                                 aria-label="Hapus kata kunci"
-                                                className="cursor-pointer rounded-[6px] p-1 text-[#8A8F98] hover:text-[#23262D]"
+                                                className="cursor-pointer rounded-[6px] p-1 text-[var(--text-muted)] focus-ring transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                                             >
                                                 <svg
                                                     width="14"
@@ -283,13 +283,17 @@ export default function Search({
                                     }
                                     aria-label="Filter lokasi bioskop"
                                 >
-                                    <option value="">
+                                    <option
+                                        value=""
+                                        className="bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                                    >
                                         Semua Lokasi Bioskop
                                     </option>
                                     {cinemas.map((cinema) => (
                                         <option
                                             key={cinema.id}
                                             value={String(cinema.id)}
+                                            className="bg-[var(--bg-elevated)] text-[var(--text-primary)]"
                                         >
                                             {cinema.name} ({cinema.city})
                                         </option>
@@ -303,17 +307,17 @@ export default function Search({
 
                             {genres.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                                    <span className="text-[11px] font-medium text-[#8A8F98]">
+                                    <span className="text-[11px] font-medium text-[var(--text-muted)]">
                                         Genre:
                                     </span>
                                     <button
                                         type="button"
                                         onClick={() => handleGenreClick('')}
                                         className={cn(
-                                            'h-8 cursor-pointer rounded-[10px] px-3 text-[11px] font-semibold transition-colors',
+                                            'h-8 cursor-pointer rounded-[10px] px-3 text-xs font-medium focus-ring transition-colors',
                                             selectedGenre === ''
-                                                ? 'bg-[#23262D] text-white'
-                                                : 'bg-[#F3F4F6] text-[#6B7078] hover:bg-[#E8E9EC]',
+                                                ? 'bg-[var(--text-primary)] font-semibold text-[var(--bg-surface)] shadow-[var(--shadow-card)]'
+                                                : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
                                         )}
                                     >
                                         Semua
@@ -329,10 +333,10 @@ export default function Search({
                                                     handleGenreClick(item)
                                                 }
                                                 className={cn(
-                                                    'h-8 cursor-pointer rounded-[10px] px-3 text-[11px] font-semibold transition-colors',
+                                                    'h-8 cursor-pointer rounded-[10px] px-3 text-xs font-medium focus-ring transition-colors',
                                                     isActive
-                                                        ? 'bg-[#3FA9D8] text-white shadow-[0_4px_12px_rgba(109,191,230,0.3)]'
-                                                        : 'bg-[#F3F4F6] text-[#6B7078] hover:bg-[#E8E9EC]',
+                                                        ? 'bg-[var(--accent-secondary)] font-semibold text-[var(--text-on-accent)] shadow-[0_4px_12px_var(--accent-secondary-glow)]'
+                                                        : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
                                                 )}
                                             >
                                                 {item}
@@ -345,9 +349,9 @@ export default function Search({
                     </Card>
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs text-[#6B7078]">
+                        <p className="text-xs text-[var(--text-secondary)]">
                             Menampilkan{' '}
-                            <span className="font-bold text-[#23262D]">
+                            <span className="font-mono font-bold text-[var(--text-primary)] tabular-nums">
                                 {movies.length}
                             </span>{' '}
                             film lokal
@@ -360,7 +364,7 @@ export default function Search({
                             <button
                                 type="button"
                                 onClick={handleReset}
-                                className="cursor-pointer text-xs font-semibold text-[#3FA9D8] hover:underline"
+                                className="cursor-pointer rounded-[6px] px-1.5 py-0.5 text-xs font-semibold text-[var(--accent-secondary-ink)] focus-ring hover:underline"
                             >
                                 Reset Filter
                             </button>
@@ -370,9 +374,9 @@ export default function Search({
                     {isSearching ? (
                         <SearchResultsSkeleton />
                     ) : movies.length === 0 ? (
-                        <Card className="bg-white">
+                        <Card>
                             <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-                                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#F3F4F6] text-[#8A8F98]">
+                                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-[14px] bg-[var(--bg-subtle)] text-[var(--text-muted)]">
                                     <svg
                                         width="22"
                                         height="22"
@@ -388,10 +392,10 @@ export default function Search({
                                         <path d="m20 20-4.2-4.2" />
                                     </svg>
                                 </div>
-                                <h2 className="text-sm font-bold text-[#23262D]">
+                                <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
                                     Film tidak ditemukan
                                 </h2>
-                                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#8A8F98]">
+                                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--text-muted)]">
                                     Coba cari judul lain, nama pemeran, genre,
                                     atau ubah filter lokasi bioskop.
                                 </p>
@@ -431,7 +435,7 @@ export default function Search({
                                 return (
                                     <article
                                         key={movie.id}
-                                        className="flex gap-3.5 rounded-[20px] border border-[#EEF0F2] bg-white p-3.5 shadow-[0_4px_16px_rgba(30,40,60,0.04)] transition-shadow duration-150 hover:shadow-[0_12px_28px_rgba(30,40,60,0.08)]"
+                                        className="group flex gap-3.5 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--shadow-card)] transition-all duration-150 hover:border-[var(--border-control)] hover:shadow-[var(--shadow-elevated)]"
                                     >
                                         <button
                                             type="button"
@@ -439,16 +443,16 @@ export default function Search({
                                                 setPreviewMovie(movie)
                                             }
                                             aria-label={`Lihat detail ${movie.title}`}
-                                            className="relative aspect-[2/3] w-20 shrink-0 cursor-pointer overflow-hidden rounded-[14px] bg-[#EDEEF0] sm:w-24"
+                                            className="relative aspect-[2/3] w-20 shrink-0 cursor-pointer overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] focus-ring sm:w-24"
                                         >
                                             {movie.poster_url ? (
                                                 <img
                                                     src={movie.poster_url}
                                                     alt={`Poster film ${movie.title}`}
-                                                    className="h-full w-full object-cover object-top"
+                                                    className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.02]"
                                                 />
                                             ) : (
-                                                <div className="flex h-full w-full items-center justify-center p-2 text-center text-[11px] font-bold text-[#6B7078]">
+                                                <div className="flex h-full w-full items-center justify-center p-2 text-center text-[11px] font-bold text-[var(--text-muted)]">
                                                     {movie.title}
                                                 </div>
                                             )}
@@ -479,7 +483,7 @@ export default function Search({
                                                 </Badge>
                                                 {movie.release_year !==
                                                     null && (
-                                                    <span className="text-[11px] text-[#8A8F98]">
+                                                    <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                                                         {movie.release_year}
                                                     </span>
                                                 )}
@@ -490,14 +494,14 @@ export default function Search({
                                                 onClick={() =>
                                                     setPreviewMovie(movie)
                                                 }
-                                                className="mt-1.5 cursor-pointer text-left"
+                                                className="mt-1.5 cursor-pointer rounded-[6px] text-left focus-ring"
                                             >
-                                                <h2 className="truncate text-[15px] font-bold text-[#23262D] transition-colors hover:text-[#E8402F]">
+                                                <h2 className="truncate font-display text-[15px] font-bold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary-ink)]">
                                                     {movie.title}
                                                 </h2>
                                             </button>
 
-                                            <p className="mt-0.5 truncate text-[11px] text-[#8A8F98]">
+                                            <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
                                                 {movie.genres.length > 0
                                                     ? movie.genres.join(', ')
                                                     : 'Umum'}
@@ -510,7 +514,7 @@ export default function Search({
                                                         .map((cast) => (
                                                             <span
                                                                 key={cast.id}
-                                                                className="rounded-[8px] bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-[#6B7078]"
+                                                                className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
                                                             >
                                                                 {
                                                                     cast.actor_name
@@ -521,8 +525,8 @@ export default function Search({
                                             )}
 
                                             {movie.cinemas.length > 0 && (
-                                                <p className="mt-2 line-clamp-1 text-[11px] text-[#6B7078]">
-                                                    <span className="font-medium text-[#23262D]">
+                                                <p className="mt-2 line-clamp-1 text-xs text-[var(--text-secondary)]">
+                                                    <span className="font-semibold text-[var(--text-primary)]">
                                                         Bioskop:
                                                     </span>{' '}
                                                     {movie.cinemas
@@ -537,12 +541,12 @@ export default function Search({
                                                         href={home.url({
                                                             query: bookingQuery,
                                                         })}
-                                                        className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#E8402F] px-3.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(232,64,47,0.32)] transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#DC3626]"
+                                                        className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[var(--accent-primary-hover)]"
                                                     >
                                                         Pesan Tiket
                                                     </Link>
                                                 ) : (
-                                                    <span className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#F3F4F6] px-3.5 text-xs font-medium text-[#6B7078]">
+                                                    <span className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-xs font-medium text-[var(--text-muted)]">
                                                         Segera Tayang
                                                     </span>
                                                 )}
@@ -552,7 +556,7 @@ export default function Search({
                                                     onClick={() =>
                                                         setPreviewMovie(movie)
                                                     }
-                                                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#E6E8EB] bg-white px-3 text-xs font-medium text-[#23262D] transition-colors hover:bg-[#F3F4F6]"
+                                                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)]"
                                                 >
                                                     Detail
                                                 </button>
@@ -565,7 +569,7 @@ export default function Search({
                                                                 movie,
                                                             )
                                                         }
-                                                        className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#E6E8EB] bg-white px-3 text-xs font-medium text-[#23262D] transition-colors hover:bg-[#F3F4F6]"
+                                                        className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)]"
                                                     >
                                                         Trailer
                                                     </button>
@@ -620,7 +624,7 @@ export default function Search({
                                                 : {}),
                                         },
                                     })}
-                                    className="inline-flex h-10 items-center justify-center rounded-[12px] bg-[#E8402F] px-5 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(232,64,47,0.35)] transition-all hover:bg-[#DC3626]"
+                                    className="inline-flex h-10 items-center justify-center rounded-[12px] bg-[var(--accent-primary)] px-5 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all hover:bg-[var(--accent-primary-hover)]"
                                 >
                                     Pesan Tiket
                                 </Link>
@@ -639,7 +643,7 @@ export default function Search({
             >
                 {previewMovie && (
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-[160px_1fr]">
-                        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[14px] bg-[#EDEEF0]">
+                        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                             {previewMovie.poster_url ? (
                                 <img
                                     src={previewMovie.poster_url}
@@ -647,7 +651,7 @@ export default function Search({
                                     className="h-full w-full object-cover object-top"
                                 />
                             ) : (
-                                <div className="flex h-full w-full items-center justify-center p-3 text-center text-xs font-bold text-[#6B7078]">
+                                <div className="flex h-full w-full items-center justify-center p-3 text-center text-xs font-bold text-[var(--text-muted)]">
                                     {previewMovie.title}
                                 </div>
                             )}
@@ -665,25 +669,31 @@ export default function Search({
                                     {previewMovie.status_label}
                                 </Badge>
                                 {previewMovie.duration_minutes && (
-                                    <Badge variant="neutral">
+                                    <Badge
+                                        variant="neutral"
+                                        className="font-mono tabular-nums"
+                                    >
                                         {previewMovie.duration_minutes} min
                                     </Badge>
                                 )}
                                 {previewMovie.release_year && (
-                                    <Badge variant="muted">
+                                    <Badge
+                                        variant="muted"
+                                        className="font-mono tabular-nums"
+                                    >
                                         {previewMovie.release_year}
                                     </Badge>
                                 )}
                             </div>
 
-                            <p className="text-xs leading-relaxed text-[#6B7078]">
+                            <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
                                 {previewMovie.synopsis ??
                                     'Sinopsis lengkap belum tersedia untuk film ini.'}
                             </p>
 
                             {previewMovie.casts.length > 0 && (
                                 <div className="space-y-1.5">
-                                    <p className="text-[11px] font-semibold text-[#23262D]">
+                                    <p className="font-display text-xs font-semibold text-[var(--text-primary)]">
                                         Pemeran
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">
@@ -701,7 +711,7 @@ export default function Search({
 
                             {previewMovie.cinemas.length > 0 && (
                                 <div className="space-y-1.5">
-                                    <p className="text-[11px] font-semibold text-[#23262D]">
+                                    <p className="font-display text-xs font-semibold text-[var(--text-primary)]">
                                         Tayang di Bioskop
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">

@@ -19,31 +19,31 @@ export function DateChip({ chip, onSelect, className }: DateChipProps) {
             aria-label={`${chip.weekday_short} ${chip.day_number}${chip.has_showtimes ? '' : ', tidak ada jadwal'}`}
             onClick={() => onSelect?.(chip.date)}
             className={cn(
-                'flex h-16 w-[46px] shrink-0 cursor-pointer flex-col items-center justify-between rounded-[12px] py-2 transition-all duration-150 ease-out select-none focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:ring-offset-1 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 lg:h-[58px]',
+                'flex h-16 w-[48px] shrink-0 cursor-pointer flex-col items-center justify-between rounded-[12px] border py-2 focus-ring transition-all duration-150 ease-out select-none disabled:cursor-not-allowed disabled:opacity-40 lg:h-[58px]',
                 isActive
-                    ? 'bg-[#6DBFE6] text-white shadow-[0_8px_18px_rgba(109,191,230,0.32)]'
-                    : 'bg-[#F3F4F6] text-[#23262D] hover:-translate-y-px hover:bg-[#E8E9EC]',
+                    ? 'border-transparent bg-[var(--accent-secondary)] text-[var(--text-on-accent)] shadow-[0_8px_20px_var(--accent-secondary-glow)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:-translate-y-px hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)]',
                 className,
             )}
         >
             <span
                 aria-hidden="true"
                 className={cn(
-                    'h-1 w-1 rounded-full',
+                    'h-1.5 w-1.5 rounded-full',
                     isActive
                         ? 'bg-white'
                         : chip.has_showtimes
-                          ? 'bg-[#D0D4DC]'
-                          : 'bg-[#E2E4E8]',
+                          ? 'bg-[var(--accent-secondary-ink)]'
+                          : 'bg-[var(--border-control)]/60',
                 )}
             />
-            <span className="text-[18px] leading-[22px] font-bold tracking-tight">
+            <span className="font-display text-[18px] leading-[22px] font-bold tracking-tight tabular-nums">
                 {chip.day_number}
             </span>
             <span
                 className={cn(
                     'text-[10px] leading-[12px] font-medium',
-                    isActive ? 'text-white' : 'text-[#6B7078]',
+                    isActive ? 'text-white/90' : 'text-[var(--text-secondary)]',
                 )}
             >
                 {chip.weekday_short}
@@ -94,7 +94,7 @@ export function DatePicker({
     return (
         <div
             className={cn(
-                'flex items-center gap-2 bg-white px-6 pb-4 sm:px-9 lg:pb-3.5',
+                'flex items-center gap-2 bg-[var(--bg-surface)] px-4 pb-3.5 sm:px-7 lg:px-8',
                 className,
             )}
         >
@@ -103,7 +103,7 @@ export function DatePicker({
                 disabled={!canPrev}
                 onClick={() => handleStep('prev')}
                 aria-label="Tanggal sebelumnya"
-                className="inline-flex h-16 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#E6E8EB] bg-white text-[#23262D] transition-all duration-150 ease-out hover:-translate-y-px hover:border-[#D5D8DD] hover:bg-[#F8F8F9] focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:outline-none active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 lg:h-[58px]"
+                className="inline-flex h-16 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[var(--border-control)] bg-[var(--bg-elevated)] text-[var(--text-primary)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 sm:w-9 lg:h-[58px]"
             >
                 <svg
                     width="14"
@@ -140,7 +140,7 @@ export function DatePicker({
                 disabled={!canNext}
                 onClick={() => handleStep('next')}
                 aria-label="Tanggal berikutnya"
-                className="inline-flex h-16 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#E6E8EB] bg-white text-[#23262D] transition-all duration-150 ease-out hover:-translate-y-px hover:border-[#D5D8DD] hover:bg-[#F8F8F9] focus-visible:ring-2 focus-visible:ring-[#6DBFE6] focus-visible:outline-none active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 lg:h-[58px]"
+                className="inline-flex h-16 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[var(--border-control)] bg-[var(--bg-elevated)] text-[var(--text-primary)] focus-ring transition-all duration-150 ease-out hover:-translate-y-px hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 sm:w-9 lg:h-[58px]"
             >
                 <svg
                     width="14"

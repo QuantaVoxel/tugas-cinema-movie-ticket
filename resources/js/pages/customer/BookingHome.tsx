@@ -9,6 +9,7 @@ import {
     SeatMap,
     TrailerModal,
 } from '@/components/cinema';
+import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { home, login } from '@/routes';
 import type { BookingHomeProps, SeatItem, SharedProps } from '@/types';
@@ -347,6 +348,24 @@ export default function BookingHome({
 
     const displayAlert = notice ?? flashError;
 
+    const totalSelectedPrice = useMemo(
+        () => selectedSeats.reduce((sum, seat) => sum + seat.price, 0),
+        [selectedSeats],
+    );
+
+    const showMobileCheckoutBar =
+        Boolean(activeShowtime) && selectedSeats.length > 0;
+
+    const mobileSeatSummary = useMemo(() => {
+        if (selectedSeats.length === 0) {
+            return '';
+        }
+        if (selectedSeats.length <= 2) {
+            return selectedSeats.map((seat) => seat.id).join(', ');
+        }
+        return `${selectedSeats[0]?.id} +${selectedSeats.length - 1}`;
+    }, [selectedSeats]);
+
     const emptySeatMapMessage = !activeCinema
         ? 'Belum ada lokasi bioskop aktif yang tersedia.'
         : !activeMovie
@@ -369,6 +388,9 @@ export default function BookingHome({
                 activeNav="home"
                 size="wide"
                 viewportFit
+                detailPanelClassName={
+                    showMobileCheckoutBar ? 'pb-24 lg:pb-0' : undefined
+                }
                 detailPanel={
                     <MovieDetailPanel
                         movie={activeMovie}
@@ -389,10 +411,10 @@ export default function BookingHome({
 
                 {/* Compact Location & Movie Switchers */}
                 {(cinemas.length > 1 || movies.length > 1) && (
-                    <div className="flex flex-wrap items-center gap-2 bg-white px-6 pb-2.5 sm:px-9">
+                    <div className="flex flex-wrap items-center gap-2 bg-[var(--bg-surface)] px-4 pb-3 sm:px-7 lg:px-8">
                         {cinemas.length > 1 && activeCinema && (
-                            <label className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#F3F4F6] px-2.5 py-1.5 text-[11px] text-[#6B7078]">
-                                <span className="font-medium text-[#8A8F98]">
+                            <label className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-secondary)]">
+                                <span className="font-medium text-[var(--text-muted)]">
                                     Lokasi
                                 </span>
                                 <select
@@ -403,12 +425,13 @@ export default function BookingHome({
                                             Number(event.target.value),
                                         )
                                     }
-                                    className="cursor-pointer bg-transparent font-semibold text-[#23262D] focus:outline-none"
+                                    className="cursor-pointer bg-transparent font-semibold text-[var(--text-primary)] focus:outline-none"
                                 >
                                     {cinemas.map((cinema) => (
                                         <option
                                             key={cinema.id}
                                             value={cinema.id}
+                                            className="bg-[var(--bg-elevated)] text-[var(--text-primary)]"
                                         >
                                             {cinema.name}
                                         </option>
@@ -421,7 +444,7 @@ export default function BookingHome({
                             <div
                                 role="tablist"
                                 aria-label="Pilih film tayang"
-                                className="scrollbar-subtle flex flex-1 items-center gap-1.5 overflow-x-auto"
+                                className="scrollbar-subtle flex flex-1 items-center gap-1.5 overflow-x-auto py-0.5"
                             >
                                 {movies.map((movie) => {
                                     const selected =
@@ -437,10 +460,10 @@ export default function BookingHome({
                                                 handleSelectMovie(movie.id)
                                             }
                                             className={cn(
-                                                'shrink-0 cursor-pointer rounded-[10px] px-3 py-1.5 text-[11px] transition-all duration-150 ease-out',
+                                                'shrink-0 cursor-pointer rounded-[10px] px-3 py-1.5 text-xs focus-ring transition-all duration-150 ease-out',
                                                 selected
-                                                    ? 'bg-[#23262D] font-semibold text-white'
-                                                    : 'bg-[#F3F4F6] font-medium text-[#6B7078] hover:bg-[#E8E9EC] hover:text-[#23262D]',
+                                                    ? 'bg-[var(--text-primary)] font-semibold text-[var(--bg-surface)] shadow-[var(--shadow-card)]'
+                                                    : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-medium text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
                                             )}
                                         >
                                             {movie.title}
@@ -474,7 +497,7 @@ export default function BookingHome({
                     <div
                         role="group"
                         aria-label="Pilih jam tayang"
-                        className="flex flex-wrap items-center gap-2 bg-white px-6 pb-3 sm:px-9"
+                        className="flex flex-wrap items-center gap-2 bg-[var(--bg-surface)] px-4 pb-3 sm:px-7 lg:px-8"
                     >
                         {showtimesForDate.map((showtime) => (
                             <button
@@ -485,19 +508,21 @@ export default function BookingHome({
                                     handleSelectShowtime(showtime.id)
                                 }
                                 className={cn(
-                                    'inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-[11px] transition-all duration-150 ease-out',
+                                    'inline-flex cursor-pointer items-center gap-2 rounded-[10px] px-3 py-1.5 text-xs focus-ring transition-all duration-150 ease-out',
                                     showtime.is_active
-                                        ? 'border-[#23262D] bg-[#23262D] font-bold text-white'
-                                        : 'border-[#E6E8EB] bg-white font-medium text-[#6B7078] hover:border-[#D5D8DD] hover:bg-[#F8F8F9] hover:text-[#23262D]',
+                                        ? 'border-[1.5px] border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] font-semibold text-[var(--text-primary)]'
+                                        : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-medium text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
                                 )}
                             >
-                                <span>{showtime.starts_at_time}</span>
+                                <span className="font-mono tabular-nums">
+                                    {showtime.starts_at_time}
+                                </span>
                                 <span
                                     className={cn(
-                                        'text-[10px] font-normal',
+                                        'rounded-[6px] px-1.5 py-0.5 text-[10px] font-medium',
                                         showtime.is_active
-                                            ? 'text-white/75'
-                                            : 'text-[#8A8F98]',
+                                            ? 'bg-[var(--bg-surface)] text-[var(--accent-secondary-ink)]'
+                                            : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]',
                                     )}
                                 >
                                     {showtime.studio_name}
@@ -509,11 +534,11 @@ export default function BookingHome({
 
                 {/* Alert / Flash Notice */}
                 {(displayAlert || flashSuccess) && (
-                    <div className="bg-white px-6 pb-2.5 sm:px-9">
+                    <div className="bg-[var(--bg-surface)] px-4 pb-2.5 sm:px-7 lg:px-8">
                         {displayAlert ? (
                             <div
                                 role="alert"
-                                className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E6E8EB] bg-[#F8F8F9] px-3.5 py-2.5 text-xs text-[#23262D]"
+                                className="flex items-center justify-between gap-3 rounded-[12px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs text-[var(--status-danger-text)]"
                             >
                                 <span className="font-medium">
                                     {displayAlert}
@@ -522,7 +547,7 @@ export default function BookingHome({
                                     type="button"
                                     onClick={() => setNotice(null)}
                                     aria-label="Tutup pemberitahuan"
-                                    className="shrink-0 cursor-pointer rounded-[6px] px-1.5 py-0.5 text-[11px] text-[#6B7078] hover:bg-[#E8E9EC] hover:text-[#23262D]"
+                                    className="shrink-0 cursor-pointer rounded-[6px] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-danger-text)] focus-ring transition-colors hover:bg-[var(--bg-surface)]/40"
                                 >
                                     Tutup
                                 </button>
@@ -530,7 +555,7 @@ export default function BookingHome({
                         ) : (
                             <div
                                 role="status"
-                                className="rounded-[12px] border border-[#DCEEF7] bg-[#F4FAFD] px-3.5 py-2.5 text-xs font-medium text-[#23262D]"
+                                className="rounded-[12px] border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--status-success-text)]"
                             >
                                 {flashSuccess}
                             </div>
@@ -548,6 +573,33 @@ export default function BookingHome({
                     emptyMessage={emptySeatMapMessage}
                 />
             </AppShell>
+
+            {showMobileCheckoutBar && (
+                <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[var(--shadow-elevated)] backdrop-blur-md lg:hidden">
+                    <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="truncate font-mono text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                                {selectedSeats.length} kursi ·{' '}
+                                {mobileSeatSummary}
+                            </p>
+                            <p className="font-mono text-sm font-bold text-[var(--text-primary)] tabular-nums">
+                                {formatCurrency(totalSelectedPrice, currency)}
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            disabled={checkoutForm.processing}
+                            onClick={handleCheckout}
+                            className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] bg-[var(--accent-primary)] px-5 text-xs font-semibold text-[var(--text-on-accent)] shadow-[var(--shadow-primary-glow)] focus-ring transition-all duration-150 ease-out hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {checkoutForm.processing
+                                ? 'Memproses...'
+                                : 'Checkout'}
+                        </button>
+                    </div>
+                </div>
+            )}
 
             <TrailerModal
                 open={trailerOpen}

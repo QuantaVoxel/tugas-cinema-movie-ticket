@@ -26,7 +26,7 @@ export function TrailerModal({
             size="lg"
         >
             {embedUrl ? (
-                <div className="aspect-video w-full overflow-hidden rounded-[16px] bg-[#23262D]">
+                <div className="aspect-video w-full overflow-hidden rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-seatmap)]">
                     <iframe
                         src={embedUrl}
                         title={`Trailer ${title}`}
@@ -36,7 +36,7 @@ export function TrailerModal({
                     />
                 </div>
             ) : (
-                <div className="flex aspect-video w-full items-center justify-center rounded-[16px] bg-[#F8F8F9] p-6 text-center text-xs text-[#8A8F98]">
+                <div className="flex aspect-video w-full items-center justify-center rounded-[16px] border border-dashed border-[var(--border-control)] bg-[var(--bg-elevated)] p-6 text-center text-xs text-[var(--text-muted)]">
                     Video trailer belum tersedia untuk film ini.
                 </div>
             )}
