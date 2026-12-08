@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Badge, Button, Input } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import type { MovieStatus } from '@/types';
 import type {
     CastFormRow,
@@ -58,7 +59,7 @@ function CastAvatarThumb({
         : 'MC';
 
     return (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F3F4F6] text-xs font-bold text-[#6B7078]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-display text-xs font-bold text-[var(--text-secondary)]">
             {src ? (
                 <img
                     src={src}
@@ -154,16 +155,19 @@ export function MovieCastStep({
             {/* Kolom Kiri: Daftar Pemeran Dinamis Ringkas */}
             <div className="flex flex-col space-y-3 lg:col-span-7">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-bold text-[#23262D]">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
                                 Daftar Pemeran (Full Cast)
                             </h3>
-                            <Badge variant="neutral">
+                            <Badge
+                                variant="neutral"
+                                className="font-mono tabular-nums"
+                            >
                                 {readiness.filledCastCount} pemeran
                             </Badge>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#8A8F98]">
+                        <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                             Tambahkan aktor utama beserta karakter dan foto
                             avatar (maks. 1 MB, JPEG/PNG/WebP).
                         </p>
@@ -179,11 +183,11 @@ export function MovieCastStep({
                 </div>
 
                 {data.casts.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-[16px] border border-dashed border-[#D5D8DD] bg-[#F8F8F9] px-5 py-10 text-center">
-                        <p className="text-xs font-semibold text-[#23262D]">
+                    <div className="flex flex-col items-center justify-center rounded-[16px] border border-dashed border-[var(--border-control)] bg-[var(--bg-elevated)] px-5 py-10 text-center">
+                        <p className="font-display text-xs font-semibold text-[var(--text-primary)]">
                             Belum ada pemeran ditambahkan
                         </p>
-                        <p className="mt-1 max-w-xs text-[11px] text-[#8A8F98]">
+                        <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[var(--text-muted)]">
                             Tambahkan minimal 1 pemeran agar kartu Full Cast di
                             halaman pembeli terlihat lengkap.
                         </p>
@@ -208,7 +212,7 @@ export function MovieCastStep({
                             return (
                                 <div
                                     key={castRow.local_key}
-                                    className="rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] p-3"
+                                    className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3"
                                 >
                                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-start">
                                         <div className="flex items-center gap-2.5 sm:col-span-5">
@@ -260,7 +264,7 @@ export function MovieCastStep({
                                         </div>
 
                                         <div className="flex items-end justify-between gap-2 sm:col-span-3 sm:pt-5">
-                                            <label className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-[10px] border border-[#E6E8EB] bg-white px-2 text-[11px] font-medium text-[#23262D] transition-colors hover:bg-[#F3F4F6]">
+                                            <label className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2 text-[11px] font-medium text-[var(--text-primary)] transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)] hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)]">
                                                 <span className="truncate">
                                                     {castRow.avatar
                                                         ? 'Ganti Foto'
@@ -289,7 +293,7 @@ export function MovieCastStep({
                                                     )
                                                 }
                                                 aria-label={`Hapus pemeran ${castRow.actor_name || `#${idx + 1}`}`}
-                                                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[#B83225] transition-colors hover:bg-[#FFF5F4]"
+                                                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[var(--status-danger-text)] focus-ring transition-colors hover:bg-[var(--status-danger-bg)]"
                                             >
                                                 <svg
                                                     width="15"
@@ -316,7 +320,7 @@ export function MovieCastStep({
                                         avatarError) && (
                                         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 pl-12 text-[11px]">
                                             {castRow.avatar ? (
-                                                <span className="truncate text-[#6B7078]">
+                                                <span className="truncate text-[var(--text-secondary)]">
                                                     Foto baru:{' '}
                                                     {castRow.avatar.name}
                                                 </span>
@@ -332,7 +336,7 @@ export function MovieCastStep({
                                                             },
                                                         )
                                                     }
-                                                    className="cursor-pointer font-medium text-[#B83225] hover:underline"
+                                                    className="cursor-pointer rounded-[4px] font-medium text-[var(--status-danger-text)] focus-ring hover:underline"
                                                 >
                                                     Hapus foto avatar saat ini
                                                 </button>
@@ -341,7 +345,7 @@ export function MovieCastStep({
                                             )}
 
                                             {avatarError && (
-                                                <p className="font-medium text-[#B83225]">
+                                                <p className="font-medium text-[var(--status-danger-text)]">
                                                     {avatarError}
                                                 </p>
                                             )}
@@ -357,13 +361,13 @@ export function MovieCastStep({
             {/* Kolom Kanan: Status Publikasi & Checklist 4 Atribut Wajib */}
             <div className="space-y-3.5 lg:col-span-5">
                 {/* Status Publikasi */}
-                <div className="rounded-[16px] border border-[#EEF0F2] bg-white p-3.5">
+                <div className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
                     <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <p className="text-xs font-bold text-[#23262D]">
+                        <p className="font-display text-xs font-bold text-[var(--text-primary)]">
                             Status Publikasi *
                         </p>
                         {errors.status && (
-                            <span className="text-[11px] font-medium text-[#B83225]">
+                            <span className="text-[11px] font-medium text-[var(--status-danger-text)]">
                                 {errors.status}
                             </span>
                         )}
@@ -372,7 +376,7 @@ export function MovieCastStep({
                     <div
                         role="radiogroup"
                         aria-label="Status Publikasi Film"
-                        className="grid grid-cols-2 gap-2"
+                        className="grid grid-cols-1 gap-2 sm:grid-cols-2"
                     >
                         {statusOptions.map((opt) => {
                             const statusValue = opt.value as MovieStatus;
@@ -388,29 +392,31 @@ export function MovieCastStep({
                                     role="radio"
                                     aria-checked={isSelected}
                                     onClick={() => onStatusChange(statusValue)}
-                                    className={`cursor-pointer rounded-[12px] border p-2.5 text-left transition-all ${
+                                    className={cn(
+                                        'cursor-pointer rounded-[12px] border p-2.5 text-left focus-ring transition-all',
                                         isSelected
                                             ? statusValue === 'now_playing' &&
                                               isNowPlayingBlocked
-                                                ? 'border-amber-400 bg-amber-50/70 ring-2 ring-amber-200'
-                                                : 'border-[#6DBFE6] bg-[#F8FBFE] ring-2 ring-[#6DBFE6]/25'
-                                            : 'border-[#EEF0F2] bg-[#F8F8F9] hover:border-[#D5D8DD] hover:bg-white'
-                                    }`}
+                                                ? 'border-[var(--status-warning-text)] bg-[var(--status-warning-bg)] ring-2 ring-[var(--status-warning-border)]'
+                                                : 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] ring-2 ring-[var(--accent-secondary-ink)]/25'
+                                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)]',
+                                    )}
                                 >
                                     <div className="flex items-center justify-between gap-1">
-                                        <span className="text-xs font-bold text-[#23262D]">
+                                        <span className="text-xs font-bold text-[var(--text-primary)]">
                                             {opt.label}
                                         </span>
                                         <span
-                                            className={`h-3.5 w-3.5 rounded-full border ${
+                                            className={cn(
+                                                'h-3.5 w-3.5 shrink-0 rounded-full border transition-colors',
                                                 isSelected
-                                                    ? 'border-[#E8402F] bg-[#E8402F] shadow-[inset_0_0_0_2px_#fff]'
-                                                    : 'border-[#C9CCD2] bg-white'
-                                            }`}
+                                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] shadow-[inset_0_0_0_2px_var(--bg-surface)]'
+                                                    : 'border-[var(--border-control)] bg-[var(--bg-surface)]',
+                                            )}
                                             aria-hidden="true"
                                         />
                                     </div>
-                                    <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-[#6B7078]">
+                                    <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-[var(--text-muted)]">
                                         {STATUS_DESCRIPTIONS[statusValue] ?? ''}
                                     </p>
                                 </button>
@@ -421,17 +427,17 @@ export function MovieCastStep({
                     {showNowPlayingBlocker && (
                         <div
                             role="alert"
-                            className="mt-3 rounded-[12px] border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-4 text-amber-900"
+                            className="mt-3 rounded-[12px] border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] p-3 text-[11px] leading-4 text-[var(--status-warning-text)]"
                         >
                             <p className="font-semibold">
                                 Belum memenuhi syarat wajib Now Playing
                             </p>
-                            <p className="mt-0.5 text-amber-800">
+                            <p className="mt-0.5 text-[var(--text-secondary)]">
                                 Lengkapi Sinopsis, Durasi (&gt; 0 menit), dan
                                 Poster / Thumbnail API di Langkah 2, atau simpan
                                 sebagai Draft terlebih dahulu.
                             </p>
-                            <div className="mt-2 flex flex-wrap gap-1.5">
+                            <div className="mt-2.5 flex flex-wrap gap-1.5">
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -456,9 +462,9 @@ export function MovieCastStep({
                 </div>
 
                 {/* Checklist Kesiapan 4 Atribut Lokal */}
-                <div className="rounded-[16px] border border-[#EEF0F2] bg-[#F8F8F9] p-3.5">
+                <div className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-bold text-[#23262D]">
+                        <p className="font-display text-xs font-bold text-[var(--text-primary)]">
                             Checklist Kesiapan Now Playing
                         </p>
                         <Badge
@@ -466,9 +472,10 @@ export function MovieCastStep({
                                 readiness.isFullyComplete
                                     ? 'success'
                                     : readiness.canPublishNowPlaying
-                                      ? 'blue'
+                                      ? 'info'
                                       : 'warning'
                             }
+                            className="font-mono tabular-nums"
                         >
                             {readiness.completedCount}/{readiness.totalChecks}{' '}
                             Siap
@@ -479,29 +486,31 @@ export function MovieCastStep({
                         {checklistItems.map((item) => (
                             <li
                                 key={item.key}
-                                className="flex items-center justify-between gap-2 rounded-[10px] bg-white px-3 py-2 text-xs"
+                                className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
                             >
-                                <div className="flex min-w-0 items-center gap-2">
+                                <div className="flex min-w-0 items-center gap-2.5">
                                     <span
-                                        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                                        className={cn(
+                                            'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold',
                                             item.done
-                                                ? 'bg-emerald-100 text-emerald-700'
-                                                : 'bg-amber-100 text-amber-800'
-                                        }`}
+                                                ? 'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]'
+                                                : 'border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]',
+                                        )}
                                         aria-hidden="true"
                                     >
                                         {item.done ? '✓' : '!'}
                                     </span>
                                     <div className="min-w-0">
-                                        <p className="truncate font-semibold text-[#23262D]">
+                                        <p className="truncate font-semibold text-[var(--text-primary)]">
                                             {item.label}
                                         </p>
                                         <p
-                                            className={`text-[10px] ${
+                                            className={cn(
+                                                'text-[10px]',
                                                 item.done
-                                                    ? 'text-emerald-700'
-                                                    : 'text-amber-700'
-                                            }`}
+                                                    ? 'text-[var(--status-success-text)]'
+                                                    : 'text-[var(--status-warning-text)]',
+                                            )}
                                         >
                                             {item.detail}
                                         </p>
@@ -512,7 +521,7 @@ export function MovieCastStep({
                                     <button
                                         type="button"
                                         onClick={item.onFix}
-                                        className="shrink-0 cursor-pointer rounded-[8px] bg-[#F3F4F6] px-2 py-1 text-[10px] font-semibold text-[#1D7FA8] transition-colors hover:bg-[#E8E9EC]"
+                                        className="shrink-0 cursor-pointer rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[10px] font-semibold text-[var(--accent-secondary-ink)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--accent-secondary-soft)]"
                                     >
                                         {item.fixLabel}
                                     </button>

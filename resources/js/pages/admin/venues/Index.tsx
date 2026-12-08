@@ -192,15 +192,24 @@ export default function VenuesIndex({
                 </>
             }
             toolbar={
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="blue">
+                        <Badge
+                            variant="info"
+                            className="font-mono tabular-nums"
+                        >
                             {activeCinemasCount}/{cinemas.length} Lokasi Aktif
                         </Badge>
-                        <Badge variant="neutral">
+                        <Badge
+                            variant="neutral"
+                            className="font-mono tabular-nums"
+                        >
                             {totalStudios} Studio (R1–R7 + VIP)
                         </Badge>
-                        <Badge variant="muted">
+                        <Badge
+                            variant="muted"
+                            className="font-mono tabular-nums"
+                        >
                             {totalSeats.toLocaleString('id-ID')} Total Kursi
                         </Badge>
                     </div>
@@ -214,10 +223,10 @@ export default function VenuesIndex({
                             }
                             placeholder="Cari lokasi atau kota..."
                             aria-label="Cari lokasi atau kota"
-                            className="h-9 w-full rounded-[10px] border border-[#E6E8EB] bg-[#F8F8F9] pr-3 pl-8 text-xs text-[#23262D] transition-colors placeholder:text-[#8A8F98] focus:border-[#6DBFE6] focus:bg-white focus:outline-none"
+                            className="h-9 w-full rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] pr-3 pl-8 text-xs text-[var(--text-primary)] focus-ring transition-colors placeholder:text-[var(--text-muted)] hover:border-[var(--border-control-hover)] focus:border-[var(--focus-ring)] dark:bg-[var(--bg-elevated)]"
                         />
                         <svg
-                            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8A8F98]"
+                            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -238,18 +247,18 @@ export default function VenuesIndex({
             {actionError && (
                 <div
                     role="alert"
-                    className="shrink-0 rounded-[12px] border border-[#E8402F]/25 bg-[#FFF5F4] px-4 py-2.5 text-xs font-medium text-[#B83225]"
+                    className="shrink-0 rounded-[12px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-2.5 text-xs font-medium text-[var(--status-danger-text)]"
                 >
                     {actionError}
                 </div>
             )}
 
             {cinemas.length === 0 ? (
-                <div className="flex flex-1 flex-col items-center justify-center rounded-[20px] border border-dashed border-[#E6E8EB] bg-white p-10 text-center">
-                    <p className="text-sm font-bold text-[#23262D]">
+                <div className="flex flex-1 flex-col items-center justify-center rounded-[20px] border border-dashed border-[var(--border-control)] bg-[var(--bg-surface)] p-10 text-center">
+                    <p className="font-display text-sm font-bold text-[var(--text-primary)]">
                         Belum ada lokasi bioskop
                     </p>
-                    <p className="mt-1 max-w-sm text-xs text-[#8A8F98]">
+                    <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--text-muted)]">
                         Tambahkan cabang bioskop pertama untuk mulai membuat
                         studio dan men-generate layout kursi R1–R7 &amp; VIP.
                     </p>
@@ -273,17 +282,20 @@ export default function VenuesIndex({
                     leftHeader={
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                                <h2 className="text-sm font-bold text-[#23262D]">
+                                <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
                                     Daftar Lokasi
                                 </h2>
-                                <Badge variant="neutral">
+                                <Badge
+                                    variant="neutral"
+                                    className="font-mono tabular-nums"
+                                >
                                     {filteredCinemas.length}
                                 </Badge>
                             </div>
                             <button
                                 type="button"
                                 onClick={openCreateCinema}
-                                className="cursor-pointer rounded-[8px] bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-semibold text-[#23262D] transition-colors hover:bg-[#E8E9EC]"
+                                className="cursor-pointer rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)]"
                             >
                                 + Lokasi
                             </button>
@@ -293,10 +305,10 @@ export default function VenuesIndex({
                     left={
                         filteredCinemas.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-10 text-center">
-                                <p className="text-xs font-semibold text-[#23262D]">
+                                <p className="font-display text-xs font-semibold text-[var(--text-primary)]">
                                     Lokasi tidak ditemukan
                                 </p>
-                                <p className="mt-1 text-[11px] text-[#8A8F98]">
+                                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
                                     Ubah kata kunci pencarian Anda.
                                 </p>
                             </div>
@@ -322,14 +334,14 @@ export default function VenuesIndex({
                                                 isSelected ? 'true' : undefined
                                             }
                                             className={cn(
-                                                'group relative flex w-full cursor-pointer flex-col gap-1.5 rounded-[14px] border p-3 text-left transition-all duration-150',
+                                                'group relative flex w-full cursor-pointer flex-col gap-1.5 rounded-[14px] border p-3 text-left focus-ring transition-all duration-150',
                                                 isSelected
-                                                    ? 'border-[#6DBFE6] bg-[#6DBFE6]/10 shadow-[0_2px_10px_rgba(109,191,230,0.14)]'
-                                                    : 'border-transparent bg-[#F8F8F9] hover:border-[#E6E8EB] hover:bg-white',
+                                                    ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] shadow-[var(--shadow-card)]'
+                                                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)]',
                                             )}
                                         >
                                             <div className="flex items-start justify-between gap-2">
-                                                <p className="truncate text-xs font-bold text-[#23262D]">
+                                                <p className="truncate font-display text-xs font-bold text-[var(--text-primary)]">
                                                     {cinema.name}
                                                 </p>
                                                 <Badge
@@ -345,18 +357,18 @@ export default function VenuesIndex({
                                                         : 'Nonaktif'}
                                                 </Badge>
                                             </div>
-                                            <p className="truncate text-[11px] text-[#6B7078]">
+                                            <p className="truncate text-[11px] text-[var(--text-secondary)]">
                                                 {cinema.city} ·{' '}
                                                 {cinema.timezone}
                                             </p>
-                                            <div className="flex items-center justify-between pt-0.5 text-[11px] text-[#8A8F98]">
-                                                <span>
-                                                    <strong className="text-[#23262D]">
+                                            <div className="flex items-center justify-between pt-0.5 text-[11px] text-[var(--text-muted)]">
+                                                <span className="tabular-nums">
+                                                    <strong className="font-mono font-semibold text-[var(--text-primary)]">
                                                         {cinema.studios.length}
                                                     </strong>{' '}
                                                     studio
                                                 </span>
-                                                <span>
+                                                <span className="font-mono tabular-nums">
                                                     {cinemaSeats.toLocaleString(
                                                         'id-ID',
                                                     )}{' '}
@@ -374,13 +386,13 @@ export default function VenuesIndex({
                             <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div className="min-w-0 flex-1 space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <h2 className="truncate text-base font-bold text-[#23262D]">
+                                        <h2 className="truncate font-display text-base font-bold text-[var(--text-primary)]">
                                             {activeCinema.name}
                                         </h2>
                                         <Badge
                                             variant={
                                                 activeCinema.is_active
-                                                    ? 'blue'
+                                                    ? 'info'
                                                     : 'muted'
                                             }
                                         >
@@ -388,11 +400,14 @@ export default function VenuesIndex({
                                                 ? 'Aktif'
                                                 : 'Nonaktif'}
                                         </Badge>
-                                        <Badge variant="neutral">
+                                        <Badge
+                                            variant="neutral"
+                                            className="font-mono"
+                                        >
                                             {activeCinema.timezone}
                                         </Badge>
                                     </div>
-                                    <p className="truncate text-xs text-[#8A8F98]">
+                                    <p className="truncate text-xs text-[var(--text-muted)]">
                                         {activeCinema.city}
                                         {activeCinema.address
                                             ? ` · ${activeCinema.address}`
@@ -419,7 +434,7 @@ export default function VenuesIndex({
                                                 item: activeCinema,
                                             })
                                         }
-                                        className="text-[#C42D1E] hover:bg-[#FFF5F4] hover:text-[#B83225]"
+                                        className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-text)]"
                                     >
                                         Hapus
                                     </Button>
@@ -440,11 +455,11 @@ export default function VenuesIndex({
                     right={
                         activeCinema ? (
                             activeCinema.studios.length === 0 ? (
-                                <div className="flex h-full min-h-[240px] flex-col items-center justify-center rounded-[16px] border border-dashed border-[#E6E8EB] bg-[#F8F8F9] px-6 py-10 text-center">
-                                    <p className="text-sm font-bold text-[#23262D]">
+                                <div className="flex h-full min-h-[240px] flex-col items-center justify-center rounded-[16px] border border-dashed border-[var(--border-control)] bg-[var(--bg-elevated)] px-6 py-10 text-center">
+                                    <p className="font-display text-sm font-bold text-[var(--text-primary)]">
                                         Belum ada studio di {activeCinema.name}
                                     </p>
-                                    <p className="mt-1 max-w-sm text-xs text-[#8A8F98]">
+                                    <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--text-muted)]">
                                         Tambahkan studio dengan template layout
                                         kursi R1–R7 + VIP (132 atau 134 kursi).
                                     </p>
@@ -464,12 +479,12 @@ export default function VenuesIndex({
                                     {activeCinema.studios.map((studio) => (
                                         <div
                                             key={studio.id}
-                                            className="flex flex-col justify-between gap-3 rounded-[16px] border border-[#EEF0F2] bg-[#F8F8F9] p-4 transition-colors hover:border-[#D5D8DD] hover:bg-white"
+                                            className="flex flex-col justify-between gap-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 transition-colors hover:border-[var(--border-control)]"
                                         >
-                                            <div className="space-y-2">
+                                            <div className="space-y-2.5">
                                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                                     <div className="flex flex-wrap items-center gap-2">
-                                                        <h3 className="text-sm font-bold text-[#23262D]">
+                                                        <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
                                                             {studio.name}
                                                         </h3>
                                                         <Badge
@@ -484,17 +499,20 @@ export default function VenuesIndex({
                                                                 : 'Nonaktif'}
                                                         </Badge>
                                                     </div>
-                                                    <Badge variant="blue">
+                                                    <Badge
+                                                        variant="info"
+                                                        className="font-mono tabular-nums"
+                                                    >
                                                         {studio.total_seats}{' '}
                                                         kursi
                                                     </Badge>
                                                 </div>
 
-                                                <div className="rounded-[12px] border border-[#EEF0F2] bg-white px-3 py-2 text-[11px] text-[#6B7078]">
-                                                    <p className="font-semibold text-[#23262D]">
+                                                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
+                                                    <p className="font-semibold text-[var(--text-primary)]">
                                                         Konfigurasi R1–R7 + VIP
                                                     </p>
-                                                    <p className="mt-0.5 text-[#8A8F98]">
+                                                    <p className="mt-0.5 font-mono text-[var(--text-muted)] tabular-nums">
                                                         R1:{' '}
                                                         {
                                                             studio.r1_seats_per_side
@@ -507,8 +525,8 @@ export default function VenuesIndex({
                                                     </p>
                                                 </div>
 
-                                                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8A8F98]">
-                                                    <span>
+                                                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                                                    <span className="tabular-nums">
                                                         {studio.showtimes_count}{' '}
                                                         jadwal tayang
                                                     </span>
@@ -520,7 +538,7 @@ export default function VenuesIndex({
                                                 </div>
                                             </div>
 
-                                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF0F2] pt-3">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
                                                 <Button
                                                     variant="secondary"
                                                     size="sm"
@@ -557,7 +575,7 @@ export default function VenuesIndex({
                                                                     activeCinema.name,
                                                             })
                                                         }
-                                                        className="text-[#C42D1E] hover:bg-[#FFF5F4] hover:text-[#B83225]"
+                                                        className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-text)]"
                                                     >
                                                         Hapus
                                                     </Button>
@@ -632,7 +650,7 @@ export default function VenuesIndex({
                     </>
                 }
             >
-                <p className="text-xs leading-5 text-[#6B7078]">
+                <p className="text-xs leading-5 text-[var(--text-secondary)]">
                     Tindakan ini tidak dapat dibatalkan. Lokasi atau studio yang
                     sudah memiliki jadwal tayang aktif akan otomatis dilindungi
                     oleh sistem.

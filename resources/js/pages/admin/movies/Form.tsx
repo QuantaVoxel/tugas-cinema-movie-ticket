@@ -20,10 +20,11 @@ export default function AdminMovieForm({ movie, statusOptions }: FormProps) {
             activeNav="movies"
             compact
             fullHeight
+            maxWidth="wide"
             actions={
                 <Link
                     href={index.url()}
-                    className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[#E6E8EB] bg-white px-3.5 text-xs font-semibold text-[#23262D] transition-colors hover:bg-[#F8F8F9]"
+                    className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] shadow-[var(--shadow-card)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-elevated)]"
                 >
                     Kembali ke Daftar Film
                 </Link>

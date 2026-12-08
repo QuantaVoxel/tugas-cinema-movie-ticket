@@ -54,10 +54,16 @@ export function SeatPreviewModal({
                         <Badge variant={studio.is_active ? 'success' : 'muted'}>
                             {studio.is_active ? 'Aktif' : 'Nonaktif'}
                         </Badge>
-                        <Badge variant="neutral">
+                        <Badge
+                            variant="neutral"
+                            className="font-mono tabular-nums"
+                        >
                             {studio.total_seats} kursi
                         </Badge>
-                        <Badge variant="blue">
+                        <Badge
+                            variant="info"
+                            className="font-mono tabular-nums"
+                        >
                             {studio.showtimes_count} jadwal tayang
                         </Badge>
                         {studio.has_locked_layout && (
@@ -69,6 +75,7 @@ export function SeatPreviewModal({
                         <Button
                             variant={templateSide === 8 ? 'accent' : 'outline'}
                             size="sm"
+                            aria-pressed={templateSide === 8}
                             onClick={() => setTemplateSide(8)}
                         >
                             132 Kursi (R1 8+8)
@@ -76,6 +83,7 @@ export function SeatPreviewModal({
                         <Button
                             variant={templateSide === 9 ? 'accent' : 'outline'}
                             size="sm"
+                            aria-pressed={templateSide === 9}
                             onClick={() => setTemplateSide(9)}
                         >
                             134 Kursi (R1 9+9)
@@ -85,12 +93,17 @@ export function SeatPreviewModal({
             }
             bodyClassName="p-0"
             footer={
-                <Button variant="secondary" size="sm" onClick={onClose}>
-                    Tutup Pratinjau
-                </Button>
+                <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                        R1: {r1PerSide}+{r1PerSide} · R2–R7: 9+9 · VIP: 4+4
+                    </span>
+                    <Button variant="secondary" size="sm" onClick={onClose}>
+                        Tutup Pratinjau
+                    </Button>
+                </div>
             }
         >
-            <div className="overflow-x-auto">
+            <div className="bg-[var(--bg-surface)]">
                 <SeatMap rows={previewRows} selectedSeatIds={[]} readOnly />
             </div>
         </Modal>

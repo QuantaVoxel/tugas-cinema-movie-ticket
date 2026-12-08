@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { Badge, Button, FileUploader, Input, Textarea } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import type { Movie } from '@/types';
 import {
     EXTERNAL_METADATA_ERROR_KEYS,
@@ -106,12 +107,14 @@ export function MovieDetailsStep({
             {/* Kolom Kiri: Detail Utama Film */}
             <div className="space-y-3.5 lg:col-span-8">
                 {/* Sumber & Judul */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[#F8F8F9] px-3 py-2">
-                    <div className="flex items-center gap-2 text-xs">
-                        <span className="text-[#8A8F98]">Sumber data:</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="text-[var(--text-muted)]">
+                            Sumber data:
+                        </span>
                         <Badge
                             variant={
-                                data.source === 'kinocheck' ? 'blue' : 'neutral'
+                                data.source === 'kinocheck' ? 'info' : 'neutral'
                             }
                         >
                             {data.source === 'kinocheck'
@@ -119,7 +122,7 @@ export function MovieDetailsStep({
                                 : 'Input Manual'}
                         </Badge>
                         {data.kinocheck_id && (
-                            <span className="text-[11px] text-[#8A8F98]">
+                            <span className="font-mono text-[11px] text-[var(--text-muted)]">
                                 ID: {data.kinocheck_id}
                             </span>
                         )}
@@ -127,7 +130,7 @@ export function MovieDetailsStep({
                     <button
                         type="button"
                         onClick={onOpenKinoCheckStep}
-                        className="cursor-pointer text-[11px] font-semibold text-[#1D7FA8] hover:underline"
+                        className="cursor-pointer rounded-[6px] px-1 py-0.5 text-[11px] font-semibold text-[var(--accent-secondary-ink)] focus-ring hover:underline"
                     >
                         {data.source === 'kinocheck'
                             ? 'Ganti film KinoCheck'
@@ -187,20 +190,21 @@ export function MovieDetailsStep({
                 </div>
 
                 {/* Sinopsis */}
-                <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-[#23262D]">
+                <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-[var(--text-primary)]">
                             Sinopsis{' '}
-                            <span className="text-[#8A8F98]">
+                            <span className="text-[var(--text-muted)]">
                                 (Wajib untuk Now Playing)
                             </span>
                         </span>
                         <span
-                            className={
+                            className={cn(
+                                'font-mono text-[11px] font-medium tabular-nums',
                                 readiness.hasSynopsis
-                                    ? 'text-[11px] font-medium text-emerald-700'
-                                    : 'text-[11px] font-medium text-amber-700'
-                            }
+                                    ? 'text-[var(--status-success-text)]'
+                                    : 'text-[var(--status-warning-text)]',
+                            )}
                         >
                             {readiness.hasSynopsis
                                 ? `${data.synopsis.trim().length} karakter`
@@ -216,14 +220,17 @@ export function MovieDetailsStep({
                         error={errors.synopsis}
                         rows={3}
                         placeholder="Tuliskan ringkasan cerita film untuk layar detail pembeli..."
-                        className="min-h-[82px]"
+                        className="min-h-[88px]"
                     />
                 </div>
 
                 {/* Genre Ringkas */}
                 <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label className="text-xs font-medium text-[#23262D]">
+                        <label
+                            htmlFor="movie-genre-input"
+                            className="text-xs font-medium text-[var(--text-primary)]"
+                        >
                             Genre
                         </label>
                         <div className="flex flex-wrap items-center gap-1">
@@ -236,7 +243,7 @@ export function MovieDetailsStep({
                                         key={genre}
                                         type="button"
                                         onClick={() => handleAddGenre(genre)}
-                                        className="cursor-pointer rounded-[6px] bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-[#6B7078] transition-colors hover:bg-[#E8E9EC] hover:text-[#23262D]"
+                                        className="cursor-pointer rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] focus-ring transition-colors hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                                     >
                                         + {genre}
                                     </button>
@@ -246,13 +253,14 @@ export function MovieDetailsStep({
 
                     <div className="flex gap-2">
                         <input
+                            id="movie-genre-input"
                             type="text"
                             value={genreInput}
                             onChange={(e) => setGenreInput(e.target.value)}
                             onKeyDown={handleGenreKeyDown}
                             placeholder="Ketik genre lalu Enter (mis. Action, Drama)"
                             aria-label="Tambah genre film"
-                            className="h-9 flex-1 rounded-[10px] border border-[#E6E8EB] bg-white px-3 text-xs text-[#23262D] placeholder:text-[#8A8F98] focus:border-[#6DBFE6] focus:outline-2 focus:outline-offset-2 focus:outline-[#6DBFE6]"
+                            className="h-9 flex-1 rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)] focus-ring transition-colors placeholder:text-[var(--text-muted)] hover:border-[var(--border-control-hover)] focus:border-[var(--focus-ring)] dark:bg-[var(--bg-elevated)]"
                         />
                         <Button
                             type="button"
@@ -269,14 +277,14 @@ export function MovieDetailsStep({
                             {data.genres.map((genre) => (
                                 <span
                                     key={genre}
-                                    className="inline-flex items-center gap-1 rounded-[8px] bg-[#6DBFE6]/18 px-2 py-0.5 text-[11px] font-medium text-[#1D7FA8]"
+                                    className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--status-info-text)]"
                                 >
                                     {genre}
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveGenre(genre)}
                                         aria-label={`Hapus genre ${genre}`}
-                                        className="cursor-pointer rounded-full px-1 text-[#1D7FA8] hover:bg-[#6DBFE6]/25"
+                                        className="cursor-pointer rounded-full px-1 text-[var(--status-info-text)] focus-ring transition-colors hover:bg-[var(--accent-secondary-soft)]"
                                     >
                                         ×
                                     </button>
@@ -286,14 +294,14 @@ export function MovieDetailsStep({
                     )}
 
                     {errors.genres && (
-                        <p className="text-xs font-medium text-[#B83225]">
+                        <p className="text-xs font-medium text-[var(--status-danger-text)]">
                             {errors.genres}
                         </p>
                     )}
                 </div>
 
                 {/* Trailer YouTube & Metadata Eksternal Opsional */}
-                <div className="space-y-2.5 rounded-[14px] border border-[#EEF0F2] bg-[#F8F8F9] p-3">
+                <div className="space-y-2.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                         <Input
                             label="Trailer YouTube (ID atau URL)"
@@ -309,7 +317,7 @@ export function MovieDetailsStep({
                             containerClassName="flex-1"
                             className="h-9 text-xs"
                         />
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             {resolvedYoutubeId && (
                                 <Button
                                     type="button"
@@ -332,7 +340,7 @@ export function MovieDetailsStep({
                                     setShowExternalIds((prev) => !prev)
                                 }
                                 aria-expanded={showExternalIds}
-                                className="h-9 cursor-pointer rounded-[10px] border border-[#E6E8EB] bg-white px-3 text-[11px] font-medium text-[#6B7078] transition-colors hover:bg-[#F3F4F6] hover:text-[#23262D]"
+                                className="h-9 cursor-pointer rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-3 text-[11px] font-medium text-[var(--text-secondary)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                             >
                                 {showExternalIds
                                     ? 'Sembunyikan ID'
@@ -342,7 +350,7 @@ export function MovieDetailsStep({
                     </div>
 
                     {showExternalIds && (
-                        <div className="grid grid-cols-1 gap-2.5 border-t border-[#EEF0F2] pt-2.5 sm:grid-cols-12">
+                        <div className="grid grid-cols-1 gap-2.5 border-t border-[var(--border-subtle)] pt-2.5 sm:grid-cols-12">
                             <div className="sm:col-span-8">
                                 <Input
                                     label="URL Thumbnail Trailer (16:9)"
@@ -380,20 +388,20 @@ export function MovieDetailsStep({
 
             {/* Kolom Kanan: Live Preview Poster & Indikator Wajib */}
             <div className="space-y-3 lg:col-span-4">
-                <div className="rounded-[16px] border border-[#EEF0F2] bg-[#F8F8F9] p-3.5">
+                <div className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
                     <div className="mb-2.5 flex items-center justify-between gap-2">
                         <div>
-                            <p className="text-xs font-bold text-[#23262D]">
+                            <p className="font-display text-xs font-bold text-[var(--text-primary)]">
                                 Poster Film (2:3)
                             </p>
-                            <p className="text-[11px] text-[#8A8F98]">
+                            <p className="text-[11px] text-[var(--text-muted)]">
                                 JPEG/PNG/WebP · maks. 2 MB
                             </p>
                         </div>
                         <Badge
                             variant={
                                 readiness.posterSource === 'api_thumbnail'
-                                    ? 'blue'
+                                    ? 'info'
                                     : readiness.hasPoster
                                       ? 'success'
                                       : 'warning'
@@ -408,8 +416,8 @@ export function MovieDetailsStep({
                     </div>
 
                     {/* Live Poster Preview Frame */}
-                    <div className="mb-3 flex items-center gap-3 rounded-[14px] border border-[#EEF0F2] bg-white p-2.5">
-                        <div className="relative h-28 w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-[#F3F4F6]">
+                    <div className="mb-3 flex items-center gap-3 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+                        <div className="relative h-28 w-[76px] shrink-0 overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
                             {livePosterUrl ? (
                                 <img
                                     src={livePosterUrl}
@@ -421,17 +429,19 @@ export function MovieDetailsStep({
                                     className="h-full w-full object-cover"
                                 />
                             ) : (
-                                <div className="flex h-full w-full flex-col items-center justify-center px-1 text-center text-[10px] text-[#8A8F98]">
+                                <div className="flex h-full w-full flex-col items-center justify-center px-1 text-center text-[10px] text-[var(--text-muted)]">
                                     <span>Rasio</span>
-                                    <span className="font-semibold">2 : 3</span>
+                                    <span className="font-mono font-semibold">
+                                        2 : 3
+                                    </span>
                                 </div>
                             )}
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
-                            <p className="line-clamp-2 text-xs font-bold text-[#23262D]">
+                            <p className="line-clamp-2 font-display text-xs font-bold text-[var(--text-primary)]">
                                 {data.title.trim() || 'Judul Film Baru'}
                             </p>
-                            <p className="text-[11px] text-[#6B7078]">
+                            <p className="text-[11px] text-[var(--text-secondary)]">
                                 {data.duration_minutes
                                     ? `${data.duration_minutes} menit`
                                     : 'Durasi belum diisi'}
@@ -443,7 +453,7 @@ export function MovieDetailsStep({
                                 {data.genres.slice(0, 2).map((genre) => (
                                     <span
                                         key={genre}
-                                        className="rounded-[5px] bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] text-[#6B7078]"
+                                        className="rounded-[6px] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]"
                                     >
                                         {genre}
                                     </span>
@@ -453,7 +463,7 @@ export function MovieDetailsStep({
                     </div>
 
                     {readiness.posterSource === 'api_thumbnail' && (
-                        <div className="mb-3 rounded-[10px] border border-[#6DBFE6]/40 bg-[#6DBFE6]/10 px-2.5 py-2 text-[11px] leading-4 text-[#1D7FA8]">
+                        <div className="mb-3 rounded-[10px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2.5 py-2 text-[11px] leading-4 text-[var(--status-info-text)]">
                             Menggunakan Thumbnail API — opsional unggah poster
                             kustom untuk mengganti.
                         </div>
@@ -484,14 +494,14 @@ export function MovieDetailsStep({
                                 onClick={() =>
                                     onChangeField('remove_poster', true)
                                 }
-                                className="mt-2 w-full text-[#B83225] hover:bg-[#FFF5F4]"
+                                className="mt-2 w-full text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-text)]"
                             >
                                 Hapus Poster Kustom Saat Ini
                             </Button>
                         )}
 
                     {data.remove_poster && (
-                        <div className="mt-2 flex items-center justify-between rounded-[10px] bg-white px-3 py-2 text-[11px] text-[#6B7078]">
+                        <div className="mt-2 flex items-center justify-between gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
                             <span>
                                 Poster kustom akan dihapus saat disimpan.
                             </span>
@@ -500,7 +510,7 @@ export function MovieDetailsStep({
                                 onClick={() =>
                                     onChangeField('remove_poster', false)
                                 }
-                                className="cursor-pointer font-semibold text-[#1D7FA8]"
+                                className="cursor-pointer rounded-[4px] font-semibold text-[var(--accent-secondary-ink)] focus-ring hover:underline"
                             >
                                 Batalkan
                             </button>
@@ -509,35 +519,38 @@ export function MovieDetailsStep({
                 </div>
 
                 {/* Status Atribut Wajib Langkah 2 */}
-                <div className="rounded-[14px] border border-[#EEF0F2] bg-white p-3">
-                    <p className="text-[11px] font-bold text-[#23262D]">
+                <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+                    <p className="font-display text-[11px] font-bold text-[var(--text-primary)]">
                         Atribut Wajib Now Playing (Langkah 2)
                     </p>
                     <div className="mt-2 grid grid-cols-3 gap-1.5 text-[11px]">
                         <div
-                            className={`rounded-[8px] px-2 py-1.5 text-center font-medium ${
+                            className={cn(
+                                'rounded-[8px] border px-2 py-1.5 text-center font-medium',
                                 readiness.hasSynopsis
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-amber-50 text-amber-800'
-                            }`}
+                                    ? 'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]'
+                                    : 'border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]',
+                            )}
                         >
                             Sinopsis {readiness.hasSynopsis ? '✓' : '·'}
                         </div>
                         <div
-                            className={`rounded-[8px] px-2 py-1.5 text-center font-medium ${
+                            className={cn(
+                                'rounded-[8px] border px-2 py-1.5 text-center font-medium',
                                 readiness.hasDuration
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-amber-50 text-amber-800'
-                            }`}
+                                    ? 'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]'
+                                    : 'border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]',
+                            )}
                         >
                             Durasi {readiness.hasDuration ? '✓' : '·'}
                         </div>
                         <div
-                            className={`rounded-[8px] px-2 py-1.5 text-center font-medium ${
+                            className={cn(
+                                'rounded-[8px] border px-2 py-1.5 text-center font-medium',
                                 readiness.hasPoster
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-amber-50 text-amber-800'
-                            }`}
+                                    ? 'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]'
+                                    : 'border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]',
+                            )}
                         >
                             Poster {readiness.hasPoster ? '✓' : '·'}
                         </div>

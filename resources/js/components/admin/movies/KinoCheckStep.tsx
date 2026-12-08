@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { Badge, Button, Input, Skeleton } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import type { KinoCheckPreview } from '@/types';
 import type { KinoCheckFeed, TrailerPreviewTarget } from './types';
 
@@ -80,13 +81,13 @@ export function KinoCheckStep({
     return (
         <div className="space-y-4">
             {/* Bar Pencarian ID + Aksi Cepat Input Manual */}
-            <div className="rounded-[16px] border border-[#EEF0F2] bg-[#F8F8F9] p-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-                    <div>
-                        <p className="text-xs font-bold text-[#23262D]">
+            <div className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3">
+                    <div className="min-w-0">
+                        <p className="font-display text-xs font-bold text-[var(--text-primary)]">
                             Impor Metadata dari KinoCheck API
                         </p>
-                        <p className="text-[11px] text-[#8A8F98]">
+                        <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                             Tarik judul, tahun rilis, genre, &amp; trailer
                             otomatis, atau lewati untuk input manual penuh.
                         </p>
@@ -128,9 +129,9 @@ export function KinoCheckStep({
                     </div>
                 </div>
                 {detectedTypeLabel && (
-                    <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#6B7078]">
+                    <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
                         <span>Terdeteksi:</span>
-                        <span className="rounded-[6px] border border-[#6DBFE6]/40 bg-[#6DBFE6]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#1D7FA8]">
+                        <span className="inline-flex items-center rounded-[6px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-info-text)]">
                             {detectedTypeLabel}
                         </span>
                     </p>
@@ -141,13 +142,13 @@ export function KinoCheckStep({
             {kinocheckError && (
                 <div
                     role="alert"
-                    className="flex flex-col justify-between gap-2.5 rounded-[14px] border border-[#E8402F]/25 bg-[#FFF5F4] px-3.5 py-2.5 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-2.5 rounded-[14px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 sm:flex-row sm:items-center"
                 >
                     <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#B83225]">
+                        <p className="text-xs font-bold text-[var(--status-danger-text)]">
                             KinoCheck API Tidak Tersedia / Tidak Ditemukan
                         </p>
-                        <p className="text-[11px] text-[#6B7078]">
+                        <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
                             {kinocheckError}
                         </p>
                     </div>
@@ -166,7 +167,7 @@ export function KinoCheckStep({
             {kinocheckNotice && (
                 <div
                     role="status"
-                    className="rounded-[12px] border border-[#6DBFE6]/40 bg-[#6DBFE6]/10 px-3.5 py-2 text-xs font-medium text-[#1D7FA8]"
+                    className="rounded-[12px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-3.5 py-2 text-xs font-medium text-[var(--status-info-text)]"
                 >
                     {kinocheckNotice}
                 </div>
@@ -174,23 +175,23 @@ export function KinoCheckStep({
 
             {/* Hasil Lookup Spesifik */}
             {lookupResult && (
-                <div className="rounded-[16px] border border-[#6DBFE6]/50 bg-[#F8FBFE] p-3.5">
+                <div className="rounded-[16px] border border-[var(--status-info-border)] bg-[var(--bg-elevated)] p-3.5 shadow-[var(--shadow-card)]">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex min-w-0 items-center gap-3">
                             {lookupResult.trailer_thumbnail_url && (
                                 <img
                                     src={lookupResult.trailer_thumbnail_url}
                                     alt={lookupResult.title}
-                                    className="h-16 w-28 shrink-0 rounded-[10px] object-cover"
+                                    className="h-16 w-28 shrink-0 rounded-[10px] border border-[var(--border-subtle)] object-cover"
                                 />
                             )}
                             <div className="min-w-0 space-y-0.5">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                    <h3 className="truncate text-sm font-bold text-[#23262D]">
+                                    <h3 className="truncate font-display text-sm font-bold text-[var(--text-primary)]">
                                         {lookupResult.title}
                                     </h3>
                                     {lookupResult.release_year && (
-                                        <span className="text-xs text-[#8A8F98]">
+                                        <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
                                             ({lookupResult.release_year})
                                         </span>
                                     )}
@@ -200,18 +201,18 @@ export function KinoCheckStep({
                                         </Badge>
                                     )}
                                 </div>
-                                <p className="truncate text-xs text-[#6B7078]">
+                                <p className="truncate text-xs text-[var(--text-secondary)]">
                                     {lookupResult.genres.join(', ') ||
                                         'Genre belum tersedia'}
                                 </p>
-                                <p className="text-[11px] text-[#8A8F98]">
+                                <p className="font-mono text-[11px] text-[var(--text-muted)]">
                                     KinoCheck ID:{' '}
                                     {lookupResult.kinocheck_id || '—'}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
                             {lookupResult.trailer_youtube_id && (
                                 <Button
                                     type="button"
@@ -245,7 +246,7 @@ export function KinoCheckStep({
 
             {/* Jelajah Cepat Trending / Terbaru / Genre */}
             <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="flex items-center gap-1.5">
                         <Button
                             type="button"
@@ -291,14 +292,14 @@ export function KinoCheckStep({
                             onKeyDown={handleGenreKeyDown}
                             placeholder="Filter genre (mis. Action)"
                             aria-label="Filter genre KinoCheck"
-                            className="h-8 w-44 rounded-[10px] border border-[#E6E8EB] bg-white px-2.5 text-xs text-[#23262D] placeholder:text-[#8A8F98] focus:border-[#6DBFE6] focus:outline-none"
+                            className="h-8 w-full flex-1 rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus-ring transition-colors placeholder:text-[var(--text-muted)] hover:border-[var(--border-control-hover)] focus:border-[var(--focus-ring)] sm:w-48 sm:flex-none dark:bg-[var(--bg-elevated)]"
                         />
                         <Button
                             type="button"
                             size="sm"
                             variant="outline"
                             onClick={() => onLoadTrailers('genre', genreFilter)}
-                            className="h-8 px-2.5 text-[11px]"
+                            className="h-8 shrink-0 px-3 text-[11px]"
                         >
                             Filter
                         </Button>
@@ -310,7 +311,7 @@ export function KinoCheckStep({
                         {[1, 2, 3, 4, 5, 6].map((item) => (
                             <div
                                 key={item}
-                                className="space-y-2 rounded-[14px] border border-[#EEF0F2] p-2.5"
+                                className="space-y-2 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5"
                             >
                                 <Skeleton className="aspect-video w-full rounded-[10px]" />
                                 <Skeleton className="h-3.5 w-3/4" />
@@ -319,13 +320,13 @@ export function KinoCheckStep({
                         ))}
                     </div>
                 ) : trailerItems.length === 0 ? (
-                    <div className="rounded-[14px] border border-dashed border-[#D5D8DD] bg-[#F8F8F9] px-4 py-6 text-center text-xs text-[#8A8F98]">
+                    <div className="rounded-[14px] border border-dashed border-[var(--border-control)] bg-[var(--bg-elevated)] px-4 py-6 text-center text-xs text-[var(--text-muted)]">
                         Belum ada daftar film dari KinoCheck. Gunakan pencarian
                         ID di atas atau klik{' '}
                         <button
                             type="button"
                             onClick={onSkipManual}
-                            className="cursor-pointer font-semibold text-[#1D7FA8] underline"
+                            className="cursor-pointer rounded-[4px] font-semibold text-[var(--accent-secondary-ink)] underline focus-ring"
                         >
                             Lewati &amp; Input Manual
                         </button>
@@ -341,14 +342,15 @@ export function KinoCheckStep({
                             return (
                                 <div
                                     key={`${item.kinocheck_id}-${item.trailer_youtube_id ?? item.title}`}
-                                    className={`flex flex-col justify-between rounded-[14px] border p-2.5 transition-all ${
+                                    className={cn(
+                                        'flex flex-col justify-between rounded-[14px] border p-2.5 transition-all',
                                         isSelected
-                                            ? 'border-[#6DBFE6] bg-[#F8FBFE] ring-2 ring-[#6DBFE6]/25'
-                                            : 'border-[#EEF0F2] bg-white hover:border-[#D5D8DD] hover:shadow-[0_6px_18px_rgba(30,40,60,0.06)]'
-                                    }`}
+                                            ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] ring-2 ring-[var(--accent-secondary-ink)]/25'
+                                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:shadow-[var(--shadow-card)]',
+                                    )}
                                 >
                                     <div className="space-y-2">
-                                        <div className="relative aspect-video w-full overflow-hidden rounded-[10px] bg-[#F3F4F6]">
+                                        <div className="relative aspect-video w-full overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
                                             {item.trailer_thumbnail_url ? (
                                                 <img
                                                     src={
@@ -358,22 +360,22 @@ export function KinoCheckStep({
                                                     className="h-full w-full object-cover"
                                                 />
                                             ) : (
-                                                <div className="flex h-full w-full items-center justify-center text-[11px] text-[#8A8F98]">
+                                                <div className="flex h-full w-full items-center justify-center text-[11px] text-[var(--text-muted)]">
                                                     Tanpa Thumbnail
                                                 </div>
                                             )}
                                             {item.already_imported && (
-                                                <span className="absolute top-1.5 right-1.5 rounded-[6px] bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-[#1D7FA8] shadow-sm">
+                                                <span className="absolute top-1.5 right-1.5 rounded-[6px] border border-[var(--status-info-border)] bg-[var(--bg-elevated)]/95 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)] shadow-[var(--shadow-card)]">
                                                     Sudah di Katalog
                                                 </span>
                                             )}
                                         </div>
 
                                         <div>
-                                            <h4 className="line-clamp-1 text-xs font-bold text-[#23262D]">
+                                            <h4 className="line-clamp-1 font-display text-xs font-bold text-[var(--text-primary)]">
                                                 {item.title}
                                             </h4>
-                                            <p className="mt-0.5 line-clamp-1 text-[11px] text-[#8A8F98]">
+                                            <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)]">
                                                 {item.release_year
                                                     ? `${item.release_year} · `
                                                     : ''}

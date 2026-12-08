@@ -509,10 +509,10 @@ export function MovieWizardForm({
                     readiness.isFullyComplete
                         ? 'success'
                         : readiness.canPublishNowPlaying
-                          ? 'blue'
+                          ? 'info'
                           : 'warning'
                 }
-                className="hidden shrink-0 sm:inline-flex"
+                className="hidden shrink-0 font-mono tabular-nums sm:inline-flex"
             >
                 {readiness.completedCount}/{readiness.totalChecks} Kesiapan
             </Badge>
@@ -524,14 +524,14 @@ export function MovieWizardForm({
             {currentStep === 1 && kinocheckNotice && (
                 <div
                     role="status"
-                    className="flex items-center justify-between gap-2 rounded-[12px] border border-[#6DBFE6]/40 bg-[#6DBFE6]/10 px-3.5 py-2 text-xs font-medium text-[#1D7FA8]"
+                    className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-3.5 py-2 text-xs font-medium text-[var(--status-info-text)]"
                 >
                     <span>{kinocheckNotice}</span>
                     <button
                         type="button"
                         onClick={() => setKinocheckNotice(null)}
                         aria-label="Tutup pemberitahuan"
-                        className="cursor-pointer rounded-md px-1.5 py-0.5 text-[#1D7FA8] hover:bg-[#6DBFE6]/20"
+                        className="cursor-pointer rounded-[6px] px-1.5 py-0.5 text-[var(--status-info-text)] focus-ring transition-colors hover:bg-[var(--accent-secondary-soft)]"
                     >
                         ×
                     </button>
@@ -541,7 +541,7 @@ export function MovieWizardForm({
             {submitWarning && (
                 <div
                     role="alert"
-                    className="rounded-[12px] border border-[#E8402F]/30 bg-[#FFF5F4] px-3.5 py-2.5 text-xs font-medium text-[#B83225]"
+                    className="rounded-[12px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--status-danger-text)]"
                 >
                     {submitWarning}
                 </div>
@@ -606,24 +606,27 @@ export function MovieWizardForm({
             : null;
 
     const footerBar = (
-        <div className="flex w-full flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2 text-xs text-[#6B7078]">
-                <span className="font-semibold text-[#23262D]">
+        <div className="flex w-full flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-2 text-xs text-[var(--text-secondary)]">
+                <span className="shrink-0 font-semibold text-[var(--text-primary)]">
                     Langkah {currentStep + 1} dari 3
                 </span>
-                <span aria-hidden="true" className="text-[#C9CCD2]">
+                <span
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--text-faint)]"
+                >
                     ·
                 </span>
                 {footerErrorJumpStep !== null ? (
                     <button
                         type="button"
                         onClick={() => setCurrentStep(footerErrorJumpStep)}
-                        className="cursor-pointer truncate font-semibold text-[#B83225] underline"
+                        className="cursor-pointer truncate rounded-[4px] font-semibold text-[var(--status-danger-text)] underline focus-ring"
                     >
                         Ada error di Langkah {footerErrorJumpStep + 1} — Periksa
                     </button>
                 ) : (
-                    <span className="truncate text-[#8A8F98]">
+                    <span className="truncate text-[var(--text-muted)]">
                         {currentStep === 0
                             ? 'Pilih film dari KinoCheck atau lewati ke input manual.'
                             : currentStep === 1
@@ -635,7 +638,7 @@ export function MovieWizardForm({
                 )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
                 {variant === 'modal' ? (
                     <Button
                         type="button"
@@ -649,7 +652,7 @@ export function MovieWizardForm({
                 ) : (
                     <Link
                         href={cancelHref ?? index.url()}
-                        className="inline-flex h-9 items-center justify-center rounded-[10px] px-3.5 text-xs font-medium text-[#6B7078] transition-colors hover:bg-[#E8E9EC] hover:text-[#23262D]"
+                        className="inline-flex h-9 items-center justify-center rounded-[10px] px-3.5 text-xs font-medium text-[var(--text-secondary)] focus-ring transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                     >
                         Batal
                     </Link>
@@ -739,8 +742,8 @@ export function MovieWizardForm({
 
     return (
         <>
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-[#EEF0F2] bg-white shadow-[0_8px_28px_rgba(30,40,60,0.06)]">
-                <div className="shrink-0 border-b border-[#EEF0F2] bg-white px-5 py-3.5">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+                <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5">
                     {stepperHeader}
                 </div>
 
@@ -748,7 +751,7 @@ export function MovieWizardForm({
                     {stepBody}
                 </div>
 
-                <div className="shrink-0 border-t border-[#EEF0F2] bg-[#F8F8F9] px-5 py-3">
+                <div className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-3">
                     {footerBar}
                 </div>
             </div>

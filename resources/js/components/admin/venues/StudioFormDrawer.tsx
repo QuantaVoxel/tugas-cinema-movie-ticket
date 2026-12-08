@@ -166,7 +166,7 @@ export function StudioFormDrawer({
 
                 <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-[#23262D]">
+                        <span className="text-xs font-medium text-[var(--text-primary)]">
                             Template Layout Kursi (R1–R7 + VIP)
                         </span>
                         {isLayoutLocked && (
@@ -176,7 +176,11 @@ export function StudioFormDrawer({
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div
+                        role="radiogroup"
+                        aria-label="Template Layout Kursi"
+                        className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                    >
                         {(
                             [
                                 {
@@ -198,6 +202,8 @@ export function StudioFormDrawer({
                                 <button
                                     key={option.perSide}
                                     type="button"
+                                    role="radio"
+                                    aria-checked={selected}
                                     disabled={isLayoutLocked}
                                     onClick={() =>
                                         form.setData(
@@ -206,19 +212,19 @@ export function StudioFormDrawer({
                                         )
                                     }
                                     className={cn(
-                                        'rounded-[14px] border p-3 text-left transition-all',
+                                        'rounded-[14px] border p-3 text-left focus-ring transition-all',
                                         selected
-                                            ? 'border-[#6DBFE6] bg-[#6DBFE6]/10'
-                                            : 'border-[#E6E8EB] bg-white hover:border-[#D5D8DD]',
+                                            ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] ring-1 ring-[var(--accent-secondary-ink)]/30'
+                                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)]',
                                         isLayoutLocked
                                             ? 'cursor-not-allowed opacity-60'
                                             : 'cursor-pointer',
                                     )}
                                 >
-                                    <p className="text-xs font-bold text-[#23262D]">
+                                    <p className="font-display text-xs font-bold text-[var(--text-primary)]">
                                         {option.title}
                                     </p>
-                                    <p className="mt-1 text-[11px] text-[#8A8F98]">
+                                    <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                                         {option.desc}
                                     </p>
                                 </button>
@@ -227,17 +233,23 @@ export function StudioFormDrawer({
                     </div>
 
                     {form.errors.r1_seats_per_side && (
-                        <p className="text-xs font-medium text-[#B83225]">
+                        <p className="text-xs font-medium text-[var(--status-danger-text)]">
                             {form.errors.r1_seats_per_side}
                         </p>
                     )}
                 </div>
 
                 <div className="space-y-1.5">
-                    <p className="text-xs font-medium text-[#23262D]">
-                        Pratinjau Denah Kursi
-                    </p>
-                    <div className="max-h-[290px] overflow-auto rounded-[16px] border border-[#EEF0F2]">
+                    <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-medium text-[var(--text-primary)]">
+                            Pratinjau Denah Kursi
+                        </p>
+                        <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                            {form.data.r1_seats_per_side === 9 ? 134 : 132}{' '}
+                            kursi
+                        </span>
+                    </div>
+                    <div className="scrollbar-thin max-h-[300px] overflow-auto rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                         <SeatMap
                             rows={previewRows}
                             selectedSeatIds={[]}
@@ -246,14 +258,14 @@ export function StudioFormDrawer({
                     </div>
                 </div>
 
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-[12px] border border-[#EEF0F2] bg-[#F8F8F9] px-3.5 py-2.5 text-xs font-medium text-[#23262D]">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-control)]">
                     <input
                         type="checkbox"
                         checked={form.data.is_active}
                         onChange={(event) =>
                             form.setData('is_active', event.target.checked)
                         }
-                        className="h-4 w-4 rounded accent-[#E8402F]"
+                        className="h-4 w-4 rounded accent-[var(--accent-primary)] focus-ring"
                     />
                     <span>Studio aktif dan siap dijadwalkan</span>
                 </label>

@@ -17,6 +17,7 @@ import {
     Select,
     type BadgeVariant,
 } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import type { Movie, MovieSource, MovieStatus, PaginatedData } from '@/types';
 
 interface AdminMovieRow extends Movie {
@@ -45,7 +46,7 @@ const STATUS_BADGE_MAP: Record<
     MovieStatus,
     { label: string; variant: BadgeVariant }
 > = {
-    now_playing: { label: 'Now Playing', variant: 'blue' },
+    now_playing: { label: 'Now Playing', variant: 'info' },
     coming_soon: { label: 'Coming Soon', variant: 'warning' },
     draft: { label: 'Draft', variant: 'neutral' },
     archived: { label: 'Archived', variant: 'muted' },
@@ -55,7 +56,7 @@ const SOURCE_BADGE_MAP: Record<
     MovieSource,
     { label: string; variant: BadgeVariant }
 > = {
-    kinocheck: { label: 'KinoCheck', variant: 'blue' },
+    kinocheck: { label: 'KinoCheck', variant: 'info' },
     manual: { label: 'Manual', variant: 'muted' },
 };
 
@@ -170,30 +171,30 @@ export default function AdminMoviesIndex({
             key: '',
             label: 'Total Film',
             value: stats.total,
-            accentClass: 'text-[#23262D]',
+            accentClass: 'text-[var(--text-primary)]',
         },
         {
             key: 'now_playing',
             label: 'Now Playing',
             value: stats.now_playing,
-            accentClass: 'text-[#1D7FA8]',
+            accentClass: 'text-[var(--accent-secondary-ink)]',
         },
         {
             key: 'coming_soon',
             label: 'Coming Soon',
             value: stats.coming_soon,
-            accentClass: 'text-amber-700',
+            accentClass: 'text-[var(--status-warning-text)]',
         },
         {
             key: 'draft',
             label: 'Draft',
             value: stats.draft,
-            accentClass: 'text-[#6B7078]',
+            accentClass: 'text-[var(--text-muted)]',
         },
     ];
 
     const filterToolbar = (
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             {/* Ringkasan Statistik Ringkas + Filter Cepat Status */}
             <div className="flex flex-wrap items-center gap-1.5">
                 {statButtons.map((item) => {
@@ -202,16 +203,21 @@ export default function AdminMoviesIndex({
                         <button
                             key={item.key || 'all'}
                             type="button"
+                            aria-pressed={isActive}
                             onClick={() => handleQuickStatusFilter(item.key)}
-                            className={`inline-flex cursor-pointer items-center gap-2 rounded-[10px] border px-3 py-1.5 text-xs transition-colors ${
+                            className={cn(
+                                'inline-flex cursor-pointer items-center gap-2 rounded-[10px] border px-3 py-1.5 text-xs focus-ring transition-colors',
                                 isActive
-                                    ? 'border-[#6DBFE6] bg-[#F8FBFE] font-semibold text-[#23262D]'
-                                    : 'border-[#EEF0F2] bg-[#F8F8F9] text-[#6B7078] hover:border-[#D5D8DD] hover:bg-white'
-                            }`}
+                                    ? 'border-[var(--accent-secondary-ink)] bg-[var(--accent-secondary-soft)] font-semibold text-[var(--text-primary)]'
+                                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+                            )}
                         >
                             <span>{item.label}</span>
                             <span
-                                className={`rounded-full bg-white px-1.5 py-0.5 text-[11px] font-bold shadow-[0_1px_2px_rgba(30,40,60,0.06)] ${item.accentClass}`}
+                                className={cn(
+                                    'rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums',
+                                    item.accentClass,
+                                )}
                             >
                                 {item.value}
                             </span>
@@ -223,65 +229,69 @@ export default function AdminMoviesIndex({
             {/* Pencarian & Filter */}
             <form
                 onSubmit={handleSearchSubmit}
-                className="flex flex-wrap items-center gap-2"
+                className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center"
             >
                 <Input
                     aria-label="Cari film"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari judul atau KinoCheck ID..."
-                    containerClassName="min-w-[200px] flex-1 sm:w-64 sm:flex-none"
+                    containerClassName="w-full sm:w-60"
                     className="h-9 text-xs"
                 />
-                <Select
-                    aria-label="Filter status"
-                    value={status}
-                    onChange={(e) => {
-                        const nextStatus = e.target.value;
-                        setStatus(nextStatus);
-                        applyFilters({ status: nextStatus });
-                    }}
-                    containerClassName="w-36"
-                    className="h-9 text-xs"
-                >
-                    <option value="">Semua Status</option>
-                    {statusOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                        </option>
-                    ))}
-                </Select>
-                <Select
-                    aria-label="Filter sumber"
-                    value={source}
-                    onChange={(e) => {
-                        const nextSource = e.target.value;
-                        setSource(nextSource);
-                        applyFilters({ source: nextSource });
-                    }}
-                    containerClassName="w-36"
-                    className="h-9 text-xs"
-                >
-                    <option value="">Semua Sumber</option>
-                    {sourceOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                        </option>
-                    ))}
-                </Select>
-                <Button type="submit" variant="secondary" size="sm">
-                    Cari
-                </Button>
-                {hasActiveFilters && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleResetFilters}
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                    <Select
+                        aria-label="Filter status"
+                        value={status}
+                        onChange={(e) => {
+                            const nextStatus = e.target.value;
+                            setStatus(nextStatus);
+                            applyFilters({ status: nextStatus });
+                        }}
+                        containerClassName="w-full sm:w-36"
+                        className="h-9 text-xs"
                     >
-                        Reset
+                        <option value="">Semua Status</option>
+                        {statusOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                            </option>
+                        ))}
+                    </Select>
+                    <Select
+                        aria-label="Filter sumber"
+                        value={source}
+                        onChange={(e) => {
+                            const nextSource = e.target.value;
+                            setSource(nextSource);
+                            applyFilters({ source: nextSource });
+                        }}
+                        containerClassName="w-full sm:w-36"
+                        className="h-9 text-xs"
+                    >
+                        <option value="">Semua Sumber</option>
+                        {sourceOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                            </option>
+                        ))}
+                    </Select>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Button type="submit" variant="secondary" size="sm">
+                        Cari
                     </Button>
-                )}
+                    {hasActiveFilters && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleResetFilters}
+                        >
+                            Reset
+                        </Button>
+                    )}
+                </div>
             </form>
         </div>
     );
@@ -292,6 +302,7 @@ export default function AdminMoviesIndex({
             subtitle="Kelola katalog film lokal, impor KinoCheck API, atau tambah/edit langsung lewat modal 3 langkah."
             activeNav="movies"
             compact
+            maxWidth="wide"
             toolbar={filterToolbar}
             actions={
                 <Button
@@ -325,7 +336,7 @@ export default function AdminMoviesIndex({
             {movies.data.length === 0 ? (
                 <Card>
                     <CardContent className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#F3F4F6] text-[#8A8F98]">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
                             <svg
                                 width="22"
                                 height="22"
@@ -344,28 +355,43 @@ export default function AdminMoviesIndex({
                                 <circle cx="8" cy="12" r="1.25" />
                             </svg>
                         </div>
-                        <h2 className="mt-3.5 text-base font-bold text-[#23262D]">
-                            Belum ada film ditemukan
+                        <h2 className="mt-3.5 font-display text-base font-bold text-[var(--text-primary)]">
+                            {hasActiveFilters
+                                ? 'Tidak ada film sesuai filter'
+                                : 'Belum ada film ditemukan'}
                         </h2>
-                        <p className="mt-1 max-w-md text-xs leading-5 text-[#8A8F98]">
-                            Tambahkan film baru lewat modal 3 langkah dengan
-                            pencarian KinoCheck API atau Input Manual.
+                        <p className="mt-1 max-w-md text-xs leading-5 text-[var(--text-muted)]">
+                            {hasActiveFilters
+                                ? 'Coba ubah kata kunci pencarian atau reset filter untuk melihat seluruh katalog film.'
+                                : 'Tambahkan film baru lewat modal 3 langkah dengan pencarian KinoCheck API atau Input Manual.'}
                         </p>
-                        <Button
-                            type="button"
-                            variant="primary"
-                            size="sm"
-                            onClick={openCreateModal}
-                            className="mt-4"
-                        >
-                            Tambah Film Pertama
-                        </Button>
+                        {hasActiveFilters ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={handleResetFilters}
+                                className="mt-4"
+                            >
+                                Reset Filter
+                            </Button>
+                        ) : (
+                            <Button
+                                type="button"
+                                variant="primary"
+                                size="sm"
+                                onClick={openCreateModal}
+                                className="mt-4"
+                            >
+                                Tambah Film Pertama
+                            </Button>
+                        )}
                     </CardContent>
                 </Card>
             ) : (
-                <div className="space-y-2.5">
-                    <div className="overflow-hidden rounded-[20px] border border-[#EEF0F2] bg-white shadow-[0_4px_16px_rgba(30,40,60,0.04)]">
-                        <div className="divide-y divide-[#EEF0F2]">
+                <div className="space-y-3">
+                    <div className="overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+                        <div className="divide-y divide-[var(--border-subtle)]">
                             {movies.data.map((movie) => {
                                 const statusMeta =
                                     STATUS_BADGE_MAP[movie.status];
@@ -393,10 +419,10 @@ export default function AdminMoviesIndex({
                                 return (
                                     <div
                                         key={movie.id}
-                                        className="flex flex-col gap-3 px-4 py-3 transition-colors hover:bg-[#FAFBFD] sm:flex-row sm:items-center sm:justify-between"
+                                        className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--bg-elevated)]/70 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                                     >
                                         <div className="flex min-w-0 items-center gap-3.5">
-                                            <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-[10px] bg-[#F3F4F6]">
+                                            <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
                                                 {movie.poster_url ? (
                                                     <img
                                                         src={movie.poster_url}
@@ -404,7 +430,7 @@ export default function AdminMoviesIndex({
                                                         className="h-full w-full object-cover"
                                                     />
                                                 ) : (
-                                                    <div className="flex h-full w-full flex-col items-center justify-center px-1 text-center text-[9px] leading-tight text-[#8A8F98]">
+                                                    <div className="flex h-full w-full flex-col items-center justify-center px-1 text-center text-[9px] leading-tight text-[var(--text-muted)]">
                                                         <span>Tanpa</span>
                                                         <span>Poster</span>
                                                     </div>
@@ -413,11 +439,11 @@ export default function AdminMoviesIndex({
 
                                             <div className="min-w-0 space-y-1">
                                                 <div className="flex flex-wrap items-center gap-1.5">
-                                                    <h2 className="truncate text-sm font-bold text-[#23262D]">
+                                                    <h2 className="truncate font-display text-sm font-bold text-[var(--text-primary)]">
                                                         {movie.title}
                                                     </h2>
                                                     {movie.release_year && (
-                                                        <span className="text-xs font-medium text-[#8A8F98]">
+                                                        <span className="font-mono text-xs font-medium text-[var(--text-muted)] tabular-nums">
                                                             (
                                                             {movie.release_year}
                                                             )
@@ -438,45 +464,60 @@ export default function AdminMoviesIndex({
                                                         {sourceMeta.label}
                                                     </Badge>
                                                     {!isReadyForPublish ? (
-                                                        <Badge variant="warning">
+                                                        <Badge
+                                                            variant="warning"
+                                                            className="font-mono tabular-nums"
+                                                        >
                                                             {readinessCount}/4
                                                             Atribut
                                                         </Badge>
                                                     ) : (
-                                                        <Badge variant="success">
+                                                        <Badge
+                                                            variant="success"
+                                                            className="font-mono tabular-nums"
+                                                        >
                                                             {readinessCount}/4
                                                             Siap
                                                         </Badge>
                                                     )}
                                                 </div>
 
-                                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#6B7078]">
-                                                    <span>
+                                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--text-secondary)]">
+                                                    <span className="tabular-nums">
                                                         {movie.duration_minutes
                                                             ? `${movie.duration_minutes} mnt`
                                                             : 'Durasi kosong'}
                                                     </span>
-                                                    <span aria-hidden="true">
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="text-[var(--text-faint)]"
+                                                    >
                                                         ·
                                                     </span>
-                                                    <span>
+                                                    <span className="tabular-nums">
                                                         {movie.casts_count}{' '}
                                                         pemeran
                                                     </span>
-                                                    <span aria-hidden="true">
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="text-[var(--text-faint)]"
+                                                    >
                                                         ·
                                                     </span>
-                                                    <span>
+                                                    <span className="tabular-nums">
                                                         {movie.showtimes_count}{' '}
                                                         jadwal
                                                     </span>
                                                     {movie.genres.length >
                                                         0 && (
                                                         <>
-                                                            <span aria-hidden="true">
+                                                            <span
+                                                                aria-hidden="true"
+                                                                className="text-[var(--text-faint)]"
+                                                            >
                                                                 ·
                                                             </span>
-                                                            <span className="truncate text-[#8A8F98]">
+                                                            <span className="truncate text-[var(--text-muted)]">
                                                                 {movie.genres
                                                                     .slice(0, 3)
                                                                     .join(', ')}
@@ -517,15 +558,15 @@ export default function AdminMoviesIndex({
                                                 disabled={
                                                     movie.showtimes_count > 0
                                                 }
-                                                title={
+                                                aria-label={
                                                     movie.showtimes_count > 0
-                                                        ? 'Film yang memiliki jadwal tayang tidak dapat dihapus'
-                                                        : 'Hapus film'
+                                                        ? `Hapus ${movie.title} dinonaktifkan karena memiliki jadwal tayang`
+                                                        : `Hapus ${movie.title}`
                                                 }
                                                 onClick={() =>
                                                     setDeleteTarget(movie)
                                                 }
-                                                className="text-[#B83225] hover:bg-[#FFF5F4] hover:text-[#B83225]"
+                                                className="text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-text)]"
                                             >
                                                 Hapus
                                             </Button>
@@ -539,7 +580,7 @@ export default function AdminMoviesIndex({
                     {/* Pagination */}
                     {movies.last_page > 1 && (
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                            <p className="text-xs text-[#8A8F98]">
+                            <p className="text-xs text-[var(--text-muted)] tabular-nums">
                                 Menampilkan halaman {movies.current_page} dari{' '}
                                 {movies.last_page} ({movies.total} film)
                             </p>
@@ -550,11 +591,12 @@ export default function AdminMoviesIndex({
                                             key={`${link.label}-${idx}`}
                                             href={link.url}
                                             preserveScroll
-                                            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-[10px] px-2.5 text-xs font-medium transition-colors ${
+                                            className={cn(
+                                                'inline-flex h-8 min-w-8 items-center justify-center rounded-[10px] px-2.5 text-xs font-medium tabular-nums focus-ring transition-colors',
                                                 link.active
-                                                    ? 'bg-[#6DBFE6] font-semibold text-white'
-                                                    : 'border border-[#E6E8EB] bg-white text-[#6B7078] hover:bg-[#F3F4F6]'
-                                            }`}
+                                                    ? 'bg-[var(--accent-secondary)] font-semibold text-[var(--text-on-accent)] shadow-[0_4px_12px_var(--accent-secondary-glow)]'
+                                                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
+                                            )}
                                         >
                                             <span
                                                 dangerouslySetInnerHTML={{
@@ -565,7 +607,7 @@ export default function AdminMoviesIndex({
                                     ) : (
                                         <span
                                             key={`${link.label}-${idx}`}
-                                            className="inline-flex h-8 min-w-8 items-center justify-center rounded-[10px] px-2.5 text-xs text-[#C9CCD2]"
+                                            className="inline-flex h-8 min-w-8 items-center justify-center rounded-[10px] px-2.5 text-xs text-[var(--text-faint)] opacity-55"
                                             dangerouslySetInnerHTML={{
                                                 __html: link.label,
                                             }}
@@ -622,7 +664,7 @@ export default function AdminMoviesIndex({
                     </>
                 }
             >
-                <p className="text-xs leading-5 text-[#6B7078]">
+                <p className="text-xs leading-5 text-[var(--text-secondary)]">
                     Tindakan ini tidak dapat dibatalkan. Pastikan film ini
                     memang tidak lagi diperlukan di katalog.
                 </p>

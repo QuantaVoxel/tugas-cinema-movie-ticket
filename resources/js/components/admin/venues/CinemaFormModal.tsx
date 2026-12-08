@@ -158,14 +158,14 @@ export function CinemaFormModal({
                     error={form.errors.address}
                 />
 
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-[12px] border border-[#EEF0F2] bg-[#F8F8F9] px-3.5 py-2.5 text-xs font-medium text-[#23262D]">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-control)]">
                     <input
                         type="checkbox"
                         checked={form.data.is_active}
                         onChange={(event) =>
                             form.setData('is_active', event.target.checked)
                         }
-                        className="h-4 w-4 rounded accent-[#E8402F]"
+                        className="h-4 w-4 rounded accent-[var(--accent-primary)] focus-ring"
                     />
                     <span>Aktifkan lokasi di halaman pemilih pembeli</span>
                 </label>
