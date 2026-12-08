@@ -18,6 +18,11 @@ Route::prefix('admin')
         Route::resource('studios', StudioController::class)
             ->only(['store', 'update', 'destroy']);
 
+        Route::post('showtimes/preview-batch', [ShowtimeController::class, 'previewBatch'])
+            ->name('showtimes.preview-batch');
+        Route::post('showtimes/batch', [ShowtimeController::class, 'storeBatch'])
+            ->name('showtimes.store-batch');
+
         Route::resource('showtimes', ShowtimeController::class)
             ->only(['index', 'store', 'update', 'destroy']);
     });

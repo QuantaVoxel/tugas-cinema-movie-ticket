@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Admin\BuildShowtimeBatchPreviewAction;
+use App\Actions\Admin\StoreShowtimeBatchAction;
 use App\Enums\BookingStatus;
-use App\Enums\MovieStatus;
 use App\Enums\SeatLockStatus;
 use App\Enums\ShowtimeStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\BatchShowtimeRequest;
 use App\Http\Requests\Admin\StoreShowtimeRequest;
 use App\Http\Requests\Admin\UpdateShowtimeRequest;
 use App\Models\Booking;
@@ -15,6 +17,7 @@ use App\Models\Movie;
 use App\Models\Showtime;
 use App\Models\Studio;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -22,6 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class ShowtimeController extends Controller
 {
@@ -42,7 +46,7 @@ class ShowtimeController extends Controller
 
         $cleaningBufferMinutes = (int) config('cinema.cleaning_buffer_minutes', 15);
 
-        $showtimes = Showtime::query()
+        $baseQuery = Showtime::query()
             ->with([
                 'movie:id,title,duration_minutes,status,poster_path,trailer_thumbnail_url,trailer_youtube_id',
                 'studio:id,cinema_id,name,total_seats',
@@ -59,56 +63,27 @@ class ShowtimeController extends Controller
             ])
             ->when($cinemaId !== null, fn (Builder $query) => $query->whereHas('studio', fn (Builder $studioQuery) => $studioQuery->where('cinema_id', $cinemaId)))
             ->when($movieId !== null, fn (Builder $query) => $query->where('movie_id', $movieId))
+            ->when($statusFilter !== null, fn (Builder $query) => $query->where('status', $statusFilter));
+
+        $showtimes = (clone $baseQuery)
             ->when($showDate !== null, fn (Builder $query) => $query->whereDate('show_date', $showDate))
-            ->when($statusFilter !== null, fn (Builder $query) => $query->where('status', $statusFilter))
             ->orderByDesc('show_date')
             ->orderBy('starts_at')
             ->paginate(15)
             ->withQueryString()
-            ->through(function (Showtime $showtime): array {
-                $timezone = $showtime->studio->cinema->timezone ?: 'Asia/Jakarta';
-                $localStart = $showtime->starts_at->copy()->setTimezone($timezone);
-                $localEnd = $showtime->ends_at->copy()->setTimezone($timezone);
-                $lockedSeatsCount = (int) ($showtime->getAttribute('locked_seats_count') ?? 0);
-                $bookingsCount = (int) ($showtime->getAttribute('bookings_count') ?? 0);
+            ->through(fn (Showtime $showtime): array => $this->serializeShowtime($showtime));
 
-                return [
-                    'id' => $showtime->id,
-                    'movie_id' => $showtime->movie_id,
-                    'studio_id' => $showtime->studio_id,
-                    'show_date' => $showtime->show_date->toDateString(),
-                    'starts_at' => $showtime->starts_at->copy()->utc()->toIso8601String(),
-                    'ends_at' => $showtime->ends_at->copy()->utc()->toIso8601String(),
-                    'start_time_local' => $localStart->format('H:i'),
-                    'end_time_local' => $localEnd->format('H:i'),
-                    'cinema_timezone' => $timezone,
-                    'regular_price' => $showtime->regular_price,
-                    'vip_price' => $showtime->vip_price,
-                    'status' => $showtime->status->value,
-                    'locked_seats_count' => $lockedSeatsCount,
-                    'bookings_count' => $bookingsCount,
-                    'can_delete' => $lockedSeatsCount === 0 && $bookingsCount === 0,
-                    'movie' => [
-                        'id' => $showtime->movie->id,
-                        'title' => $showtime->movie->title,
-                        'duration_minutes' => $showtime->movie->duration_minutes,
-                        'status' => $showtime->movie->status->value,
-                        'poster_url' => $showtime->movie->poster_url,
-                    ],
-                    'studio' => [
-                        'id' => $showtime->studio->id,
-                        'cinema_id' => $showtime->studio->cinema_id,
-                        'name' => $showtime->studio->name,
-                        'total_seats' => $showtime->studio->total_seats,
-                        'cinema' => [
-                            'id' => $showtime->studio->cinema->id,
-                            'name' => $showtime->studio->cinema->name,
-                            'city' => $showtime->studio->cinema->city,
-                            'timezone' => $timezone,
-                        ],
-                    ],
-                ];
-            });
+        [$calendarMonth, $calendarRangeStart, $calendarRangeEnd] = $this->resolveCalendarWindow($request, $showDate);
+
+        $calendarShowtimes = (clone $baseQuery)
+            ->whereDate('show_date', '>=', $calendarRangeStart)
+            ->whereDate('show_date', '<=', $calendarRangeEnd)
+            ->orderBy('show_date')
+            ->orderBy('starts_at')
+            ->get()
+            ->map(fn (Showtime $showtime): array => $this->serializeShowtime($showtime))
+            ->values()
+            ->all();
 
         $cinemas = Cinema::query()
             ->with(['studios' => fn ($query) => $query->orderBy('name')])
@@ -136,12 +111,7 @@ class ShowtimeController extends Controller
             ->get()
             ->map(function (Movie $movie): array {
                 $hasSynopsis = trim((string) $movie->synopsis) !== '';
-                $hasDuration = (int) $movie->duration_minutes > 0;
                 $hasPoster = $movie->hasPosterSource();
-                $isSchedulable = $movie->status === MovieStatus::NowPlaying
-                    && $hasSynopsis
-                    && $hasDuration
-                    && $hasPoster;
 
                 return [
                     'id' => $movie->id,
@@ -151,7 +121,7 @@ class ShowtimeController extends Controller
                     'poster_url' => $movie->poster_url,
                     'has_synopsis' => $hasSynopsis,
                     'has_poster' => $hasPoster,
-                    'is_schedulable' => $isSchedulable,
+                    'is_schedulable' => $movie->isSchedulable(),
                 ];
             })
             ->values()
@@ -163,6 +133,12 @@ class ShowtimeController extends Controller
 
         return Inertia::render('admin/showtimes/Index', [
             'showtimes' => $showtimes,
+            'calendarShowtimes' => $calendarShowtimes,
+            'calendarMonth' => $calendarMonth,
+            'calendarRange' => [
+                'start' => $calendarRangeStart,
+                'end' => $calendarRangeEnd,
+            ],
             'cinemas' => $cinemas,
             'movies' => $movies,
             'filters' => [
@@ -174,6 +150,34 @@ class ShowtimeController extends Controller
             'cleaningBufferMinutes' => $cleaningBufferMinutes,
             'pendingVerificationsCount' => $pendingVerificationsCount,
         ]);
+    }
+
+    public function previewBatch(
+        BatchShowtimeRequest $request,
+        BuildShowtimeBatchPreviewAction $previewAction,
+    ): JsonResponse {
+        $validated = $request->validated();
+        $movie = Movie::query()->findOrFail((int) $validated['movie_id']);
+        $studio = Studio::query()->with('cinema')->findOrFail((int) $validated['studio_id']);
+
+        return response()->json($previewAction->handle($movie, $studio, $validated));
+    }
+
+    public function storeBatch(
+        BatchShowtimeRequest $request,
+        StoreShowtimeBatchAction $storeBatchAction,
+    ): RedirectResponse {
+        $result = $storeBatchAction->handle($request->validated());
+
+        $message = $result['skipped_count'] > 0
+            ? sprintf(
+                '%d jadwal tayang batch berhasil dibuat (%d slot bentrok/lewat dilewati).',
+                $result['created_count'],
+                $result['skipped_count'],
+            )
+            : sprintf('%d jadwal tayang batch berhasil dibuat.', $result['created_count']);
+
+        return back()->with('success', $message);
     }
 
     public function store(StoreShowtimeRequest $request): RedirectResponse
@@ -288,5 +292,114 @@ class ShowtimeController extends Controller
                 ),
             ]);
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeShowtime(Showtime $showtime): array
+    {
+        $timezone = $showtime->studio->cinema->timezone ?: 'Asia/Jakarta';
+        $localStart = $showtime->starts_at->copy()->setTimezone($timezone);
+        $localEnd = $showtime->ends_at->copy()->setTimezone($timezone);
+        $lockedSeatsCount = (int) ($showtime->getAttribute('locked_seats_count') ?? 0);
+        $bookingsCount = (int) ($showtime->getAttribute('bookings_count') ?? 0);
+
+        return [
+            'id' => $showtime->id,
+            'movie_id' => $showtime->movie_id,
+            'studio_id' => $showtime->studio_id,
+            'show_date' => $showtime->show_date->toDateString(),
+            'starts_at' => $showtime->starts_at->copy()->utc()->toIso8601String(),
+            'ends_at' => $showtime->ends_at->copy()->utc()->toIso8601String(),
+            'start_time_local' => $localStart->format('H:i'),
+            'end_time_local' => $localEnd->format('H:i'),
+            'cinema_timezone' => $timezone,
+            'regular_price' => $showtime->regular_price,
+            'vip_price' => $showtime->vip_price,
+            'status' => $showtime->status->value,
+            'locked_seats_count' => $lockedSeatsCount,
+            'bookings_count' => $bookingsCount,
+            'can_delete' => $lockedSeatsCount === 0 && $bookingsCount === 0,
+            'movie' => [
+                'id' => $showtime->movie->id,
+                'title' => $showtime->movie->title,
+                'duration_minutes' => $showtime->movie->duration_minutes,
+                'status' => $showtime->movie->status->value,
+                'poster_url' => $showtime->movie->poster_url,
+            ],
+            'studio' => [
+                'id' => $showtime->studio->id,
+                'cinema_id' => $showtime->studio->cinema_id,
+                'name' => $showtime->studio->name,
+                'total_seats' => $showtime->studio->total_seats,
+                'cinema' => [
+                    'id' => $showtime->studio->cinema->id,
+                    'name' => $showtime->studio->cinema->name,
+                    'city' => $showtime->studio->cinema->city,
+                    'timezone' => $timezone,
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return array{0: string, 1: string, 2: string}
+     */
+    private function resolveCalendarWindow(Request $request, ?string $showDate): array
+    {
+        $requestedMonth = is_string($request->query('calendar_month'))
+            ? trim((string) $request->query('calendar_month'))
+            : '';
+
+        if (preg_match('/^\d{4}-\d{2}$/', $requestedMonth) === 1) {
+            try {
+                $monthDate = Carbon::createFromFormat('Y-m-d', "{$requestedMonth}-01");
+            } catch (Throwable) {
+                $monthDate = null;
+            }
+        } else {
+            $monthDate = null;
+        }
+
+        if (! $monthDate instanceof Carbon && $showDate !== null) {
+            try {
+                $monthDate = Carbon::createFromFormat('Y-m-d', $showDate)?->startOfMonth();
+            } catch (Throwable) {
+                $monthDate = null;
+            }
+        }
+
+        if (! $monthDate instanceof Carbon) {
+            $monthDate = Carbon::now('Asia/Jakarta')->startOfMonth();
+        }
+
+        $calendarMonth = $monthDate->format('Y-m');
+        $rangeStart = $monthDate->copy()->startOfMonth()->startOfWeek(Carbon::MONDAY)->toDateString();
+        $rangeEnd = $monthDate->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY)->toDateString();
+
+        $customStart = is_string($request->query('calendar_start')) ? trim((string) $request->query('calendar_start')) : '';
+        $customEnd = is_string($request->query('calendar_end')) ? trim((string) $request->query('calendar_end')) : '';
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $customStart) === 1 && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customEnd) === 1) {
+            try {
+                $parsedStart = Carbon::createFromFormat('Y-m-d', $customStart);
+                $parsedEnd = Carbon::createFromFormat('Y-m-d', $customEnd);
+
+                if (
+                    $parsedStart instanceof Carbon
+                    && $parsedEnd instanceof Carbon
+                    && $parsedStart->lte($parsedEnd)
+                    && $parsedStart->diffInDays($parsedEnd) <= 62
+                ) {
+                    $rangeStart = $parsedStart->toDateString();
+                    $rangeEnd = $parsedEnd->toDateString();
+                }
+            } catch (Throwable) {
+                // Keep month-based window on parse failure.
+            }
+        }
+
+        return [$calendarMonth, $rangeStart, $rangeEnd];
     }
 }

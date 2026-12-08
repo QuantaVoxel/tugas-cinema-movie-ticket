@@ -6,71 +6,65 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/ShowtimeController';
 import { AdminShell } from '@/components/admin/AdminShell';
 import {
+    ShowtimeCalendarView,
     ShowtimeFilterBar,
     ShowtimeFormDrawer,
+    ShowtimeTableView,
     type AdminShowtimeItem,
     type ShowtimeFilters,
+    type ShowtimePrefill,
     type ShowtimesPageProps,
+    type ShowtimeViewMode,
 } from '@/components/admin/showtimes';
-import { Badge, Button, Modal } from '@/components/ui';
-import { formatCurrency } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { Button, Modal, Tabs, type TabItem } from '@/components/ui';
+import { home } from '@/routes';
 import type { SharedProps } from '@/types';
 
-function SeatAvailabilityMeter({
-    lockedSeats,
-    totalSeats,
-    isCancelled,
-}: {
-    lockedSeats: number;
-    totalSeats: number;
-    isCancelled: boolean;
-}) {
-    const safeTotal = Math.max(0, totalSeats);
-    const availableSeats = Math.max(0, safeTotal - lockedSeats);
-    const occupancyRatio =
-        safeTotal > 0
-            ? Math.min(100, Math.round((lockedSeats / safeTotal) * 100))
-            : 0;
-
-    const fillClass = isCancelled
-        ? 'bg-[var(--text-faint)]'
-        : occupancyRatio >= 85
-          ? 'bg-[var(--status-danger-text)]'
-          : occupancyRatio >= 50
-            ? 'bg-[var(--status-warning-text)]'
-            : 'bg-[var(--accent-secondary-ink)]';
-
-    return (
-        <div className="min-w-[138px] space-y-1">
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
-                    {availableSeats}/{safeTotal}
-                </span>
-                <span className="text-[var(--text-muted)]">tersedia</span>
-            </div>
-            <div
-                className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
-                role="progressbar"
-                aria-valuenow={lockedSeats}
-                aria-valuemin={0}
-                aria-valuemax={safeTotal}
-                aria-label={`${lockedSeats} dari ${safeTotal} kursi terisi`}
+const VIEW_TABS: readonly TabItem<ShowtimeViewMode>[] = [
+    {
+        value: 'calendar',
+        label: 'Kalender',
+        icon: (
+            <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             >
-                <div
-                    className={cn(
-                        'h-full rounded-full transition-all duration-200',
-                        fillClass,
-                    )}
-                    style={{ width: `${occupancyRatio}%` }}
-                />
-            </div>
-        </div>
-    );
-}
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+        ),
+    },
+    {
+        value: 'table',
+        label: 'Tabel',
+        icon: (
+            <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            >
+                <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+        ),
+    },
+];
 
 export default function ShowtimesIndex({
     showtimes,
+    calendarShowtimes,
+    calendarMonth,
+    calendarRange,
     cinemas,
     movies,
     filters,
@@ -78,7 +72,6 @@ export default function ShowtimesIndex({
     pendingVerificationsCount = 0,
 }: ShowtimesPageProps) {
     const { props } = usePage<SharedProps>();
-    const currency = props.currency;
     const pageErrors = props.errors as Record<string, string | undefined>;
     const actionError = pageErrors.showtime;
 
@@ -87,9 +80,26 @@ export default function ShowtimesIndex({
         [cinemas],
     );
 
+    const [viewMode, setViewMode] = useState<ShowtimeViewMode>(() => {
+        if (typeof window !== 'undefined') {
+            const params = new URLSearchParams(window.location.search);
+            const urlView = params.get('view');
+            if (urlView === 'table' || urlView === 'calendar') {
+                return urlView;
+            }
+            if (Number(params.get('page') ?? '1') > 1) {
+                return 'table';
+            }
+        }
+        return 'calendar';
+    });
+
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [editingShowtime, setEditingShowtime] =
         useState<AdminShowtimeItem | null>(null);
+    const [drawerPrefill, setDrawerPrefill] = useState<ShowtimePrefill | null>(
+        null,
+    );
 
     const [deleteTarget, setDeleteTarget] = useState<AdminShowtimeItem | null>(
         null,
@@ -98,9 +108,11 @@ export default function ShowtimesIndex({
 
     const [filterValues, setFilterValues] = useState<ShowtimeFilters>(filters);
 
-    const applyFilters = (nextFilters: ShowtimeFilters) => {
-        setFilterValues(nextFilters);
-
+    const buildQueryParams = (
+        nextFilters: ShowtimeFilters,
+        nextCalendarMonth = calendarMonth,
+        nextView = viewMode,
+    ): Record<string, string> => {
         const query: Record<string, string> = {};
         if (nextFilters.cinema_id) {
             query.cinema_id = nextFilters.cinema_id;
@@ -114,9 +126,27 @@ export default function ShowtimesIndex({
         if (nextFilters.status) {
             query.status = nextFilters.status;
         }
+        if (nextCalendarMonth) {
+            query.calendar_month = nextCalendarMonth;
+        }
+        if (nextView) {
+            query.view = nextView;
+        }
+
+        return query;
+    };
+
+    const applyFilters = (nextFilters: ShowtimeFilters) => {
+        setFilterValues(nextFilters);
+
+        const nextCalendarMonth = nextFilters.show_date
+            ? nextFilters.show_date.slice(0, 7)
+            : calendarMonth;
 
         router.get(
-            showtimesIndex.url({ query }),
+            showtimesIndex.url({
+                query: buildQueryParams(nextFilters, nextCalendarMonth),
+            }),
             {},
             {
                 preserveState: true,
@@ -126,13 +156,51 @@ export default function ShowtimesIndex({
         );
     };
 
-    const openCreateDrawer = () => {
+    const handleNavigateMonth = (targetYearMonth: string) => {
+        router.get(
+            showtimesIndex.url({
+                query: buildQueryParams(filterValues, targetYearMonth),
+            }),
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            },
+        );
+    };
+
+    const handleViewModeChange = (nextView: ShowtimeViewMode) => {
+        setViewMode(nextView);
+
+        if (typeof window !== 'undefined') {
+            const url = new URL(window.location.href);
+            url.searchParams.set('view', nextView);
+            window.history.replaceState({}, '', url.toString());
+        }
+    };
+
+    const openCreateDrawer = (
+        mode: 'single' | 'batch' = 'single',
+        dateOverride?: string,
+    ) => {
         setEditingShowtime(null);
+        setDrawerPrefill({
+            mode,
+            showDate: dateOverride || filterValues.show_date || undefined,
+            cinemaId: filterValues.cinema_id
+                ? Number(filterValues.cinema_id)
+                : undefined,
+            movieId: filterValues.movie_id
+                ? Number(filterValues.movie_id)
+                : undefined,
+        });
         setDrawerOpen(true);
     };
 
     const openEditDrawer = (showtime: AdminShowtimeItem) => {
         setEditingShowtime(showtime);
+        setDrawerPrefill(null);
         setDrawerOpen(true);
     };
 
@@ -155,20 +223,58 @@ export default function ShowtimesIndex({
     return (
         <AdminShell
             title="Jadwal Tayang"
-            subtitle={`Jadwal film per studio dengan tarif Reguler & VIP terpisah serta validasi anti-overlap (+${cleaningBufferMinutes} mnt jeda bersih).`}
+            subtitle={`Kelola jadwal via kalender atau tabel dengan jeda bersih +${cleaningBufferMinutes} mnt serta pembuatan massal (batch).`}
             activeNav="showtimes"
             fullHeight
             maxWidth="wide"
             pendingVerificationsCount={pendingVerificationsCount}
             actions={
-                <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={openCreateDrawer}
-                    disabled={!canCreate}
-                >
-                    + Tambah Jadwal
-                </Button>
+                <>
+                    <Tabs
+                        items={VIEW_TABS}
+                        value={viewMode}
+                        onChange={handleViewModeChange}
+                        variant="segmented"
+                        size="sm"
+                        ariaLabel="Tampilan daftar jadwal"
+                    />
+                    <Link
+                        href={home.url()}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-[12px] border border-[var(--border-control)] bg-transparent px-3 text-xs font-medium text-[var(--text-primary)] focus-ring transition-colors hover:border-[var(--border-control-hover)] hover:bg-[var(--bg-subtle)]"
+                    >
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <span>Pratinjau di Situs Pembeli (Read-Only)</span>
+                    </Link>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openCreateDrawer('batch')}
+                        disabled={!canCreate}
+                    >
+                        + Buat Jadwal Batch
+                    </Button>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => openCreateDrawer('single')}
+                        disabled={!canCreate}
+                    >
+                        + Tambah Jadwal
+                    </Button>
+                </>
             }
             toolbar={
                 <ShowtimeFilterBar
@@ -191,464 +297,45 @@ export default function ShowtimesIndex({
                 </div>
             )}
 
-            <section
-                aria-label="Daftar Jadwal Tayang"
-                className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]"
-            >
-                {showtimes.data.length === 0 ? (
-                    <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
-                        <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-                            Tidak ada jadwal tayang ditemukan
-                        </p>
-                        <p className="mt-1 max-w-md text-xs leading-relaxed text-[var(--text-muted)]">
-                            Buat jadwal tayang baru untuk film berstatus Now
-                            Playing yang sudah memiliki sinopsis, durasi, dan
-                            poster.
-                        </p>
-                        <Button
-                            variant="primary"
-                            size="sm"
-                            className="mt-4"
-                            onClick={openCreateDrawer}
-                            disabled={!canCreate}
-                        >
-                            + Tambah Jadwal
-                        </Button>
-                    </div>
-                ) : (
-                    <>
-                        {/* Mobile Card List (< md) — tanpa tabel terpotong */}
-                        <div className="scrollbar-thin min-h-0 flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto md:hidden">
-                            {showtimes.data.map((item) => {
-                                const isActive = item.status === 'active';
-
-                                return (
-                                    <article
-                                        key={item.id}
-                                        className="space-y-3 p-4 transition-colors hover:bg-[var(--bg-elevated)]/60"
-                                    >
-                                        <div className="flex items-start gap-3">
-                                            <div className="flex h-14 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[10px] font-bold text-[var(--text-muted)]">
-                                                {item.movie.poster_url ? (
-                                                    <img
-                                                        src={
-                                                            item.movie
-                                                                .poster_url
-                                                        }
-                                                        alt={item.movie.title}
-                                                        className="h-full w-full object-cover"
-                                                    />
-                                                ) : (
-                                                    item.movie.title
-                                                        .slice(0, 2)
-                                                        .toUpperCase()
-                                                )}
-                                            </div>
-
-                                            <div className="min-w-0 flex-1 space-y-1">
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <h2 className="truncate font-display text-sm font-bold text-[var(--text-primary)]">
-                                                        {item.movie.title}
-                                                    </h2>
-                                                    <Badge
-                                                        variant={
-                                                            isActive
-                                                                ? 'info'
-                                                                : 'muted'
-                                                        }
-                                                        className="shrink-0"
-                                                    >
-                                                        {isActive
-                                                            ? 'Aktif'
-                                                            : 'Dibatalkan'}
-                                                    </Badge>
-                                                </div>
-
-                                                <p className="truncate text-xs text-[var(--text-secondary)]">
-                                                    {item.studio.cinema.name} ·{' '}
-                                                    {item.studio.name}
-                                                </p>
-
-                                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                                                    <span className="font-semibold text-[var(--text-primary)]">
-                                                        {item.start_time_local}{' '}
-                                                        – {item.end_time_local}
-                                                    </span>
-                                                    <span>·</span>
-                                                    <span>
-                                                        {item.show_date}
-                                                    </span>
-                                                    <span>·</span>
-                                                    <span>
-                                                        {item.cinema_timezone}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="grid grid-cols-2 gap-2.5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-                                            <div>
-                                                <p className="text-[10px] font-medium text-[var(--text-muted)]">
-                                                    Tarif Reguler / VIP
-                                                </p>
-                                                <p className="mt-0.5 font-mono text-xs font-bold text-[var(--text-primary)] tabular-nums">
-                                                    {formatCurrency(
-                                                        item.regular_price,
-                                                        currency,
-                                                    )}{' '}
-                                                    <span className="font-sans text-[10px] font-normal text-[var(--text-muted)]">
-                                                        Reg
-                                                    </span>
-                                                </p>
-                                                <p className="font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                                                    {formatCurrency(
-                                                        item.vip_price,
-                                                        currency,
-                                                    )}{' '}
-                                                    <span className="font-sans text-[10px] text-[var(--text-muted)]">
-                                                        VIP
-                                                    </span>
-                                                </p>
-                                            </div>
-
-                                            <div className="flex flex-col justify-center">
-                                                <SeatAvailabilityMeter
-                                                    lockedSeats={
-                                                        item.locked_seats_count
-                                                    }
-                                                    totalSeats={
-                                                        item.studio.total_seats
-                                                    }
-                                                    isCancelled={!isActive}
-                                                />
-                                                {item.locked_seats_count >
-                                                    0 && (
-                                                    <p className="mt-1 font-mono text-[10px] font-semibold text-[var(--status-danger-text)] tabular-nums">
-                                                        {
-                                                            item.locked_seats_count
-                                                        }{' '}
-                                                        kursi terkunci
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center justify-end gap-2">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() =>
-                                                    openEditDrawer(item)
-                                                }
-                                            >
-                                                Edit
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                disabled={!item.can_delete}
-                                                title={
-                                                    item.can_delete
-                                                        ? 'Hapus jadwal tayang'
-                                                        : 'Jadwal memiliki kursi terkunci atau riwayat transaksi'
-                                                }
-                                                onClick={() =>
-                                                    setDeleteTarget(item)
-                                                }
-                                                className={cn(
-                                                    item.can_delete &&
-                                                        'text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-text)]',
-                                                )}
-                                            >
-                                                Hapus
-                                            </Button>
-                                        </div>
-                                    </article>
-                                );
-                            })}
-                        </div>
-
-                        {/* Desktop Table (>= md) */}
-                        <div className="hidden scrollbar-thin min-h-0 flex-1 overflow-auto md:block">
-                            <table className="w-full min-w-[780px] border-collapse text-left">
-                                <thead className="sticky top-0 z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[11px] font-semibold text-[var(--text-muted)]">
-                                    <tr>
-                                        <th className="px-4 py-3">Film</th>
-                                        <th className="px-4 py-3">
-                                            Lokasi &amp; Studio
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            Waktu Tayang
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            Tarif Reguler / VIP
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            Status &amp; Kursi
-                                        </th>
-                                        <th className="px-4 py-3 text-right">
-                                            Aksi
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
-                                    {showtimes.data.map((item) => {
-                                        const isActive =
-                                            item.status === 'active';
-
-                                        return (
-                                            <tr
-                                                key={item.id}
-                                                className="transition-colors hover:bg-[var(--bg-elevated)]/65"
-                                            >
-                                                <td className="px-4 py-3">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="flex h-11 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[10px] font-bold text-[var(--text-muted)]">
-                                                            {item.movie
-                                                                .poster_url ? (
-                                                                <img
-                                                                    src={
-                                                                        item
-                                                                            .movie
-                                                                            .poster_url
-                                                                    }
-                                                                    alt={
-                                                                        item
-                                                                            .movie
-                                                                            .title
-                                                                    }
-                                                                    className="h-full w-full object-cover"
-                                                                />
-                                                            ) : (
-                                                                item.movie.title
-                                                                    .slice(0, 2)
-                                                                    .toUpperCase()
-                                                            )}
-                                                        </div>
-                                                        <div className="min-w-0">
-                                                            <p className="max-w-[200px] truncate font-display font-bold text-[var(--text-primary)]">
-                                                                {
-                                                                    item.movie
-                                                                        .title
-                                                                }
-                                                            </p>
-                                                            {item.movie
-                                                                .duration_minutes && (
-                                                                <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                                                                    {
-                                                                        item
-                                                                            .movie
-                                                                            .duration_minutes
-                                                                    }{' '}
-                                                                    mnt +{' '}
-                                                                    {
-                                                                        cleaningBufferMinutes
-                                                                    }{' '}
-                                                                    mnt jeda
-                                                                </p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </td>
-
-                                                <td className="px-4 py-3">
-                                                    <p className="font-semibold text-[var(--text-primary)]">
-                                                        {
-                                                            item.studio.cinema
-                                                                .name
-                                                        }
-                                                    </p>
-                                                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                                                        {item.studio.name} ·{' '}
-                                                        <span className="font-mono tabular-nums">
-                                                            {
-                                                                item.studio
-                                                                    .total_seats
-                                                            }
-                                                        </span>{' '}
-                                                        kursi
-                                                    </p>
-                                                </td>
-
-                                                <td className="px-4 py-3 whitespace-nowrap">
-                                                    <p className="font-mono font-bold text-[var(--text-primary)] tabular-nums">
-                                                        {item.start_time_local}{' '}
-                                                        – {item.end_time_local}
-                                                    </p>
-                                                    <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                                                        {item.show_date} ·{' '}
-                                                        {item.cinema_timezone}
-                                                    </p>
-                                                </td>
-
-                                                <td className="px-4 py-3 whitespace-nowrap">
-                                                    <p className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
-                                                        {formatCurrency(
-                                                            item.regular_price,
-                                                            currency,
-                                                        )}
-                                                        <span className="ml-1 font-sans text-[10px] font-normal text-[var(--text-muted)]">
-                                                            Reg
-                                                        </span>
-                                                    </p>
-                                                    <p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                                                        {formatCurrency(
-                                                            item.vip_price,
-                                                            currency,
-                                                        )}
-                                                        <span className="ml-1 font-sans text-[10px] text-[var(--text-muted)]">
-                                                            VIP
-                                                        </span>
-                                                    </p>
-                                                </td>
-
-                                                <td className="px-4 py-3">
-                                                    <div className="space-y-2">
-                                                        <div className="flex flex-wrap items-center gap-1.5">
-                                                            <Badge
-                                                                variant={
-                                                                    isActive
-                                                                        ? 'info'
-                                                                        : 'muted'
-                                                                }
-                                                            >
-                                                                {isActive
-                                                                    ? 'Aktif'
-                                                                    : 'Dibatalkan'}
-                                                            </Badge>
-                                                            {item.locked_seats_count >
-                                                                0 && (
-                                                                <Badge
-                                                                    variant="red"
-                                                                    className="font-mono tabular-nums"
-                                                                >
-                                                                    {
-                                                                        item.locked_seats_count
-                                                                    }{' '}
-                                                                    terkunci
-                                                                </Badge>
-                                                            )}
-                                                        </div>
-                                                        <SeatAvailabilityMeter
-                                                            lockedSeats={
-                                                                item.locked_seats_count
-                                                            }
-                                                            totalSeats={
-                                                                item.studio
-                                                                    .total_seats
-                                                            }
-                                                            isCancelled={
-                                                                !isActive
-                                                            }
-                                                        />
-                                                    </div>
-                                                </td>
-
-                                                <td className="px-4 py-3 text-right whitespace-nowrap">
-                                                    <div className="inline-flex items-center gap-1.5">
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() =>
-                                                                openEditDrawer(
-                                                                    item,
-                                                                )
-                                                            }
-                                                        >
-                                                            Edit
-                                                        </Button>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            disabled={
-                                                                !item.can_delete
-                                                            }
-                                                            title={
-                                                                item.can_delete
-                                                                    ? 'Hapus jadwal tayang'
-                                                                    : 'Jadwal memiliki kursi terkunci atau riwayat transaksi'
-                                                            }
-                                                            onClick={() =>
-                                                                setDeleteTarget(
-                                                                    item,
-                                                                )
-                                                            }
-                                                            className={cn(
-                                                                item.can_delete &&
-                                                                    'text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-text)]',
-                                                            )}
-                                                        >
-                                                            Hapus
-                                                        </Button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 sm:px-5">
-                            <p className="text-xs text-[var(--text-muted)] tabular-nums">
-                                Menampilkan{' '}
-                                <strong className="font-semibold text-[var(--text-primary)]">
-                                    {showtimes.data.length}
-                                </strong>{' '}
-                                dari{' '}
-                                <strong className="font-semibold text-[var(--text-primary)]">
-                                    {showtimes.total}
-                                </strong>{' '}
-                                jadwal tayang
-                            </p>
-
-                            {showtimes.last_page > 1 && (
-                                <nav
-                                    aria-label="Navigasi halaman jadwal"
-                                    className="flex flex-wrap items-center gap-1.5"
-                                >
-                                    {showtimes.links.map((link, index) =>
-                                        link.url ? (
-                                            <Link
-                                                key={`${link.label}-${index}`}
-                                                href={link.url}
-                                                preserveScroll
-                                                className={cn(
-                                                    'inline-flex h-8 min-w-8 items-center justify-center rounded-[10px] px-2.5 text-xs font-medium tabular-nums focus-ring transition-colors',
-                                                    link.active
-                                                        ? 'bg-[var(--accent-secondary)] font-semibold text-[var(--text-on-accent)] shadow-[0_4px_12px_var(--accent-secondary-glow)]'
-                                                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-control)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
-                                                )}
-                                            >
-                                                {link.label
-                                                    .replace('&laquo;', '«')
-                                                    .replace('&raquo;', '»')}
-                                            </Link>
-                                        ) : (
-                                            <span
-                                                key={`${link.label}-${index}`}
-                                                className="inline-flex h-8 min-w-8 items-center justify-center rounded-[10px] px-2.5 text-xs text-[var(--text-faint)] opacity-55"
-                                            >
-                                                {link.label
-                                                    .replace('&laquo;', '«')
-                                                    .replace('&raquo;', '»')}
-                                            </span>
-                                        ),
-                                    )}
-                                </nav>
-                            )}
-                        </footer>
-                    </>
-                )}
-            </section>
+            {viewMode === 'calendar' ? (
+                <ShowtimeCalendarView
+                    calendarShowtimes={calendarShowtimes}
+                    calendarMonth={calendarMonth}
+                    calendarRange={calendarRange}
+                    filters={filterValues}
+                    cleaningBufferMinutes={cleaningBufferMinutes}
+                    canCreate={canCreate}
+                    onNavigateMonth={handleNavigateMonth}
+                    onClearShowDateFilter={() =>
+                        applyFilters({ ...filterValues, show_date: '' })
+                    }
+                    onQuickCreate={(dateString, mode = 'single') =>
+                        openCreateDrawer(mode, dateString)
+                    }
+                    onEdit={openEditDrawer}
+                    onDelete={(item) => setDeleteTarget(item)}
+                />
+            ) : (
+                <ShowtimeTableView
+                    showtimes={showtimes}
+                    cleaningBufferMinutes={cleaningBufferMinutes}
+                    canCreate={canCreate}
+                    onCreateSingle={() => openCreateDrawer('single')}
+                    onCreateBatch={() => openCreateDrawer('batch')}
+                    onEdit={openEditDrawer}
+                    onDelete={(item) => setDeleteTarget(item)}
+                />
+            )}
 
             <ShowtimeFormDrawer
                 open={drawerOpen}
                 onClose={() => setDrawerOpen(false)}
                 editingShowtime={editingShowtime}
+                prefill={drawerPrefill}
                 cinemas={cinemas}
                 movies={movies}
                 cleaningBufferMinutes={cleaningBufferMinutes}
+                onRequestDelete={(item) => setDeleteTarget(item)}
             />
 
             <Modal

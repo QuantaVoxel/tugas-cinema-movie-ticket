@@ -132,6 +132,17 @@ class Movie extends Model
     }
 
     /**
+     * Determine whether the movie satisfies all requirements to be scheduled as an active showtime.
+     */
+    public function isSchedulable(): bool
+    {
+        return $this->status === MovieStatus::NowPlaying
+            && trim((string) $this->synopsis) !== ''
+            && (int) $this->duration_minutes > 0
+            && $this->hasPosterSource();
+    }
+
+    /**
      * @return Attribute<string|null, never>
      */
     protected function posterUrl(): Attribute
