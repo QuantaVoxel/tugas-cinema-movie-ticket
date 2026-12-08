@@ -43,6 +43,16 @@ class StoreMovieRequest extends FormRequest
                 'source' => MovieSource::Manual->value,
             ]);
         }
+
+        $imdbInput = $this->input('imdb_id');
+
+        if (is_string($imdbInput)) {
+            $trimmedImdb = trim($imdbInput);
+
+            $this->merge([
+                'imdb_id' => $trimmedImdb !== '' ? strtolower($trimmedImdb) : null,
+            ]);
+        }
     }
 
     /**
@@ -54,6 +64,7 @@ class StoreMovieRequest extends FormRequest
         $isNowPlaying = $this->input('status') === MovieStatus::NowPlaying->value;
         $requiresPosterUpload = $isNowPlaying
             && ! $this->hasReusablePoster($movie)
+            && ! $this->hasValidRemotePosterUrl()
             && ! $this->hasValidTrailerThumbnailUrl($movie);
 
         return [
@@ -64,6 +75,15 @@ class StoreMovieRequest extends FormRequest
                 'max:32',
                 Rule::unique('movies', 'kinocheck_id')->ignore($movie?->id),
             ],
+            'tmdb_id' => ['nullable', 'integer', 'min:1'],
+            'imdb_id' => [
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^tt\d+$/i',
+                Rule::unique('movies', 'imdb_id')->ignore($movie?->id),
+            ],
+            'remote_poster_url' => ['nullable', 'url:http,https', 'max:500'],
             'title' => ['required', 'string', 'max:255'],
             'release_year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'release_date' => ['nullable', 'date'],
@@ -132,11 +152,12 @@ class StoreMovieRequest extends FormRequest
                 if (
                     ! $this->hasFile('poster')
                     && ! $this->hasReusablePoster($this->movie())
+                    && ! $this->hasValidRemotePosterUrl()
                     && ! $this->hasValidTrailerThumbnailUrl($this->movie())
                 ) {
                     $validator->errors()->add(
                         'poster',
-                        'Poster vertikal wajib diunggah atau URL thumbnail trailer harus tersedia sebelum film dipublikasikan sebagai Now Playing.',
+                        'Poster vertikal wajib diunggah atau URL poster/thumbnail trailer harus tersedia sebelum film dipublikasikan sebagai Now Playing.',
                     );
                 }
             },
@@ -151,6 +172,10 @@ class StoreMovieRequest extends FormRequest
         return [
             'title.required' => 'Judul film wajib diisi.',
             'kinocheck_id.unique' => 'Film dengan KinoCheck ID ini sudah terdaftar di katalog.',
+            'imdb_id.regex' => 'Format IMDb ID harus diawali "tt" diikuti angka (contoh: tt4154796).',
+            'imdb_id.unique' => 'Film dengan IMDb ID ini sudah terdaftar di katalog.',
+            'tmdb_id.integer' => 'TMDB ID harus berupa angka bulat positif.',
+            'remote_poster_url.url' => 'URL poster eksternal harus berupa alamat http/https yang valid.',
             'duration_minutes.required' => 'Durasi film wajib diisi untuk status Now Playing.',
             'duration_minutes.min' => 'Durasi film harus lebih dari 0 menit.',
             'synopsis.required' => 'Sinopsis wajib diisi untuk status Now Playing.',
@@ -178,12 +203,22 @@ class StoreMovieRequest extends FormRequest
             && trim($movie->poster_path) !== '';
     }
 
+    protected function hasValidRemotePosterUrl(): bool
+    {
+        return $this->isValidHttpUrl($this->input('remote_poster_url'));
+    }
+
     protected function hasValidTrailerThumbnailUrl(?Movie $movie): bool
     {
         $rawUrl = $this->exists('trailer_thumbnail_url')
             ? $this->input('trailer_thumbnail_url')
             : ($movie instanceof Movie ? $movie->trailer_thumbnail_url : null);
 
+        return $this->isValidHttpUrl($rawUrl);
+    }
+
+    private function isValidHttpUrl(mixed $rawUrl): bool
+    {
         $candidateUrl = is_string($rawUrl) ? trim($rawUrl) : '';
 
         if ($candidateUrl === '' || filter_var($candidateUrl, FILTER_VALIDATE_URL) === false) {

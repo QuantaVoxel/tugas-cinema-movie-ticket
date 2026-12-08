@@ -2,14 +2,28 @@
 
 namespace App\Services\Storage;
 
+use finfo;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 class MediaStorageService
 {
+    private const int MAX_REMOTE_IMAGE_BYTES = 2 * 1024 * 1024;
+
+    /**
+     * @var array<string, string>
+     */
+    private const array ALLOWED_IMAGE_MIME_EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+
     public function publicDisk(): Filesystem
     {
         return Storage::disk('public');
@@ -32,6 +46,64 @@ class MediaStorageService
         }
 
         return $path;
+    }
+
+    public function storePublicFromUrl(string $url, string $directory): ?string
+    {
+        $trimmedUrl = trim($url);
+
+        if ($trimmedUrl === '' || filter_var($trimmedUrl, FILTER_VALIDATE_URL) === false) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($trimmedUrl, PHP_URL_SCHEME));
+
+        if (! in_array($scheme, ['http', 'https'], true)) {
+            return null;
+        }
+
+        try {
+            $response = Http::connectTimeout(3)
+                ->timeout(6)
+                ->get($trimmedUrl);
+
+            if (! $response->successful()) {
+                return null;
+            }
+
+            $contentLength = $response->header('Content-Length');
+
+            if (is_numeric($contentLength) && (int) $contentLength > self::MAX_REMOTE_IMAGE_BYTES) {
+                return null;
+            }
+
+            $body = $response->body();
+            $size = strlen($body);
+
+            if ($size === 0 || $size > self::MAX_REMOTE_IMAGE_BYTES) {
+                return null;
+            }
+
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $detectedMime = $finfo->buffer($body);
+            $mime = is_string($detectedMime) ? strtolower($detectedMime) : '';
+            $extension = self::ALLOWED_IMAGE_MIME_EXTENSIONS[$mime] ?? null;
+
+            if ($extension === null) {
+                return null;
+            }
+
+            $normalizedDirectory = trim($directory, '/');
+            $path = $normalizedDirectory.'/'.Str::uuid()->toString().'.'.$extension;
+
+            if (! $this->publicDisk()->put($path, $body)) {
+                return null;
+            }
+
+            return $path;
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**

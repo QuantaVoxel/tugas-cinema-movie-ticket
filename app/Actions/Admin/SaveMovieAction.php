@@ -36,6 +36,8 @@ class SaveMovieAction
 
         $isCreating = $movie === null;
         $posterPath = $movie?->poster_path;
+        $removePoster = ($validated['remove_poster'] ?? false) === true;
+        $remotePosterUrl = $this->normalizeHttpUrl($validated['remote_poster_url'] ?? null);
 
         if ($posterFile instanceof UploadedFile) {
             $storedPoster = $this->mediaStorage->storePublic($posterFile, 'movies/posters');
@@ -46,9 +48,21 @@ class SaveMovieAction
             }
 
             $posterPath = $storedPoster;
-        } elseif (($validated['remove_poster'] ?? false) === true && $posterPath !== null && $posterPath !== '') {
+        } elseif ($removePoster && $posterPath !== null && $posterPath !== '') {
             $pathsToDeleteAfterCommit[] = $posterPath;
             $posterPath = null;
+        } elseif (! $removePoster && $remotePosterUrl !== null) {
+            $downloadedPoster = $this->mediaStorage->storePublicFromUrl($remotePosterUrl, 'movies/posters');
+
+            if ($downloadedPoster !== null) {
+                $newlyStoredPaths[] = $downloadedPoster;
+
+                if ($posterPath !== null && $posterPath !== '') {
+                    $pathsToDeleteAfterCommit[] = $posterPath;
+                }
+
+                $posterPath = $downloadedPoster;
+            }
         }
 
         try {
@@ -71,6 +85,12 @@ class SaveMovieAction
                 $attributes = [
                     'source' => $validated['source'],
                     'kinocheck_id' => $this->normalizeString($validated['kinocheck_id'] ?? null),
+                    'tmdb_id' => array_key_exists('tmdb_id', $validated)
+                        ? $this->normalizePositiveInt($validated['tmdb_id'])
+                        : $movie?->tmdb_id,
+                    'imdb_id' => array_key_exists('imdb_id', $validated)
+                        ? $this->normalizeImdbId($validated['imdb_id'])
+                        : $movie?->imdb_id,
                     'title' => $title,
                     'release_year' => $releaseYear,
                     'release_date' => $releaseDate,
@@ -245,6 +265,41 @@ class SaveMovieAction
         $unique = array_values(array_unique($normalized));
 
         return $unique !== [] ? $unique : null;
+    }
+
+    private function normalizeImdbId(mixed $value): ?string
+    {
+        $normalized = $this->normalizeString($value);
+
+        return $normalized !== null ? strtolower($normalized) : null;
+    }
+
+    private function normalizePositiveInt(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value > 0 ? $value : null;
+        }
+
+        if (is_string($value) && is_numeric(trim($value))) {
+            $parsed = (int) trim($value);
+
+            return $parsed > 0 ? $parsed : null;
+        }
+
+        return null;
+    }
+
+    private function normalizeHttpUrl(mixed $value): ?string
+    {
+        $url = $this->normalizeString($value);
+
+        if ($url === null || filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return null;
+        }
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+        return in_array($scheme, ['http', 'https'], true) ? $url : null;
     }
 
     private function normalizeString(mixed $value): ?string

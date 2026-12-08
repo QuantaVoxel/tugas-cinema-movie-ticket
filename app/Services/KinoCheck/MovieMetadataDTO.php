@@ -19,6 +19,8 @@ final readonly class MovieMetadataDTO
         public ?string $trailerYoutubeId,
         public ?string $trailerUrl,
         public ?string $trailerThumbnailUrl,
+        public ?string $imdbId = null,
+        public ?int $tmdbId = null,
     ) {}
 
     /**
@@ -59,6 +61,8 @@ final readonly class MovieMetadataDTO
             trailerYoutubeId: $youtubeId,
             trailerUrl: $trailerUrl,
             trailerThumbnailUrl: $thumbnailUrl,
+            imdbId: self::normalizeImdbId($payload['imdb_id'] ?? null),
+            tmdbId: self::intOrNull($payload['tmdb_id'] ?? null),
         );
     }
 
@@ -101,6 +105,8 @@ final readonly class MovieMetadataDTO
             trailerYoutubeId: $youtubeId,
             trailerUrl: $trailerUrl,
             trailerThumbnailUrl: $thumbnailUrl,
+            imdbId: self::normalizeImdbId($resource['imdb_id'] ?? $item['imdb_id'] ?? null),
+            tmdbId: self::intOrNull($resource['tmdb_id'] ?? $item['tmdb_id'] ?? null),
         );
     }
 
@@ -126,6 +132,8 @@ final readonly class MovieMetadataDTO
             trailerUrl: self::stringOrNull($data['trailer_url'] ?? null)
                 ?? ($youtubeId !== null ? "https://www.youtube.com/watch?v={$youtubeId}" : null),
             trailerThumbnailUrl: self::stringOrNull($data['trailer_thumbnail_url'] ?? null),
+            imdbId: self::normalizeImdbId($data['imdb_id'] ?? null),
+            tmdbId: self::intOrNull($data['tmdb_id'] ?? null),
         );
     }
 
@@ -139,11 +147,13 @@ final readonly class MovieMetadataDTO
      *     trailer_youtube_id: string|null,
      *     trailer_url: string|null,
      *     trailer_thumbnail_url: string|null,
+     *     imdb_id?: string|null,
+     *     tmdb_id?: int|null,
      * }
      */
-    public function toArray(): array
+    public function toArray(bool $includeExternalIds = false): array
     {
-        return [
+        $payload = [
             'kinocheck_id' => $this->kinocheckId,
             'title' => $this->title,
             'release_year' => $this->releaseYear,
@@ -153,6 +163,13 @@ final readonly class MovieMetadataDTO
             'trailer_url' => $this->trailerUrl,
             'trailer_thumbnail_url' => $this->trailerThumbnailUrl,
         ];
+
+        if ($includeExternalIds) {
+            $payload['imdb_id'] = $this->imdbId;
+            $payload['tmdb_id'] = $this->tmdbId;
+        }
+
+        return $payload;
     }
 
     /**
@@ -198,6 +215,17 @@ final readonly class MovieMetadataDTO
         }
 
         return array_values(array_unique($normalized));
+    }
+
+    private static function normalizeImdbId(mixed $value): ?string
+    {
+        $raw = self::stringOrNull($value);
+
+        if ($raw === null || preg_match('/^tt\d+$/i', $raw) !== 1) {
+            return null;
+        }
+
+        return strtolower($raw);
     }
 
     private static function stringOrNull(mixed $value): ?string

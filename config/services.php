@@ -43,4 +43,12 @@ return [
         'cache_ttl_movie' => (int) env('KINOCHECK_CACHE_TTL_MOVIE', 43200),
     ],
 
+    'omdb' => [
+        'base_url' => env('OMDB_BASE_URL', 'https://www.omdbapi.com'),
+        'api_key' => env('OMDB_API_KEY'),
+        'timeout_seconds' => (int) env('OMDB_TIMEOUT_SECONDS', 8),
+        'cache_ttl_search' => (int) env('OMDB_CACHE_TTL_SEARCH', 1800),
+        'cache_ttl_detail' => (int) env('OMDB_CACHE_TTL_DETAIL', 43200),
+    ],
+
 ];
