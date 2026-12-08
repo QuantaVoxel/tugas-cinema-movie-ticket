@@ -3,6 +3,8 @@ import type {
     Movie,
     MovieSource,
     MovieStatus,
+    OmdbSearchItem,
+    SmartMovieImportPayload,
 } from '@/types';
 
 export interface SelectOption {
@@ -11,6 +13,7 @@ export interface SelectOption {
 }
 
 export type KinoCheckFeed = 'trending' | 'latest' | 'genre';
+export type ImportSourceTab = 'omdb' | 'kinocheck';
 export type WizardStepIndex = 0 | 1 | 2;
 
 export interface CastFormRow {
@@ -28,12 +31,15 @@ export interface MovieFormData {
     _method?: 'put';
     source: MovieSource;
     kinocheck_id: string;
+    imdb_id: string;
+    tmdb_id: string;
     title: string;
     release_year: string;
     release_date: string;
     duration_minutes: string;
     synopsis: string;
     poster: File | null;
+    remote_poster_url: string;
     remove_poster: boolean;
     trailer_youtube_id: string;
     trailer_url: string;
@@ -41,6 +47,35 @@ export interface MovieFormData {
     genres: string[];
     status: MovieStatus;
     casts: CastFormRow[];
+}
+
+export interface OmdbSearchApiResponse {
+    items: OmdbSearchItem[];
+    total_results: number;
+    page: number;
+}
+
+export interface OmdbImportApiResponse {
+    movie: SmartMovieImportPayload;
+}
+
+export interface OmdbQuickImportApiResponse {
+    message: string;
+    kinocheck_found: boolean;
+    kinocheck_notice: string | null;
+    movie: {
+        id: number;
+        source: MovieSource;
+        kinocheck_id: string | null;
+        tmdb_id: number | null;
+        imdb_id: string | null;
+        title: string;
+        slug: string;
+        status: MovieStatus;
+        poster_path: string | null;
+        poster_url: string | null;
+        casts_count: number;
+    };
 }
 
 export interface TrailersApiResponse {
@@ -57,7 +92,12 @@ export interface TrailerPreviewTarget {
     youtubeId: string | null;
 }
 
-export type PosterSourceKind = 'uploaded' | 'custom' | 'api_thumbnail' | 'none';
+export type PosterSourceKind =
+    | 'uploaded'
+    | 'custom'
+    | 'omdb_poster'
+    | 'api_thumbnail'
+    | 'none';
 
 export interface MovieReadiness {
     hasSynopsis: boolean;
@@ -92,10 +132,13 @@ export const STEP_2_ERROR_KEYS = [
     'synopsis',
     'genres',
     'poster',
+    'remote_poster_url',
     'trailer_youtube_id',
     'trailer_url',
     'trailer_thumbnail_url',
     'kinocheck_id',
+    'imdb_id',
+    'tmdb_id',
     'source',
 ] as const;
 
@@ -103,6 +146,9 @@ export const EXTERNAL_METADATA_ERROR_KEYS = [
     'trailer_thumbnail_url',
     'trailer_url',
     'kinocheck_id',
+    'imdb_id',
+    'tmdb_id',
+    'remote_poster_url',
 ] as const;
 
 export function createEmptyCastRow(sortOrder: number): CastFormRow {
@@ -142,6 +188,8 @@ export function buildInitialFormData(movie: Movie | null): MovieFormData {
         ...(isEditing ? { _method: 'put' as const } : {}),
         source: movie?.source ?? 'manual',
         kinocheck_id: movie?.kinocheck_id ?? '',
+        imdb_id: movie?.imdb_id ?? '',
+        tmdb_id: movie?.tmdb_id ? String(movie.tmdb_id) : '',
         title: movie?.title ?? '',
         release_year: movie?.release_year ? String(movie.release_year) : '',
         release_date: movie?.release_date ?? '',
@@ -150,6 +198,7 @@ export function buildInitialFormData(movie: Movie | null): MovieFormData {
             : '',
         synopsis: movie?.synopsis ?? '',
         poster: null,
+        remote_poster_url: '',
         remove_poster: false,
         trailer_youtube_id: movie?.trailer_youtube_id ?? '',
         trailer_url: movie?.trailer_url ?? '',
@@ -184,15 +233,18 @@ export function computeMovieReadiness(
         data.duration_minutes.trim() !== '' &&
         Number(data.duration_minutes) > 0;
     const hasCustomPoster = Boolean(movie?.poster_path) && !data.remove_poster;
+    const hasOmdbPoster = isValidHttpUrl(data.remote_poster_url);
     const hasApiThumbnail = isValidHttpUrl(data.trailer_thumbnail_url);
     const posterSource: PosterSourceKind =
         data.poster !== null
             ? 'uploaded'
             : hasCustomPoster
               ? 'custom'
-              : hasApiThumbnail
-                ? 'api_thumbnail'
-                : 'none';
+              : hasOmdbPoster
+                ? 'omdb_poster'
+                : hasApiThumbnail
+                  ? 'api_thumbnail'
+                  : 'none';
     const hasPoster = posterSource !== 'none';
     const filledCastCount = data.casts.filter(
         (row) => row.actor_name.trim() !== '',

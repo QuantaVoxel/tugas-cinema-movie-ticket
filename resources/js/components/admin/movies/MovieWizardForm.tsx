@@ -1,4 +1,4 @@
-import { Link, useForm, useHttp } from '@inertiajs/react';
+import { Link, router, useForm, useHttp } from '@inertiajs/react';
 import {
     useEffect,
     useId,
@@ -16,9 +16,20 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/MovieController';
+import {
+    importMethod as omdbImport,
+    quickImport as omdbQuickImport,
+    search as omdbSearch,
+} from '@/actions/App/Http/Controllers/Admin/OmdbController';
 import { TrailerModal } from '@/components/cinema/TrailerModal';
 import { Badge, Button, Modal, Stepper, type StepItem } from '@/components/ui';
-import type { KinoCheckPreview, Movie, MovieStatus } from '@/types';
+import type {
+    KinoCheckPreview,
+    Movie,
+    MovieStatus,
+    OmdbSearchItem,
+    SmartMovieImportPayload,
+} from '@/types';
 import { KinoCheckStep } from './KinoCheckStep';
 import { MovieCastStep } from './MovieCastStep';
 import { MovieDetailsStep } from './MovieDetailsStep';
@@ -29,9 +40,13 @@ import {
     getStepErrorSummary,
     parseErrorMessage,
     type CastFormRow,
+    type ImportSourceTab,
     type KinoCheckFeed,
     type LookupApiResponse,
     type MovieFormData,
+    type OmdbImportApiResponse,
+    type OmdbQuickImportApiResponse,
+    type OmdbSearchApiResponse,
     type SelectOption,
     type TrailerPreviewTarget,
     type TrailersApiResponse,
@@ -64,6 +79,23 @@ export function MovieWizardForm({
     const [currentStep, setCurrentStep] = useState<WizardStepIndex>(
         isEditing ? 1 : 0,
     );
+    const [activeImportTab, setActiveImportTab] =
+        useState<ImportSourceTab>('omdb');
+    const [omdbQuery, setOmdbQuery] = useState('');
+    const [omdbYear, setOmdbYear] = useState('');
+    const [omdbPage, setOmdbPage] = useState(1);
+    const [omdbTotalResults, setOmdbTotalResults] = useState(0);
+    const [omdbItems, setOmdbItems] = useState<OmdbSearchItem[]>([]);
+    const [omdbHasSearched, setOmdbHasSearched] = useState(false);
+    const [omdbError, setOmdbError] = useState<string | null>(null);
+    const [omdbSuccessNotice, setOmdbSuccessNotice] = useState<string | null>(
+        null,
+    );
+    const [importingImdbId, setImportingImdbId] = useState<string | null>(null);
+    const [quickImportingImdbId, setQuickImportingImdbId] = useState<
+        string | null
+    >(null);
+
     const [lookupQuery, setLookupQuery] = useState('');
     const [activeFeed, setActiveFeed] = useState<KinoCheckFeed>('trending');
     const [genreFilter, setGenreFilter] = useState('');
@@ -81,6 +113,21 @@ export function MovieWizardForm({
     const [submitWarning, setSubmitWarning] = useState<string | null>(null);
     const hasLoadedInitialFeedRef = useRef(false);
 
+    const omdbSearchHttp = useHttp<
+        Record<string, never>,
+        OmdbSearchApiResponse
+    >({});
+    const omdbImportHttp = useHttp<
+        Record<string, never>,
+        OmdbImportApiResponse
+    >({});
+    const omdbQuickImportHttp = useHttp<
+        { imdb_id: string; language?: string },
+        OmdbQuickImportApiResponse
+    >({
+        imdb_id: '',
+        language: 'en',
+    });
     const trailersHttp = useHttp<Record<string, never>, TrailersApiResponse>(
         {},
     );
@@ -174,6 +221,7 @@ export function MovieWizardForm({
         if (
             isVisible &&
             currentStep === 0 &&
+            activeImportTab === 'kinocheck' &&
             !hasLoadedInitialFeedRef.current &&
             trailerItems.length === 0
         ) {
@@ -181,7 +229,290 @@ export function MovieWizardForm({
             loadTrailers('trending');
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isVisible, currentStep]);
+    }, [isVisible, currentStep, activeImportTab]);
+
+    const handleOmdbSearch = (targetPage = 1) => {
+        const trimmedQuery = omdbQuery.trim();
+        if (trimmedQuery.length < 2) {
+            setOmdbError(
+                'Masukkan minimal 2 karakter judul film untuk mencari di OMDb.',
+            );
+            return;
+        }
+
+        const query: Record<string, string | number> = {
+            query: trimmedQuery,
+            page: targetPage,
+        };
+
+        const trimmedYear = omdbYear.trim();
+        if (trimmedYear !== '') {
+            const parsedYear = Number(trimmedYear);
+            if (
+                !Number.isInteger(parsedYear) ||
+                parsedYear < 1900 ||
+                parsedYear > 2100
+            ) {
+                setOmdbError(
+                    'Tahun rilis opsional harus berupa angka antara 1900 hingga 2100.',
+                );
+                return;
+            }
+            query.year = parsedYear;
+        }
+
+        setOmdbError(null);
+        setOmdbSuccessNotice(null);
+
+        omdbSearchHttp
+            .get(omdbSearch.url({ query }), {
+                onSuccess: (response) => {
+                    setOmdbItems(response.items ?? []);
+                    setOmdbTotalResults(response.total_results ?? 0);
+                    setOmdbPage(response.page ?? targetPage);
+                    setOmdbHasSearched(true);
+                },
+                onError: (validationErrors) => {
+                    const firstError = Object.values(validationErrors)[0];
+                    setOmdbItems([]);
+                    setOmdbTotalResults(0);
+                    setOmdbHasSearched(true);
+                    setOmdbError(
+                        typeof firstError === 'string'
+                            ? firstError
+                            : 'Parameter pencarian OMDb tidak valid.',
+                    );
+                },
+                onHttpException: (httpResponse) => {
+                    setOmdbItems([]);
+                    setOmdbTotalResults(0);
+                    setOmdbHasSearched(true);
+                    setOmdbError(
+                        parseErrorMessage(
+                            httpResponse.data,
+                            'Film tidak ditemukan atau OMDb API sedang bermasalah. Gunakan Input Manual.',
+                        ),
+                    );
+                    return false;
+                },
+                onNetworkError: () => {
+                    setOmdbError(
+                        'Koneksi ke OMDb API gagal atau timeout. Silakan gunakan Input Manual.',
+                    );
+                    return false;
+                },
+            })
+            .catch(() => undefined);
+    };
+
+    const applySmartImportMetadata = (payload: SmartMovieImportPayload) => {
+        setData((prev) => {
+            const hasExistingCasts = prev.casts.some(
+                (row) => row.actor_name.trim() !== '',
+            );
+            const nextCasts: CastFormRow[] =
+                !hasExistingCasts && payload.cast_names.length > 0
+                    ? payload.cast_names.map((actorName, idx) => ({
+                          local_key: `cast-omdb-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+                          id: null,
+                          actor_name: actorName,
+                          role_name: '',
+                          avatar: null,
+                          existing_avatar_url: null,
+                          remove_avatar: false,
+                          sort_order: idx,
+                      }))
+                    : prev.casts;
+
+            return {
+                ...prev,
+                source: payload.source,
+                kinocheck_id: payload.kinocheck_id ?? '',
+                imdb_id: payload.imdb_id || prev.imdb_id,
+                tmdb_id:
+                    payload.tmdb_id !== null ? String(payload.tmdb_id) : '',
+                title: payload.title || prev.title,
+                release_year:
+                    payload.release_year !== null
+                        ? String(payload.release_year)
+                        : prev.release_year,
+                release_date: payload.release_date ?? prev.release_date,
+                duration_minutes:
+                    payload.duration_minutes !== null
+                        ? String(payload.duration_minutes)
+                        : prev.duration_minutes,
+                synopsis: payload.synopsis ?? prev.synopsis,
+                genres:
+                    payload.genres.length > 0 ? payload.genres : prev.genres,
+                trailer_youtube_id: payload.trailer_youtube_id ?? '',
+                trailer_url: payload.trailer_url ?? '',
+                trailer_thumbnail_url: payload.trailer_thumbnail_url ?? '',
+                remote_poster_url: payload.omdb_poster_url ?? '',
+                remove_poster: false,
+                casts: nextCasts,
+            };
+        });
+
+        setClientErrors((prev) => {
+            const next = { ...prev };
+            delete next.title;
+            delete next.duration_minutes;
+            delete next.synopsis;
+            delete next.genres;
+            delete next.release_year;
+            delete next.release_date;
+            delete next.imdb_id;
+            delete next.tmdb_id;
+            delete next.kinocheck_id;
+            delete next.remote_poster_url;
+            return next;
+        });
+
+        setKinocheckNotice(
+            payload.kinocheck_found
+                ? `Metadata "${payload.title}" dari OMDb + trailer KinoCheck berhasil diisikan. Tinjau detail & pemeran sebelum menyimpan.`
+                : 'Metadata OMDb berhasil diisi; trailer tidak ditemukan di KinoCheck — Anda tetap bisa menambahkan trailer secara manual atau langsung menyimpan.',
+        );
+    };
+
+    const handleOmdbSelectAndFill = (item: OmdbSearchItem) => {
+        if (importingImdbId !== null || quickImportingImdbId !== null) {
+            return;
+        }
+
+        setOmdbError(null);
+        setOmdbSuccessNotice(null);
+        setImportingImdbId(item.imdb_id);
+
+        omdbImportHttp
+            .get(
+                omdbImport.url({
+                    query: {
+                        imdb_id: item.imdb_id,
+                        language: 'en',
+                    },
+                }),
+                {
+                    onSuccess: (response) => {
+                        applySmartImportMetadata(response.movie);
+                        setCurrentStep(1);
+                    },
+                    onError: (validationErrors) => {
+                        const firstError = Object.values(validationErrors)[0];
+                        setOmdbError(
+                            typeof firstError === 'string'
+                                ? firstError
+                                : 'IMDb ID film tidak valid.',
+                        );
+                    },
+                    onHttpException: (httpResponse) => {
+                        setOmdbError(
+                            parseErrorMessage(
+                                httpResponse.data,
+                                'Gagal mengambil detail film dari OMDb. Silakan coba lagi atau gunakan Input Manual.',
+                            ),
+                        );
+                        return false;
+                    },
+                    onNetworkError: () => {
+                        setOmdbError(
+                            'Koneksi saat mengimpor detail film gagal. Silakan gunakan Input Manual.',
+                        );
+                        return false;
+                    },
+                    onFinish: () => {
+                        setImportingImdbId(null);
+                    },
+                },
+            )
+            .catch(() => undefined);
+    };
+
+    const handleOmdbQuickImport = (item: OmdbSearchItem) => {
+        if (
+            item.already_imported ||
+            importingImdbId !== null ||
+            quickImportingImdbId !== null
+        ) {
+            return;
+        }
+
+        setOmdbError(null);
+        setOmdbSuccessNotice(null);
+        setQuickImportingImdbId(item.imdb_id);
+
+        omdbQuickImportHttp.transform(() => ({
+            imdb_id: item.imdb_id,
+            language: 'en',
+        }));
+
+        omdbQuickImportHttp
+            .post(omdbQuickImport.url(), {
+                onSuccess: (response) => {
+                    setOmdbItems((prev) =>
+                        prev.map((row) =>
+                            row.imdb_id === item.imdb_id
+                                ? {
+                                      ...row,
+                                      already_imported: true,
+                                      existing_movie_id: response.movie.id,
+                                  }
+                                : row,
+                        ),
+                    );
+
+                    const baseMessage =
+                        response.message ||
+                        `Film "${response.movie.title}" berhasil diimpor sebagai Draft.`;
+                    setOmdbSuccessNotice(
+                        !response.kinocheck_found && response.kinocheck_notice
+                            ? `${baseMessage} (${response.kinocheck_notice})`
+                            : baseMessage,
+                    );
+
+                    router.reload({ only: ['movies', 'stats'] });
+                },
+                onError: (validationErrors) => {
+                    const firstError = Object.values(validationErrors)[0];
+                    if (typeof firstError === 'string') {
+                        setOmdbError(firstError);
+                        return;
+                    }
+
+                    // HTTP 422 duplicate rejection from OmdbController::quickImport returns { message, existing_movie_id } without `errors`.
+                    setOmdbItems((prev) =>
+                        prev.map((row) =>
+                            row.imdb_id === item.imdb_id
+                                ? { ...row, already_imported: true }
+                                : row,
+                        ),
+                    );
+                    setOmdbError(
+                        `Film "${item.title}" (${item.imdb_id}) sudah terdaftar di katalog.`,
+                    );
+                    router.reload({ only: ['movies', 'stats'] });
+                },
+                onHttpException: (httpResponse) => {
+                    setOmdbError(
+                        parseErrorMessage(
+                            httpResponse.data,
+                            'Gagal melakukan impor cepat film dari OMDb.',
+                        ),
+                    );
+                    return false;
+                },
+                onNetworkError: () => {
+                    setOmdbError(
+                        'Koneksi ke server terputus saat melakukan impor cepat.',
+                    );
+                    return false;
+                },
+                onFinish: () => {
+                    setQuickImportingImdbId(null);
+                },
+            })
+            .catch(() => undefined);
+    };
 
     const handleLookupSubmit = () => {
         const trimmed = lookupQuery.trim();
@@ -242,6 +573,11 @@ export function MovieWizardForm({
             ...prev,
             source: 'kinocheck',
             kinocheck_id: preview.kinocheck_id || prev.kinocheck_id,
+            imdb_id: preview.imdb_id ?? prev.imdb_id,
+            tmdb_id:
+                preview.tmdb_id !== undefined && preview.tmdb_id !== null
+                    ? String(preview.tmdb_id)
+                    : prev.tmdb_id,
             title: preview.title || prev.title,
             release_year:
                 preview.release_year !== null
@@ -429,6 +765,9 @@ export function MovieWizardForm({
 
         transform((current) => ({
             ...current,
+            imdb_id: current.imdb_id.trim().toLowerCase(),
+            tmdb_id: current.tmdb_id.trim(),
+            remote_poster_url: current.remote_poster_url.trim(),
             casts: current.casts
                 .filter((row) => row.actor_name.trim() !== '')
                 .map((row, idx) => ({
@@ -455,11 +794,12 @@ export function MovieWizardForm({
     const steps: StepItem[] = [
         {
             id: 'source',
-            label: 'Sumber & KinoCheck',
-            description:
-                data.source === 'kinocheck'
-                    ? 'Metadata KinoCheck'
-                    : 'KinoCheck atau Manual',
+            label: 'Sumber & Impor',
+            description: data.imdb_id
+                ? 'Metadata OMDb / KinoCheck'
+                : data.source === 'kinocheck'
+                  ? 'Metadata KinoCheck'
+                  : 'OMDb, KinoCheck, atau Manual',
             status:
                 currentStep === 0
                     ? 'current'
@@ -549,6 +889,25 @@ export function MovieWizardForm({
 
             {currentStep === 0 && (
                 <KinoCheckStep
+                    activeImportTab={activeImportTab}
+                    onImportTabChange={setActiveImportTab}
+                    omdbQuery={omdbQuery}
+                    onOmdbQueryChange={setOmdbQuery}
+                    omdbYear={omdbYear}
+                    onOmdbYearChange={setOmdbYear}
+                    onOmdbSearch={handleOmdbSearch}
+                    omdbSearchProcessing={omdbSearchHttp.processing}
+                    omdbHasSearched={omdbHasSearched}
+                    omdbItems={omdbItems}
+                    omdbTotalResults={omdbTotalResults}
+                    omdbPage={omdbPage}
+                    omdbError={omdbError}
+                    omdbSuccessNotice={omdbSuccessNotice}
+                    onDismissOmdbSuccess={() => setOmdbSuccessNotice(null)}
+                    importingImdbId={importingImdbId}
+                    quickImportingImdbId={quickImportingImdbId}
+                    onOmdbSelectAndFill={handleOmdbSelectAndFill}
+                    onOmdbQuickImport={handleOmdbQuickImport}
                     lookupQuery={lookupQuery}
                     onLookupQueryChange={setLookupQuery}
                     onLookupSubmit={handleLookupSubmit}
@@ -628,9 +987,9 @@ export function MovieWizardForm({
                 ) : (
                     <span className="truncate text-[var(--text-muted)]">
                         {currentStep === 0
-                            ? 'Pilih film dari KinoCheck atau lewati ke input manual.'
+                            ? 'Cari judul di OMDb, pilih dari KinoCheck, atau lewati ke input manual.'
                             : currentStep === 1
-                              ? 'Lengkapi detail utama dan poster (atau gunakan Thumbnail API).'
+                              ? 'Lengkapi detail utama dan poster (atau gunakan Poster OMDb / Thumbnail API).'
                               : isEditing
                                 ? 'Periksa pemeran & status sebelum menyimpan perubahan.'
                                 : 'Simpan sebagai Draft jika data belum lengkap.'}
@@ -723,7 +1082,7 @@ export function MovieWizardForm({
                     description={
                         isEditing
                             ? 'Perbarui metadata, poster, pemeran, dan status publikasi film.'
-                            : 'Tarik metadata dari KinoCheck API atau isi secara manual dalam 3 langkah ringkas.'
+                            : 'Cari judul di OMDb, tarik metadata KinoCheck, atau isi manual dalam 3 langkah ringkas.'
                     }
                     headerExtra={stepperHeader}
                     footer={footerBar}

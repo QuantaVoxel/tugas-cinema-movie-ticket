@@ -38,6 +38,9 @@ export function MovieDetailsStep({
 }: MovieDetailsStepProps) {
     const [genreInput, setGenreInput] = useState('');
     const [posterObjectUrl, setPosterObjectUrl] = useState<string | null>(null);
+    const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(
+        null,
+    );
 
     const hasExternalErrors = EXTERNAL_METADATA_ERROR_KEYS.some((key) =>
         Boolean(errors[key]),
@@ -66,10 +69,16 @@ export function MovieDetailsStep({
 
     const customPosterUrl =
         !data.remove_poster && movie?.poster_path ? movie.poster_url : null;
+    const omdbPosterUrl = isValidHttpUrl(data.remote_poster_url)
+        ? data.remote_poster_url.trim()
+        : null;
     const apiThumbnailUrl = isValidHttpUrl(data.trailer_thumbnail_url)
         ? data.trailer_thumbnail_url.trim()
         : null;
-    const livePosterUrl = posterObjectUrl ?? customPosterUrl ?? apiThumbnailUrl;
+    const livePosterUrl =
+        posterObjectUrl ?? customPosterUrl ?? omdbPosterUrl ?? apiThumbnailUrl;
+    const showLivePosterImage =
+        livePosterUrl !== null && livePosterUrl !== failedPreviewUrl;
 
     const resolvedYoutubeId = extractYoutubeId(data.trailer_youtube_id);
 
@@ -114,16 +123,29 @@ export function MovieDetailsStep({
                         </span>
                         <Badge
                             variant={
-                                data.source === 'kinocheck' ? 'info' : 'neutral'
+                                data.source === 'kinocheck' ||
+                                data.imdb_id.trim() !== ''
+                                    ? 'info'
+                                    : 'neutral'
                             }
                         >
-                            {data.source === 'kinocheck'
-                                ? 'KinoCheck API'
-                                : 'Input Manual'}
+                            {data.imdb_id.trim() !== '' &&
+                            data.source === 'kinocheck'
+                                ? 'OMDb + KinoCheck'
+                                : data.imdb_id.trim() !== ''
+                                  ? 'OMDb API'
+                                  : data.source === 'kinocheck'
+                                    ? 'KinoCheck API'
+                                    : 'Input Manual'}
                         </Badge>
-                        {data.kinocheck_id && (
+                        {data.imdb_id.trim() !== '' && (
                             <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                                ID: {data.kinocheck_id}
+                                IMDb: {data.imdb_id}
+                            </span>
+                        )}
+                        {data.kinocheck_id.trim() !== '' && (
+                            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                                KinoCheck: {data.kinocheck_id}
                             </span>
                         )}
                     </div>
@@ -132,9 +154,10 @@ export function MovieDetailsStep({
                         onClick={onOpenKinoCheckStep}
                         className="cursor-pointer rounded-[6px] px-1 py-0.5 text-[11px] font-semibold text-[var(--accent-secondary-ink)] focus-ring hover:underline"
                     >
-                        {data.source === 'kinocheck'
-                            ? 'Ganti film KinoCheck'
-                            : 'Cari dari KinoCheck'}
+                        {data.source === 'kinocheck' ||
+                        data.imdb_id.trim() !== ''
+                            ? 'Ganti dari OMDb / KinoCheck'
+                            : 'Impor OMDb / KinoCheck'}
                     </button>
                 </div>
 
@@ -351,7 +374,7 @@ export function MovieDetailsStep({
 
                     {showExternalIds && (
                         <div className="grid grid-cols-1 gap-2.5 border-t border-[var(--border-subtle)] pt-2.5 sm:grid-cols-12">
-                            <div className="sm:col-span-8">
+                            <div className="sm:col-span-6">
                                 <Input
                                     label="URL Thumbnail Trailer (16:9)"
                                     value={data.trailer_thumbnail_url}
@@ -363,6 +386,47 @@ export function MovieDetailsStep({
                                     }
                                     error={errors.trailer_thumbnail_url}
                                     placeholder="https://cdn.kinocheck.com/i/..."
+                                    className="h-9 text-xs"
+                                />
+                            </div>
+                            <div className="sm:col-span-6">
+                                <Input
+                                    label="URL Poster OMDb (2:3)"
+                                    value={data.remote_poster_url}
+                                    onChange={(e) =>
+                                        onChangeField(
+                                            'remote_poster_url',
+                                            e.target.value,
+                                        )
+                                    }
+                                    error={errors.remote_poster_url}
+                                    placeholder="https://m.media-amazon.com/..."
+                                    className="h-9 text-xs"
+                                />
+                            </div>
+                            <div className="sm:col-span-4">
+                                <Input
+                                    label="IMDb ID"
+                                    value={data.imdb_id}
+                                    onChange={(e) =>
+                                        onChangeField('imdb_id', e.target.value)
+                                    }
+                                    error={errors.imdb_id}
+                                    placeholder="Contoh: tt4154796"
+                                    className="h-9 text-xs"
+                                />
+                            </div>
+                            <div className="sm:col-span-4">
+                                <Input
+                                    label="TMDB ID"
+                                    type="number"
+                                    min={1}
+                                    value={data.tmdb_id}
+                                    onChange={(e) =>
+                                        onChangeField('tmdb_id', e.target.value)
+                                    }
+                                    error={errors.tmdb_id}
+                                    placeholder="Contoh: 299534"
                                     className="h-9 text-xs"
                                 />
                             </div>
@@ -400,6 +464,7 @@ export function MovieDetailsStep({
                         </div>
                         <Badge
                             variant={
+                                readiness.posterSource === 'omdb_poster' ||
                                 readiness.posterSource === 'api_thumbnail'
                                     ? 'info'
                                     : readiness.hasPoster
@@ -407,24 +472,29 @@ export function MovieDetailsStep({
                                       : 'warning'
                             }
                         >
-                            {readiness.posterSource === 'api_thumbnail'
-                                ? 'Thumbnail API'
-                                : readiness.hasPoster
-                                  ? 'Tersedia'
-                                  : 'Wajib Tayang'}
+                            {readiness.posterSource === 'omdb_poster'
+                                ? 'Poster OMDb'
+                                : readiness.posterSource === 'api_thumbnail'
+                                  ? 'Thumbnail API'
+                                  : readiness.hasPoster
+                                    ? 'Tersedia'
+                                    : 'Wajib Tayang'}
                         </Badge>
                     </div>
 
                     {/* Live Poster Preview Frame */}
                     <div className="mb-3 flex items-center gap-3 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
                         <div className="relative h-28 w-[76px] shrink-0 overflow-hidden rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-                            {livePosterUrl ? (
+                            {showLivePosterImage ? (
                                 <img
                                     src={livePosterUrl}
                                     alt={
                                         data.title
                                             ? `Pratinjau poster ${data.title}`
                                             : 'Pratinjau poster film'
+                                    }
+                                    onError={() =>
+                                        setFailedPreviewUrl(livePosterUrl)
                                     }
                                     className="h-full w-full object-cover"
                                 />
@@ -462,6 +532,29 @@ export function MovieDetailsStep({
                         </div>
                     </div>
 
+                    {readiness.posterSource === 'omdb_poster' && (
+                        <div className="mb-3 space-y-2 rounded-[10px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2.5 py-2 text-[11px] leading-4 text-[var(--status-info-text)]">
+                            <p className="font-semibold">
+                                Poster OMDb (akan diunduh otomatis saat
+                                disimpan)
+                            </p>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[var(--text-secondary)]">
+                                    Unggah berkas di bawah untuk mengganti.
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        onChangeField('remote_poster_url', '')
+                                    }
+                                    className="cursor-pointer rounded-[6px] font-semibold text-[var(--status-danger-text)] focus-ring hover:underline"
+                                >
+                                    Hapus Poster OMDb
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     {readiness.posterSource === 'api_thumbnail' && (
                         <div className="mb-3 rounded-[10px] border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2.5 py-2 text-[11px] leading-4 text-[var(--status-info-text)]">
                             Menggunakan Thumbnail API — opsional unggah poster
@@ -481,7 +574,7 @@ export function MovieDetailsStep({
                                 remove_poster: false,
                             }));
                         }}
-                        error={errors.poster}
+                        error={errors.poster ?? errors.remote_poster_url}
                     />
 
                     {movie?.poster_path &&
