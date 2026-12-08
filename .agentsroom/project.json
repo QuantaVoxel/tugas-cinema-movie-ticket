@@ -1,4 +1,8 @@
 {
   "projectId": "proj-1796576258414-2p7od4",
-  "backlogId": "proj-1796576258414-2p7od4"
+  "backlogId": "proj-1796576258414-2p7od4",
+  "repoIdentity": {
+    "origin": null,
+    "rootCommit": "a8159796714b2886d5dbe35c018da8b085d5963c"
+  }
 }
