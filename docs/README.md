@@ -6,14 +6,15 @@
 
 - **Role value:** `'customer'` (`UserRole::Customer`) and `'admin'` (`UserRole::Admin`) — never `'user'`.
 - **Seat layout:** `R1` configurable `8+8` (inset, 132 total) or `9+9` (134 total); `R2–R7` `9+9` with walkway after `R2`; `VIP` (`R8`) `4+4` (8 wide seats).
-- **Fonts:** Target UI uses `"Gilroy", "Poppins", "Inter", sans-serif` (`DESIGN.md`); starter `vite.config.ts`/`app.css` still ship `'Instrument Sans'` until updated.
-- **Visual truth:** [`DESIGN.md`](../DESIGN.md) + [`ui-principt-reference.png`](./ui-principt-reference.png).
+- **Fonts:** Target UI v2 uses `Plus Jakarta Sans`, `Inter`, and `JetBrains Mono` (`DESIGN.md` §4).
+- **Visual truth:** [`DESIGN.md`](../DESIGN.md) (Design System v2 Dark-Default + Light) + [`UI_UX_RESEARCH.md`](./UI_UX_RESEARCH.md).
 
 ## Read Only What Your Task Needs
 
 | Task | File & Line Range |
 |---|---|
-| UI tokens, layout, seat shapes, component inventory | [DESIGN.md](../DESIGN.md) (`L6-L205`) |
+| Design System v2 (Dark/Light tokens, typography, sidebar, seats) | [DESIGN.md](../DESIGN.md) (`L1-L440`) |
+| UI/UX audit, WCAG 2.1 AA contrast & collapsible sidebar research | [UI_UX_RESEARCH.md](./UI_UX_RESEARCH.md) (`L1-L268`) |
 | Product scope, RBAC matrix, edge cases | [PRD.md](./PRD.md#L11-L184) |
 | Module functional specs & acceptance criteria (`AC-01`..`AC-11`) | [PRD.md](./PRD.md#L185-L329) |
 | Backend/frontend layer rules & target file tree | [ARCHITECTURE.md](./ARCHITECTURE.md#L11-L198) |
