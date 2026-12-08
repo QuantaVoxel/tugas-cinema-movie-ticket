@@ -76,13 +76,61 @@ export interface ShowtimeFilters {
     status: string;
 }
 
+export interface ShowtimeCalendarRange {
+    start: string;
+    end: string;
+}
+
 export interface ShowtimesPageProps {
     showtimes: PaginatedData<AdminShowtimeItem>;
+    calendarShowtimes: AdminShowtimeItem[];
+    calendarMonth: string;
+    calendarRange: ShowtimeCalendarRange;
     cinemas: CinemaOption[];
     movies: MovieOption[];
     filters: ShowtimeFilters;
     cleaningBufferMinutes: number;
     pendingVerificationsCount?: number;
+}
+
+export type ShowtimeViewMode = 'calendar' | 'table';
+export type CalendarGranularity = 'week' | 'month';
+export type ShowtimeDrawerMode = 'single' | 'batch';
+export type BatchTimeMode = 'auto_range' | 'manual_times';
+export type BatchSlotCheckStatus = 'valid' | 'conflict' | 'past';
+
+export interface BatchPreviewSlot {
+    show_date: string;
+    start_time: string;
+    end_time: string;
+    movie_end_time: string;
+    status_check: BatchSlotCheckStatus;
+    reason: string | null;
+    conflicting_movie_title: string | null;
+    conflicting_time_range: string | null;
+}
+
+export interface BatchPreviewSummary {
+    total: number;
+    valid_count: number;
+    conflict_count: number;
+    past_count: number;
+}
+
+export interface BatchPreviewResponse {
+    summary: BatchPreviewSummary;
+    cinema_timezone: string;
+    cleaning_buffer_minutes: number;
+    duration_minutes: number;
+    slots: BatchPreviewSlot[];
+}
+
+export interface ShowtimePrefill {
+    mode?: ShowtimeDrawerMode;
+    showDate?: string;
+    startTime?: string;
+    cinemaId?: number;
+    movieId?: number;
 }
 
 export function estimateLocalEndTime(
