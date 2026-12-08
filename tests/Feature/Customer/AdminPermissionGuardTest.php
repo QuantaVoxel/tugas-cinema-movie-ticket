@@ -2,10 +2,14 @@
 
 use App\Actions\Admin\GenerateStudioSeatsAction;
 use App\Enums\BookingStatus;
+use App\Enums\PaymentMethodType;
+use App\Enums\PaymentVerificationStatus;
+use App\Enums\SeatLockStatus;
 use App\Enums\ShowtimeStatus;
 use App\Http\Requests\Customer\StoreBookingRequest;
 use App\Http\Requests\Customer\StorePaymentProofRequest;
 use App\Models\Booking;
+use App\Models\BookingSeat;
 use App\Models\Cinema;
 use App\Models\Movie;
 use App\Models\Payment;
@@ -20,6 +24,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function (): void {
+    $this->withoutVite();
+});
 
 /**
  * @return array{cinema: Cinema, studio: Studio, movie: Movie, showtime: Showtime, seat: Seat, secondSeat: Seat, paymentMethod: PaymentMethod}
@@ -65,6 +73,7 @@ function createAdminPermissionFixture(): array
 
     $paymentMethod = PaymentMethod::factory()->create([
         'name' => 'Transfer Bank BCA',
+        'type' => PaymentMethodType::BankTransfer,
         'is_active' => true,
     ]);
 
@@ -103,9 +112,18 @@ it('forbids admin role from all customer transaction and ticket routes with 403'
             'showtime_id' => $fixture['showtime']->id,
             'seat_ids' => [$fixture['seat']->id],
         ])
+        ->assertForbidden()
+        ->assertJsonStructure(['message']);
+
+    $this->actingAs($admin)
+        ->post(route('bookings.store'), [
+            'showtime_id' => $fixture['showtime']->id,
+            'seat_ids' => [$fixture['seat']->id],
+        ], ['X-Inertia' => 'true'])
         ->assertForbidden();
 
-    expect(Booking::query()->where('user_id', $admin->id)->count())->toBe(1);
+    expect(Booking::query()->where('user_id', $admin->id)->count())->toBe(1)
+        ->and(BookingSeat::query()->count())->toBe(0);
 
     $this->actingAs($admin)
         ->get(route('bookings.show', $customerBooking))
@@ -123,11 +141,12 @@ it('forbids admin role from all customer transaction and ticket routes with 403'
         ->assertForbidden();
 
     $this->actingAs($admin)
-        ->post(route('bookings.payment-proof.store', $adminOwnedBooking), [
+        ->postJson(route('bookings.payment-proof.store', $adminOwnedBooking), [
             'payment_method_id' => $fixture['paymentMethod']->id,
             'proof' => UploadedFile::fake()->image('proof.png'),
         ])
-        ->assertForbidden();
+        ->assertForbidden()
+        ->assertJsonStructure(['message']);
 
     $this->actingAs($admin)
         ->post(route('bookings.cancel', $customerBooking))
@@ -139,11 +158,17 @@ it('forbids admin role from all customer transaction and ticket routes with 403'
 
     expect($customerBooking->fresh()?->status)->toBe(BookingStatus::PendingPayment)
         ->and($adminOwnedBooking->fresh()?->status)->toBe(BookingStatus::Confirmed)
-        ->and(Payment::query()->count())->toBe(0);
+        ->and(Payment::query()->count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
 
     $this->actingAs($admin)
         ->get(route('tickets.index'))
         ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->getJson(route('tickets.index'))
+        ->assertForbidden()
+        ->assertJsonStructure(['message']);
 
     $this->actingAs($admin)
         ->get(route('tickets.show', $customerBooking))
@@ -164,6 +189,11 @@ it('enforces defense-in-depth authorization in FormRequests and BookingPolicy fo
         'showtime_id' => $fixture['showtime']->id,
     ]);
 
+    $customerBooking = Booking::factory()->create([
+        'user_id' => $customer->id,
+        'showtime_id' => $fixture['showtime']->id,
+    ]);
+
     $adminStoreRequest = StoreBookingRequest::create(route('bookings.store', absolute: false), 'POST');
     $adminStoreRequest->setUserResolver(static fn (): User => $admin);
     expect($adminStoreRequest->authorize())->toBeFalse();
@@ -172,16 +202,27 @@ it('enforces defense-in-depth authorization in FormRequests and BookingPolicy fo
     $customerStoreRequest->setUserResolver(static fn (): User => $customer);
     expect($customerStoreRequest->authorize())->toBeTrue();
 
-    $route = new RoutingRoute('POST', 'bookings/{booking}/payment-proof', []);
-    $proofRequest = StorePaymentProofRequest::create(
+    $adminRoute = new RoutingRoute('POST', 'bookings/{booking}/payment-proof', []);
+    $adminProofRequest = StorePaymentProofRequest::create(
         route('bookings.payment-proof.store', $adminBooking, absolute: false),
         'POST',
     );
-    $route->bind($proofRequest);
-    $route->setParameter('booking', $adminBooking);
-    $proofRequest->setRouteResolver(static fn (): RoutingRoute => $route);
-    $proofRequest->setUserResolver(static fn (): User => $admin);
-    expect($proofRequest->authorize())->toBeFalse();
+    $adminRoute->bind($adminProofRequest);
+    $adminRoute->setParameter('booking', $adminBooking);
+    $adminProofRequest->setRouteResolver(static fn (): RoutingRoute => $adminRoute);
+    $adminProofRequest->setUserResolver(static fn (): User => $admin);
+    expect($adminProofRequest->authorize())->toBeFalse();
+
+    $customerRoute = new RoutingRoute('POST', 'bookings/{booking}/payment-proof', []);
+    $customerProofRequest = StorePaymentProofRequest::create(
+        route('bookings.payment-proof.store', $customerBooking, absolute: false),
+        'POST',
+    );
+    $customerRoute->bind($customerProofRequest);
+    $customerRoute->setParameter('booking', $customerBooking);
+    $customerProofRequest->setRouteResolver(static fn (): RoutingRoute => $customerRoute);
+    $customerProofRequest->setUserResolver(static fn (): User => $customer);
+    expect($customerProofRequest->authorize())->toBeTrue();
 
     expect(Gate::forUser($admin)->allows('view', $adminBooking))->toBeFalse()
         ->and(Gate::forUser($admin)->allows('uploadProof', $adminBooking))->toBeFalse()
@@ -189,8 +230,27 @@ it('enforces defense-in-depth authorization in FormRequests and BookingPolicy fo
         ->and(Gate::forUser($admin)->allows('viewProofFile', $adminBooking))->toBeTrue();
 });
 
+it('keeps guest redirect to login before customer middleware on protected booking and ticket routes', function (): void {
+    $fixture = createAdminPermissionFixture();
+    $customer = User::factory()->customer()->create();
+    $booking = Booking::factory()->create([
+        'user_id' => $customer->id,
+        'showtime_id' => $fixture['showtime']->id,
+    ]);
+
+    $this->post(route('bookings.store'), [
+        'showtime_id' => $fixture['showtime']->id,
+        'seat_ids' => [$fixture['seat']->id],
+    ])->assertRedirect(route('login'));
+
+    $this->get(route('bookings.show', $booking))->assertRedirect(route('login'));
+    $this->post(route('bookings.payment-proof.store', $booking), [])->assertRedirect(route('login'));
+    $this->post(route('bookings.cancel', $booking))->assertRedirect(route('login'));
+    $this->get(route('tickets.index'))->assertRedirect(route('login'));
+    $this->get(route('tickets.show', $booking))->assertRedirect(route('login'));
+});
+
 it('keeps payment proof file streaming, admin panel, and read-only customer preview pages accessible to admin', function (): void {
-    $this->withoutVite();
     Storage::fake('local');
 
     $fixture = createAdminPermissionFixture();
@@ -201,6 +261,19 @@ it('keeps payment proof file streaming, admin panel, and read-only customer prev
         'booking_code' => 'CT-20261209-ADM1',
         'user_id' => $customer->id,
         'showtime_id' => $fixture['showtime']->id,
+        'seat_count' => 1,
+        'total_amount' => $fixture['showtime']->regular_price,
+    ]);
+
+    BookingSeat::factory()->create([
+        'booking_id' => $booking->id,
+        'showtime_id' => $fixture['showtime']->id,
+        'seat_id' => $fixture['seat']->id,
+        'seat_code' => $fixture['seat']->seat_code,
+        'seat_type' => $fixture['seat']->seat_type,
+        'unit_price' => $fixture['showtime']->regular_price,
+        'lock_status' => SeatLockStatus::Reserved,
+        'is_active' => 1,
     ]);
 
     $proofPath = Storage::disk('local')->putFileAs(
@@ -212,9 +285,11 @@ it('keeps payment proof file streaming, admin panel, and read-only customer prev
     Payment::factory()->create([
         'booking_id' => $booking->id,
         'payment_method_id' => $fixture['paymentMethod']->id,
+        'amount' => $booking->total_amount,
         'proof_path' => $proofPath,
         'proof_mime' => 'image/png',
         'proof_size' => 1024,
+        'status' => PaymentVerificationStatus::Pending,
     ]);
 
     // Admin can still view private proof file during FIFO verification
@@ -228,6 +303,18 @@ it('keeps payment proof file streaming, admin panel, and read-only customer prev
     $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
     $this->actingAs($admin)->get(route('admin.showtimes.index'))->assertOk();
     $this->actingAs($admin)->get(route('admin.verifications.index'))->assertOk();
+    $this->actingAs($admin)
+        ->get(route('admin.verifications.show', $booking))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/verifications/Show')
+            ->where('booking.latest_payment.proof_url', route('bookings.payment-proof.file', $booking))
+        );
+    $this->actingAs($admin)
+        ->post(route('admin.verifications.approve', $booking))
+        ->assertRedirect(route('admin.verifications.show', $booking))
+        ->assertSessionHas('success');
+    expect($booking->fresh()?->status)->toBe(BookingStatus::Confirmed);
 
     // Admin can browse customer pages in read-only preview mode
     $this->actingAs($admin)
@@ -248,7 +335,7 @@ it('keeps payment proof file streaming, admin panel, and read-only customer prev
         );
 
     $this->actingAs($admin)
-        ->get(route('movies.search'))
+        ->get(route('movies.search', ['q' => $fixture['movie']->title]))
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('customer/Search')
@@ -273,10 +360,10 @@ it('keeps payment proof file streaming, admin panel, and read-only customer prev
 });
 
 it('allows customer role to complete full booking, upload proof, view tickets, and cancel pending booking', function (): void {
-    $this->withoutVite();
     Storage::fake('local');
 
     $fixture = createAdminPermissionFixture();
+    $admin = User::factory()->admin()->create();
     $customer = User::factory()->customer()->create();
 
     $this->actingAs($customer)
@@ -314,7 +401,7 @@ it('allows customer role to complete full booking, upload proof, view tickets, a
 
     expect($booking->fresh()?->status)->toBe(BookingStatus::Cancelled);
 
-    // Second booking for payment proof upload flow
+    // Second booking for payment proof upload and e-ticket issuance flow
     $this->actingAs($customer)
         ->post(route('bookings.store'), [
             'showtime_id' => $fixture['showtime']->id,
@@ -336,4 +423,27 @@ it('allows customer role to complete full booking, upload proof, view tickets, a
         ->assertRedirect(route('bookings.show', $secondBooking));
 
     expect($secondBooking->fresh()?->status)->toBe(BookingStatus::WaitingVerification);
+
+    $this->actingAs($admin)
+        ->post(route('admin.verifications.approve', $secondBooking))
+        ->assertRedirect();
+
+    $this->actingAs($customer)
+        ->get(route('tickets.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('customer/Tickets')
+            ->where('counts.active', 1)
+            ->where('counts.history', 1)
+            ->where('counts.total', 2)
+        );
+
+    $this->actingAs($customer)
+        ->get(route('tickets.show', $secondBooking))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('customer/TicketShow')
+            ->where('booking.id', $secondBooking->id)
+            ->where('eTicket.eticket_code', $secondBooking->fresh()?->eticket_code)
+        );
 });

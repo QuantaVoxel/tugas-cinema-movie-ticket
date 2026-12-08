@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserIsCustomer
 {
+    private const string FORBIDDEN_MESSAGE = 'Akun admin tidak diizinkan melakukan transaksi atau mengakses halaman personal pembeli.';
+
     /**
      * Handle an incoming request.
      *
@@ -18,11 +20,25 @@ class EnsureUserIsCustomer
     {
         $user = $request->user();
 
-        abort_unless(
-            $user instanceof User && $user->isCustomer(),
-            403,
-            'Akun Admin tidak diperbolehkan melakukan transaksi atau mengakses halaman pembeli.',
-        );
+        if (! $user instanceof User) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Silakan masuk terlebih dahulu.',
+                ], 401);
+            }
+
+            abort(401, 'Silakan masuk terlebih dahulu.');
+        }
+
+        if (! $user->isCustomer()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => self::FORBIDDEN_MESSAGE,
+                ], 403);
+            }
+
+            abort(403, self::FORBIDDEN_MESSAGE);
+        }
 
         return $next($request);
     }
